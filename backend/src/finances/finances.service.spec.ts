@@ -31,28 +31,23 @@ describe('Financial action attribution', () => {
       invoice: { count: jest.fn().mockResolvedValue(0), create: jest.fn().mockResolvedValue({ id: 'invoice' }) },
     };
     const service = new FinancesService(prisma);
-    await service.createInvoice({ studentId: 'student', title: 'Scolarité', type: 'TUITION', amount: 100, dueDate: '2026-10-30' }, actor);
+    await service.createInvoice({ studentId: 'student', title: 'Scolarité', type: 'OTHER', amount: 100, dueDate: '2026-10-30' }, actor);
     expect(prisma.invoice.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ createdById: 'keycloak-7', createdByName: 'Fatou Diop', createdByRole: 'COMPTABLE' }),
     }));
   });
 });
 
-describe('Individual full-day tuition', () => {
-  it('bills different fees within one class without modifying existing invoices', async () => {
-    const prisma: any = {
-      classroom: { findUnique: jest.fn().mockResolvedValue({id:'class',level:'MS',program:'PRESCHOOL',monthlyTuition:15000,registrationFee:50000,academicYearId:'year',enrollments:[{studentId:'full',student:{fullDay:true}},{studentId:'ordinary',student:{fullDay:false}},{studentId:'existing',student:{fullDay:true}}]}) },
-      invoice: { findFirst: jest.fn().mockImplementation(({where}:any)=>Promise.resolve(where.studentId==='existing'?{id:'old',amount:15000}:null)),count:jest.fn().mockResolvedValue(0),create:jest.fn().mockResolvedValue({}) },
-    };
-    prisma.$queryRaw = jest.fn();
-    prisma.student = { findUnique: jest.fn(async ({where}: any) => ({ id: where.id, status: 'ACTIVE', fullDay: where.id !== 'ordinary' })) };
-    prisma.enrollment = { findUnique: jest.fn(async () => ({ status: 'REGISTERED' })) };
-    prisma.$transaction = jest.fn(async (fn: any) => fn(prisma));
-    const service = new FinancesService(prisma);
-    const result = await service.generateTuitionInvoicesForClass({classroomId:'class',monthName:'Novembre',dueDate:'2026-11-01'}, {userId:'agent',username:'agent',roles:['ADMIN']});
-    expect(prisma.invoice.create.mock.calls.map(([args]:any[])=>[args.data.studentId,args.data.amount,args.data.balance])).toEqual([['full',35000,35000],['ordinary',15000,15000]]);
-    expect(result.createdCount).toBe(2);
-  });
+describe('Structured monthly generation', () => {
+ it('refuses the old unstructured request without a billing month',async()=>{
+  const tx:any={$queryRaw:jest.fn()};const prisma:any={$transaction:async fn=>fn(tx)};
+  await expect(new FinancesService(prisma).generateTuitionInvoicesForClass({classroomId:'class',monthName:'Novembre',dueDate:'2026-11-10'},{userId:'admin',username:'QA',roles:['ADMIN']})).rejects.toThrow('mois');
+ });
+ it('prevents unstructured monthly invoices through the generic endpoint',async()=>{
+  const prisma:any={invoice:{create:jest.fn()}};
+  await expect(new FinancesService(prisma).createInvoice({studentId:'s',type:'TUITION',title:'Scolarité',amount:15000,dueDate:'2026-11-10'},{userId:'admin',username:'QA',roles:['ADMIN']})).rejects.toThrow('génération');
+  expect(prisma.invoice.create).not.toHaveBeenCalled();
+ });
 });
 
 describe('Bulk settlement validation', () => {

@@ -8,7 +8,7 @@ describe('Independent supplies billing',()=>{
  const actor={userId:'admin',username:'Admin',roles:['ADMIN']};
  const classroom={program:'ELEMENTARY',level:'CI',registrationFee:40000,monthlyTuition:15000};
  it('never adds supplies to new registrations and marks their pricing policy',()=>{
-  expect(schoolFees({supplies:true},classroom).registrationFee).toBe(40000);
+  expect(schoolFees({supplies:true},classroom).registrationFee).toBe(50000);
   expect(JSON.parse(registrationSnapshot({supplies:true}))).toMatchObject({suppliesSeparate:true,supplies:true});
  });
  it('does not remove old supplies when toggled or when another option changes',()=>{

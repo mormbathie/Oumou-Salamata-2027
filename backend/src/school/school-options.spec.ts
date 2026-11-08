@@ -22,9 +22,9 @@ describe('School registration options', () => {
   it('applies individual full-day fees without changing the classroom or ordinary fees', () => {
     const classroom = {level:'MS',program:'PRESCHOOL',registrationFee:50000,monthlyTuition:15000};
     expect(schoolFees({fullDay:true},classroom)).toEqual({registrationFee:65000,monthlyTuition:35000});
-    expect(schoolFees({fullDay:false},classroom)).toEqual({registrationFee:50000,monthlyTuition:15000});
+    expect(schoolFees({fullDay:false},classroom)).toEqual({registrationFee:46000,monthlyTuition:15000});
     expect(classroom.registrationFee).toBe(50000);
-    expect(schoolFees({fullDay:true},{...classroom,level:'CI',program:'ELEMENTARY'})).toEqual({registrationFee:75000,monthlyTuition:35000});
+    expect(schoolFees({fullDay:true},{...classroom,level:'CI',program:'ELEMENTARY'})).toEqual({registrationFee:65000,monthlyTuition:35000});
     expect(()=>schoolOptions({fullDay:'true'})).toThrow();
   });
 });
@@ -33,14 +33,14 @@ describe('Dynamic registration tariffs', () => {
   const preschool={level:'MS',program:'PRESCHOOL',registrationFee:50000,monthlyTuition:15000};
   const elementary={level:'CI',program:'ELEMENTARY',registrationFee:40500,monthlyTuition:15000};
   it.each([
-    [{},preschool,50000],
-    [{transportZone:1},preschool,60000],
+    [{},preschool,46000],
+    [{transportZone:1},preschool,56000],
     [{transportZone:2,fullDay:true},preschool,80000],
-    [{karate:true},preschool,52000],
-    [{supplies:true},elementary,40000],
-    [{transportZone:3,karate:true,supplies:true},elementary,62000],
+    [{karate:true},preschool,48000],
+    [{supplies:true},elementary,50000],
+    [{transportZone:3,karate:true,supplies:true},elementary,72000],
     [{transportZone:1,karate:true,fullDay:true},preschool,77000],
-    [{karate:true,kimono:true},preschool,52000],
+    [{karate:true,kimono:true},preschool,48000],
   ])('prices %j without charging kimono in registration',(options,classroom,expected)=>{
     expect(schoolFees(options as any,classroom as any).registrationFee).toBe(expected);
   });
@@ -60,11 +60,11 @@ describe('Legacy option billing snapshots',()=>{
 });
 
  describe('elementary full-day option', () => {
-  for (const level of ['CI','CP','CE1']) it(`adds 25000 for ${level} and sets monthly tuition to 35000`, () => {
+  for (const level of ['CI','CP','CE1']) it(`uses the confirmed 65000 full-day total for ${level} and sets monthly tuition to 35000`, () => {
    const classroom={level,program:'ELEMENTARY',registrationFee:40000,monthlyTuition:15000};
    expect(()=>validateOptionsForClass({fullDay:true},classroom)).not.toThrow();
    expect(schoolFees({fullDay:true},classroom)).toEqual({registrationFee:65000,monthlyTuition:35000});
-   expect(schoolFees({fullDay:false},classroom)).toEqual({registrationFee:40000,monthlyTuition:15000});
+   expect(schoolFees({fullDay:false},classroom)).toEqual({registrationFee:50000,monthlyTuition:15000});
   });
  });
 it('preserves other options with elementary full-day and rejects CE2', () => {

@@ -1,3 +1,4 @@
+import { receiptTotals } from '../finances/invoice-reporting';
 import { collectionPeriod, type CollectionFilter } from './collection-period';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -10,14 +11,14 @@ export class DashboardService {
   async getSummary(filter: CollectionFilter = {}) {
     const period = collectionPeriod(filter);
     const collectedPayments = await this.prisma.payment.findMany({
-      where: { ...period.where, cancelledAt: null }, select: { amount: true, invoice: { select: { type: true, category: true } } },
+      where: { ...period.where, cancelledAt: null, invoice: { cancelledAt: null } }, select: { amount: true, invoice: { select: { type: true, category: true } } },
     });
     const byCategory: Record<string, number> = {};
     for (const payment of collectedPayments) {
       const category = payment.invoice.category || payment.invoice.type;
       byCategory[category] = (byCategory[category] || 0) + payment.amount;
     }
-    const periodRefunds = await this.prisma.refund.findMany({ where: period.start ? { refundedOn: { gte: new Date(period.start + 'T00:00:00Z'), lt: new Date(new Date(period.end! + 'T00:00:00Z').getTime() + 86400000) } } : {}, select: { amount: true, payment: { select: { invoice: { select: { type: true, category: true } } } } } });
+    const periodRefunds = await this.prisma.refund.findMany({ where: { payment:{cancelledAt:null,invoice:{cancelledAt:null}}, ...(period.start ? { refundedOn: { gte: new Date(period.start + 'T00:00:00Z'), lt: new Date(new Date(period.end! + 'T00:00:00Z').getTime() + 86400000) } } : {}) }, select: { amount: true, payment: { select: { invoice: { select: { type: true, category: true } } } } } });
     const gross = collectedPayments.reduce((sum, p) => sum + p.amount, 0);
     const refunds = periodRefunds.reduce((sum, r) => sum + r.amount, 0);
     for (const r of periodRefunds) { const key = r.payment.invoice.category || r.payment.invoice.type; byCategory[key] = (byCategory[key] || 0) - r.amount; }
@@ -46,10 +47,10 @@ export class DashboardService {
       this.prisma.parent.count(),
       this.prisma.invoice.findMany({
         where: { cancelledAt: null, ...(currentYear ? { academicYearId: currentYear.id } : {}) },
-        select: { amount: true, paidAmount: true, balance: true, status: true },
+        select: { amount: true, paidAmount: true, balance: true, status: true, payments:{select:{amount:true,cancelledAt:true,refunds:{select:{amount:true}}}} },
       }),
       this.prisma.payment.findMany({
-        where: { cancelledAt: null },
+        where: { cancelledAt: null, invoice:{cancelledAt:null} },
         take: 5,
         orderBy: { paymentDate: 'desc' },
         include: {
@@ -91,9 +92,8 @@ export class DashboardService {
 
     // Financial sums
     const totalInvoiced = invoices.reduce((acc, curr) => acc + curr.amount, 0);
-    const grossCollected = invoices.reduce((acc, curr) => acc + curr.paidAmount, 0);
-    const refundSum = await this.prisma.refund.aggregate({ where: currentYear ? { payment: { invoice: { academicYearId: currentYear.id } } } : {}, _sum: { amount: true } });
-    const totalRefunded = refundSum._sum.amount || 0;
+    const grossCollected = invoices.reduce((sum,invoice)=>sum+receiptTotals(invoice).grossPaid,0);
+    const totalRefunded = invoices.reduce((sum,invoice)=>sum+receiptTotals(invoice).refunded,0);
     const totalCollected = grossCollected - totalRefunded;
     const totalBalance = invoices.reduce((acc, curr) => acc + curr.balance, 0);
     const recoveryRate = totalInvoiced > 0 ? Math.round((grossCollected / totalInvoiced) * 1000) / 10 : 0;

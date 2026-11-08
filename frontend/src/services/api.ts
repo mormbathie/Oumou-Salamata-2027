@@ -144,6 +144,11 @@ export const classesApi = {
 };
 
 export const financesApi = {
+  overview: (params?: any) => api.get('/finances/overview', { params }).then(r=>r.data),
+  batchPreview: (data: any) => api.post('/finances/invoices/generate-batch-preview', data).then(r=>r.data),
+  confirmHistory: (data: any) => api.post('/finances/tuition/confirm-history', data).then(r=>r.data),
+  setPeriod: (id: string, data: any) => api.post(`/finances/invoices/${id}/period`, data).then(r=>r.data),
+  historyReview: (academicYearId: string, filters?: any) => api.get('/finances/tuition/history-review', {params:{...filters,academicYearId}}).then(r=>r.data),
   activityInvoice: (data: any) => api.post('/finances/activities/invoices', data).then(r=>r.data),
   getStats: (academicYearId?: string) =>
     api.get('/finances/stats', { params: { academicYearId } }).then((r) => r.data),

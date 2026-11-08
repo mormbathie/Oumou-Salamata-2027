@@ -30,6 +30,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run test:pwa
+      - run: npm run test:finances
       - run: npm run build
 
   backend:
@@ -67,6 +68,7 @@ jobs:
       - name: Verify additive migration and business transactions
         run: |
           npx --no-install prisma db push --skip-generate
+          node prisma/apply-financial-options.cjs
           node test/setup-ci.cjs
           node test/report-door.cjs
           node test/registration-breakdown.cjs

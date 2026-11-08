@@ -328,6 +328,8 @@ model Invoice {
   cancelledByName String?
   cancelledByRole String?
   supplyLines     String?       // Immutable item and price snapshot for supplies sales
+  billingMonth    String?       // YYYY-MM; null = historical period not yet confirmed
+  includedTuitionMonth String?   // YYYY-MM or NONE; null = unconfirmed registration coverage
   registrationOptions String?
   category        String?
   billingKey      String?       @unique

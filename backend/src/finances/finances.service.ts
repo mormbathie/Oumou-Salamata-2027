@@ -1,3 +1,5 @@
+import { invoiceWhere, financialTotals, receiptTotals, type InvoiceQuery } from './invoice-reporting';
+import { TuitionBillingService } from './tuition-billing.service';
 import { cashDay, openCashDay } from './cash-day';
 import { schoolFees, optionTariffs } from '../school/school-options';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
@@ -10,50 +12,26 @@ import { ActingUser, actorStamp } from '../audit/actor';
 export class FinancesService {
   constructor(private prisma: PrismaService) {}
 
-  async getInvoices(params: {
-    studentId?: string;
-    classroomId?: string;
-    status?: string;
-    type?: string;
-    academicYearId?: string;
-    category?: string;
-  }) {
-    const { studentId, classroomId, status, type, academicYearId, category } = params;
+  async getInvoices(params: InvoiceQuery = {}) {
+    const invoices = await this.prisma.invoice.findMany({where:invoiceWhere(params),include:{
+      student:{include:{parent:true,enrollments:{include:{classroom:true},orderBy:{enrollmentDate:'desc'}}}},
+      payments:{include:{refunds:true},orderBy:[{paymentDate:'desc'},{id:'asc'}]},academicYear:true,
+    },orderBy:[{createdAt:'desc'},{id:'asc'}]});
+    return invoices.map(invoice=>({...invoice,...receiptTotals(invoice),student:{...invoice.student,
+      enrollments:invoice.student.enrollments.filter(e=>e.academicYearId===invoice.academicYearId)}}));
+  }
 
-    const where: any = { cancelledAt: null };
-
-    if (category) where.category = category;
-    if (studentId) where.studentId = studentId;
-    if (status) where.status = status as InvoiceStatus;
-    if (type) where.type = type as InvoiceType;
-    if (academicYearId) where.academicYearId = academicYearId;
-
-    if (classroomId) {
-      where.student = {
-        enrollments: {
-          some: { classroomId },
-        },
-      };
-    }
-
-    return this.prisma.invoice.findMany({
-      where,
-      include: {
-        student: {
-          include: {
-            parent: true,
-            enrollments: {
-              include: { classroom: true },
-              take: 1,
-            },
-          },
-        },
-        payments: {
-          orderBy: { paymentDate: 'desc' },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+  async overview(params: InvoiceQuery = {}) {
+    return this.prisma.$transaction(async tx=>{
+      await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+      const academicYear=params.academicYearId?await tx.academicYear.findUnique({where:{id:params.academicYearId}}):await tx.academicYear.findFirst({where:{isCurrent:true}});
+      if(params.academicYearId&&!academicYear)throw new NotFoundException('Année scolaire introuvable.');
+      const scope={...params,...(academicYear?{academicYearId:academicYear.id}:{})};
+      const invoices=await new FinancesService(tx as PrismaService).getInvoices(scope);
+      const classes=await tx.classroom.findMany({where:academicYear?{academicYearId:academicYear.id}:{},orderBy:{name:'asc'}});
+      if(params.classroomId&&!classes.some(c=>c.id===params.classroomId))throw new BadRequestException('Classe étrangère à l’année sélectionnée.');
+      return {invoices,stats:financialTotals(invoices),scope,academicYear,classes};
+    },{isolationLevel:'RepeatableRead'});
   }
 
   async getInvoice(id: string) {
@@ -69,6 +47,7 @@ export class FinancesService {
           },
         },
         payments: {
+          include: { refunds: true },
           orderBy: { paymentDate: 'desc' },
         },
         academicYear: true,
@@ -91,6 +70,8 @@ export class FinancesService {
     dueDate: string | Date;
   }, actor: ActingUser) {
     const author = actorStamp(actor);
+    if (!Object.values(InvoiceType).includes(data.type) || !Number.isSafeInteger(data.amount) || data.amount <= 0 || !Number.isFinite(new Date(data.dueDate).getTime())) throw new BadRequestException('Type, montant ou échéance invalide.');
+    if (data.type === InvoiceType.TUITION) throw new BadRequestException('Utilisez la génération de mensualités avec un mois facturé et un récapitulatif.');
     let academicYearId = data.academicYearId;
     if (!academicYearId) {
       const currentYear = await this.prisma.academicYear.findFirst({
@@ -264,54 +245,8 @@ export class FinancesService {
     }, { timeout: 30000 });
   }
 
-  async generateTuitionInvoicesForClass(data: {
-    classroomId: string;
-    monthName: string;
-    dueDate: string | Date;
-    academicYearId?: string;
-  }, actor: ActingUser) {
-    const author = actorStamp(actor);
-    const classroom = await this.prisma.classroom.findUnique({
-      where: { id: data.classroomId },
-      include: {
-        enrollments: {
-          where: { status: 'REGISTERED', student: { status: 'ACTIVE' } },
-          include: { student: true },
-        },
-      },
-    });
-
-    if (!classroom) {
-      throw new NotFoundException(`Classe avec l'ID ${data.classroomId} non trouvée`);
-    }
-
-    let academicYearId = data.academicYearId || classroom.academicYearId;
-    const year = new Date().getFullYear();
-    let createdCount = 0;
-
-    for (const enrollment of classroom.enrollments) {
-      const created = await this.prisma.$transaction(async tx => {
-        await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id = ${enrollment.studentId} FOR UPDATE`);
-        const active = await tx.student.findUnique({ where: { id: enrollment.studentId } });
-        const registered = await tx.enrollment.findUnique({ where: { id: enrollment.id } });
-        if (!active || active.status !== 'ACTIVE' || registered?.status !== 'REGISTERED') return false;
-        const title = `Scolarité ${data.monthName} - ${classroom.name}`;
-        if (await tx.invoice.findFirst({ where: { studentId: enrollment.studentId, academicYearId, title, cancelledAt: null } })) return false;
-        await tx.invoice.create({ data: {
-          invoiceNumber: `FAC-${year}-${randomUUID().toUpperCase()}`, studentId: enrollment.studentId, academicYearId, title,
-          type: InvoiceType.TUITION, amount: schoolFees(active, classroom).monthlyTuition, paidAmount: 0,
-          balance: schoolFees(active, classroom).monthlyTuition, dueDate: new Date(data.dueDate), status: InvoiceStatus.UNPAID,
-          createdById: author.id, createdByName: author.name, createdByRole: author.role,
-        } });
-        return true;
-      });
-      if (created) createdCount++;
-    }
-
-    return {
-      message: `${createdCount} factures générées pour la classe ${classroom.name}`,
-      createdCount,
-    };
+  async generateTuitionInvoicesForClass(data: any, actor: ActingUser) {
+    return new TuitionBillingService(this.prisma).generate(data, actor);
   }
 
   async createActivityInvoice(data: { studentId: string; category: string; month?: string }, actor: ActingUser) {
@@ -340,56 +275,9 @@ export class FinancesService {
     });
   }
 
-  async getFinancialStats(academicYearId?: string) {
-    const where: any = { cancelledAt: null, ...(academicYearId ? { academicYearId } : {}) };
-
-    const invoices = await this.prisma.invoice.findMany({
-      where,
-      select: {
-        amount: true,
-        paidAmount: true,
-        balance: true,
-        status: true,
-        type: true,
-      },
-    });
-
-    const totalInvoiced = invoices.reduce((acc, curr) => acc + curr.amount, 0);
-    const grossCollected = invoices.reduce((acc, curr) => acc + curr.paidAmount, 0);
-    const refundSum = await this.prisma.refund.aggregate({ where: academicYearId ? { payment: { invoice: { academicYearId } } } : {}, _sum: { amount: true } });
-    const totalRefunded = refundSum._sum.amount || 0;
-    const totalCollected = grossCollected - totalRefunded;
-    const totalOutstanding = invoices.reduce((acc, curr) => acc + curr.balance, 0);
-    const recoveryRate = totalInvoiced > 0 ? (grossCollected / totalInvoiced) * 100 : 0;
-
-    const byStatus = {
-      PAID: invoices.filter((i) => i.status === InvoiceStatus.PAID).length,
-      PARTIAL: invoices.filter((i) => i.status === InvoiceStatus.PARTIAL).length,
-      UNPAID: invoices.filter((i) => i.status === InvoiceStatus.UNPAID).length,
-      OVERDUE: invoices.filter((i) => i.status === InvoiceStatus.OVERDUE).length,
-    };
-
-    const recentPayments = await this.prisma.payment.findMany({
-      where: { cancelledAt: null, ...(academicYearId ? { invoice: { academicYearId } } : {}) },
-      take: 10,
-      orderBy: { paymentDate: 'desc' },
-      include: {
-        invoice: {
-          include: {
-            student: true,
-          },
-        },
-      },
-    });
-
-    return {
-      totalInvoiced,
-      totalCollected, grossCollected, totalRefunded,
-      totalOutstanding,
-      recoveryRate: Math.round(recoveryRate * 10) / 10,
-      invoiceCount: invoices.length,
-      byStatus,
-      recentPayments,
-    };
+  async getFinancialStats(query?: string | InvoiceQuery) {
+    const params = typeof query === 'string' ? {academicYearId:query} : query || {};
+    const result=await this.overview(params);
+    return {...result.stats,recentPayments:result.invoices.flatMap(i=>i.payments.filter(p=>!p.cancelledAt).map(p=>({...p,invoice:{...i,payments:undefined}}))).sort((a,b)=>+b.paymentDate-+a.paymentDate).slice(0,10)};
   }
 }

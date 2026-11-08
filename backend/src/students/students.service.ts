@@ -314,6 +314,8 @@ export class StudentsService {
           });
 
           if (classroom) {
+            const billingYear = await tx.academicYear.findUnique({ where: { id: academicYearId } });
+            const includedMonth = billingYear && ['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level) && !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program || '') ? `${billingYear.endDate.getUTCFullYear()}-07` : null;
             await tx.invoice.create({
               data: {
                 invoiceNumber: `FAC-${currentYear}-${randomUUID().toUpperCase()}`,
@@ -322,6 +324,7 @@ export class StudentsService {
                 title: `${!student.fullDay && ['PRESCHOOL', 'ELEMENTARY'].includes(classroom.program || '') ? 'Forfait initial (une mensualité incluse)' : 'Inscription'} - ${classroom.name}`,
                 type: InvoiceType.REGISTRATION,
                 registrationOptions: registrationSnapshot(student),
+                includedTuitionMonth: includedMonth,
                 amount: schoolFees(student, classroom).registrationFee,
                 paidAmount: 0,
                 balance: schoolFees(student, classroom).registrationFee,

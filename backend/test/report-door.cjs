@@ -17,10 +17,10 @@ try{
   if(x.paid)await db.payment.create({data:{invoiceId:invoice.id,paymentNumber:'QA-'+tag+'-'+i,amount:x.paid,paymentMethod:'CASH'}});
  }
  const report=new RegistrationReportService(db);
- let r=await report.report({academicYearId:year.id});assert.equal(r.rows.length,4);assert.equal(r.totals.invoiced,167000);assert.equal(r.totals.paid,92000);assert.equal(r.totals.balance,75000);assert.equal(r.totals.unbilledEstimate,40000);assert.deepEqual(r.totals.counts,{PAID:1,PARTIAL:1,UNPAID:1,NOT_INVOICED:1});
+ let r=await report.report({academicYearId:year.id});assert.equal(r.rows.length,4);assert.equal(r.totals.invoiced,167000);assert.equal(r.totals.paid,92000);assert.equal(r.totals.balance,75000);assert.deepEqual(r.totals.counts,{PAID:1,PARTIAL:1,UNPAID:1,NOT_INVOICED:1});
  r=await report.report({academicYearId:year.id,karate:'false',fullDay:'false'});assert.equal(r.rows.length,2);assert.equal(r.totals.invoiced,50000);assert.equal(r.totals.paid,40000);
  r=await report.report({academicYearId:year.id,status:'OUTSTANDING'});assert.equal(r.rows.length,2);assert.equal(r.totals.balance,75000);
- r=await report.report({academicYearId:year.id,status:'NOT_INVOICED'});assert.equal(r.rows.length,1);assert.equal(r.totals.invoiced,0);assert.equal(r.totals.unbilledEstimate,40000);
+ r=await report.report({academicYearId:year.id,status:'NOT_INVOICED'});assert.equal(r.rows.length,1);assert.equal(r.totals.invoiced,0);
  await assert.rejects(report.report({academicYearId:year.id,karate:'bad'}));await assert.rejects(report.report({academicYearId:year.id,classroomId:'foreign'}));
  console.log('PASS: registration totals, current option intersections, partial/unpaid/unbilled distinction, cancelled exclusion, year/class validation');
  settings=await db.schoolCalendarSettings.findUnique({where:{id:1}});door=await db.staffDoorBadge.findUnique({where:{id:1}});

@@ -1,3 +1,4 @@
+import { TuitionBillingService } from './tuition-billing.service';
 import { SuppliesController } from './supplies.controller';
 import { SuppliesService } from './supplies.service';
 import { RefundsController } from './refunds.controller';
@@ -14,7 +15,7 @@ import { FinancesController } from './finances.controller';
 @Module({
   imports: [AuthModule],
   controllers: [SuppliesController, RefundsController, FinancesController, FinanceControlController],
-  providers: [SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService],
+  providers: [TuitionBillingService,SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService],
   exports: [FinancesService],
 })
 export class FinancesModule {}

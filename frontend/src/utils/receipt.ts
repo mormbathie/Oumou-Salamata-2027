@@ -15,6 +15,7 @@ type ReceiptRecord = {
     cancelledAt?: string | null;
     academicYear?: { name?: string };
     academicYearId?: string;
+    billingMonth?: string | null;
     invoiceNumber: string;
     title: string;
     amount: number;

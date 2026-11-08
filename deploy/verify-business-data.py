@@ -3,7 +3,7 @@
 import json,os,subprocess,sys
 from pathlib import Path
 TABLES=['Student','Parent','Invoice','Payment','Enrollment','Classroom','AcademicYear','Subject','Grade','ReportCard','Attendance','StudentDocument','ParentDocument','User','StaffAttendance','StaffQrCard','SchoolHoliday','SchoolCalendarSettings']
-NEW_COLUMNS=['duplicateOverrideReason','cancelledAt','cancellationReason','cancelledById','cancelledByName','cancelledByRole']
+NEW_COLUMNS=['billingMonth','includedTuitionMonth','duplicateOverrideReason','cancelledAt','cancellationReason','cancelledById','cancelledByName','cancelledByRole']
 def snapshot():
     result={}
     for table in TABLES:

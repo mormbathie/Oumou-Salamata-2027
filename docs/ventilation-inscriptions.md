@@ -1,3 +1,5 @@
+> Document historique : la ventilation est retirée dans la version locale du 7 novembre 2026. Voir [la synthèse par classe et les mensualités](synthese-classes-et-mensualites.md).
+
 # Synthèse des inscriptions : répartition par rubrique
 
 La page **Comptabilité → Synthèse des inscriptions** affiche une répartition

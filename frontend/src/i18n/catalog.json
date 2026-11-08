@@ -5478,5 +5478,610 @@
     "fr": "Aucune facture d’inscription active : aucun encaissement n’est ventilé.",
     "en": "No active registration invoice: no receipts are allocated.",
     "ar": "لا توجد فاتورة تسجيل فعالة: لا توزع أي مقبوضات."
+  },
+  "Effectifs et encaissements réels par classe.": {
+    "fr": "Effectifs et encaissements réels par classe.",
+    "en": "Student numbers and actual receipts by class.",
+    "ar": "أعداد التلاميذ والمبالغ المحصلة فعليًا حسب الفصل."
+  },
+  "Imprimer": {
+    "fr": "Imprimer",
+    "en": "Print",
+    "ar": "طباعة"
+  },
+  "Sans classe": {
+    "fr": "Sans classe",
+    "en": "Unassigned",
+    "ar": "دون فصل"
+  },
+  "Oui": {
+    "fr": "Oui",
+    "en": "Yes",
+    "ar": "نعم"
+  },
+  "Non": {
+    "fr": "Non",
+    "en": "No",
+    "ar": "لا"
+  },
+  "Rechercher un élève": {
+    "fr": "Rechercher un élève",
+    "en": "Find a student",
+    "ar": "البحث عن تلميذ"
+  },
+  "Nom, prénom ou matricule": {
+    "fr": "Nom, prénom ou matricule",
+    "en": "Name or student number",
+    "ar": "الاسم أو رقم التسجيل"
+  },
+  "Périmètre : factures d’inscription non annulées de l’année sélectionnée, paiements actifs réels toutes dates confondues. Les fournitures séparées, kimono et mensualités restent dans leurs propres factures. Les options sont celles de la fiche actuelle.": {
+    "fr": "Périmètre : factures d’inscription non annulées de l’année sélectionnée, paiements actifs réels toutes dates confondues. Les fournitures séparées, kimono et mensualités restent dans leurs propres factures. Les options sont celles de la fiche actuelle.",
+    "en": "Scope: active registration invoices for the selected school year, with actual active payments across all payment dates. Separate supplies, kimonos and monthly fees remain on their own invoices. Options reflect the current student record.",
+    "ar": "النطاق: فواتير التسجيل غير الملغاة للسنة المختارة والمدفوعات الفعلية غير الملغاة بجميع تواريخها. تبقى اللوازم والكيمونو والرسوم الشهرية المنفصلة في فواتيرها الخاصة. الخيارات هي خيارات ملف التلميذ الحالي."
+  },
+  "Chargement…": {
+    "fr": "Chargement…",
+    "en": "Loading…",
+    "ar": "جارٍ التحميل…"
+  },
+  "Encaissé brut :": {
+    "fr": "Encaissé brut :",
+    "en": "Gross receipts:",
+    "ar": "إجمالي التحصيل:"
+  },
+  "· Remboursé :": {
+    "fr": "· Remboursé :",
+    "en": "· Refunded:",
+    "ar": "· المبالغ المستردة:"
+  },
+  "· Net = brut − remboursements. Un remboursement ne crée pas de nouvelle dette.": {
+    "fr": "· Net = brut − remboursements. Un remboursement ne crée pas de nouvelle dette.",
+    "en": "· Net = gross − refunds. A refund does not create a new debt.",
+    "ar": "· الصافي = الإجمالي − المبالغ المستردة. الاسترداد لا ينشئ دينًا جديدًا."
+  },
+  "Inscriptions par classe": {
+    "fr": "Inscriptions par classe",
+    "en": "Registrations by class",
+    "ar": "التسجيلات حسب الفصل"
+  },
+  "Cliquez sur une classe pour consulter ses élèves. « Ayant versé » compte chaque élève une seule fois, même après plusieurs versements.": {
+    "fr": "Cliquez sur une classe pour consulter ses élèves. « Ayant versé » compte chaque élève une seule fois, même après plusieurs versements.",
+    "en": "Select a class to view its students. Each student with payments is counted once, even after several instalments.",
+    "ar": "اختر فصلًا لعرض تلاميذه. يُحسب كل تلميذ دفع مرة واحدة فقط، ولو دفع على عدة دفعات."
+  },
+  "Total général": {
+    "fr": "Total général",
+    "en": "Grand total",
+    "ar": "المجموع العام"
+  },
+  "les élèves (": {
+    "fr": "les élèves (",
+    "en": "students (",
+    "ar": "التلاميذ ("
+  },
+  "Élèves correspondant aux filtres": {
+    "fr": "Élèves correspondant aux filtres",
+    "en": "Students matching the filters",
+    "ar": "التلاميذ المطابقون للتصفية"
+  },
+  "· Journée continue :": {
+    "fr": "· Journée continue :",
+    "en": "· Full day:",
+    "ar": "· اليوم الكامل:"
+  },
+  "Aucune facture d’inscription pour cette année.": {
+    "fr": "Aucune facture d’inscription pour cette année.",
+    "en": "No registration invoice for this school year.",
+    "ar": "لا توجد فاتورة تسجيل لهذه السنة الدراسية."
+  },
+  "Aucun élève pour ces filtres.": {
+    "fr": "Aucun élève pour ces filtres.",
+    "en": "No students match these filters.",
+    "ar": "لا يوجد تلاميذ مطابقون لهذه التصفية."
+  },
+  "F CFA ·": {
+    "fr": "F CFA ·",
+    "en": "CFA francs ·",
+    "ar": "فرنك إفريقي ·"
+  },
+  "F CFA": {
+    "fr": "F CFA",
+    "en": "CFA francs",
+    "ar": "فرنك إفريقي"
+  },
+  "Dossier ciblé depuis la synthèse.": {
+    "fr": "Dossier ciblé depuis la synthèse.",
+    "en": "Student selected from the registration summary.",
+    "ar": "الملف المختار من ملخص التسجيلات."
+  },
+  "Afficher tous les élèves": {
+    "fr": "Afficher tous les élèves",
+    "en": "Show all students",
+    "ar": "عرض جميع التلاميذ"
+  },
+  "Catégories de factures": {
+    "fr": "Catégories de factures",
+    "en": "Invoice categories",
+    "ar": "فئات الفواتير"
+  },
+  "Statut": {
+    "fr": "Statut",
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  "Type de facture": {
+    "fr": "Type de facture",
+    "en": "Invoice type",
+    "ar": "نوع الفاتورة"
+  },
+  "Tous les types de cet onglet": {
+    "fr": "Tous les types de cet onglet",
+    "en": "All types in this tab",
+    "ar": "جميع أنواع هذا التبويب"
+  },
+  "Mois facturé": {
+    "fr": "Mois facturé",
+    "en": "Billing month",
+    "ar": "شهر الفاتورة"
+  },
+  "Tous les mois": {
+    "fr": "Tous les mois",
+    "en": "All months",
+    "ar": "جميع الأشهر"
+  },
+  "Mois non renseigné": {
+    "fr": "Mois non renseigné",
+    "en": "Month not confirmed",
+    "ar": "الشهر غير مؤكد"
+  },
+  "Mois en cours": {
+    "fr": "Mois en cours",
+    "en": "Current month",
+    "ar": "الشهر الحالي"
+  },
+  "Périmètre des indicateurs et de la liste :": {
+    "fr": "Périmètre des indicateurs et de la liste :",
+    "en": "Scope of the totals and invoice list:",
+    "ar": "نطاق المؤشرات وقائمة الفواتير:"
+  },
+  ". Paiements actifs, toutes dates de versement.": {
+    "fr": ". Paiements actifs, toutes dates de versement.",
+    "en": ". Active payments across all payment dates.",
+    "ar": ". المدفوعات غير الملغاة بجميع تواريخها."
+  },
+  "facture(s).": {
+    "fr": "facture(s).",
+    "en": "invoice(s).",
+    "ar": "فاتورة."
+  },
+  "Les anciennes mensualités sans mois confirmé restent accessibles via « Mois non renseigné ». Elles ne sont pas attribuées automatiquement à un mois.": {
+    "fr": "Les anciennes mensualités sans mois confirmé restent accessibles via « Mois non renseigné ». Elles ne sont pas attribuées automatiquement à un mois.",
+    "en": "Older monthly invoices without a confirmed month remain available under “Month not confirmed”. No month is assigned automatically.",
+    "ar": "تبقى الفواتير الشهرية القديمة التي لم يُؤكد شهرها متاحة ضمن «الشهر غير مؤكد». لا يُحدد الشهر تلقائيًا."
+  },
+  "Vérifier les anciennes mensualités": {
+    "fr": "Vérifier les anciennes mensualités",
+    "en": "Review older monthly invoices",
+    "ar": "مراجعة الفواتير الشهرية القديمة"
+  },
+  "Anciennes mensualités à confirmer": {
+    "fr": "Anciennes mensualités à confirmer",
+    "en": "Older monthly invoices to confirm",
+    "ar": "الفواتير الشهرية القديمة التي تحتاج إلى تأكيد"
+  },
+  "propositions sans ambiguïté apparente. Leur confirmation renseigne uniquement le mois, sans changer les montants ni les paiements. Les autres dossiers restent à vérifier individuellement.": {
+    "fr": "propositions sans ambiguïté apparente. Leur confirmation renseigne uniquement le mois, sans changer les montants ni les paiements. Les autres dossiers restent à vérifier individuellement.",
+    "en": "apparently unambiguous suggestions. Confirming them records only the month, without changing amounts or payments. Other records need individual review.",
+    "ar": "اقتراحات لا يظهر فيها غموض. تأكيدها يحدد الشهر فقط دون تغيير المبالغ أو المدفوعات. وتحتاج الملفات الأخرى إلى مراجعة فردية."
+  },
+  "Motif de vérification groupée": {
+    "fr": "Motif de vérification groupée",
+    "en": "Reason for batch confirmation",
+    "ar": "سبب التأكيد الجماعي"
+  },
+  "J’ai vérifié les mois proposés avec les pièces de l’école.": {
+    "fr": "J’ai vérifié les mois proposés avec les pièces de l’école.",
+    "en": "I checked the proposed months against the school's records.",
+    "ar": "راجعت الأشهر المقترحة مع مستندات المدرسة."
+  },
+  "FCFA · Payé :": {
+    "fr": "FCFA · Payé :",
+    "en": "FCFA · Paid:",
+    "ar": "فرنك إفريقي · المدفوع:"
+  },
+  "Doublons possibles à examiner :": {
+    "fr": "Doublons possibles à examiner :",
+    "en": "Possible duplicates to review:",
+    "ar": "تكرارات محتملة للمراجعة:"
+  },
+  ". Aucune facture ni paiement ne sera supprimé automatiquement.": {
+    "fr": ". Aucune facture ni paiement ne sera supprimé automatiquement.",
+    "en": ". No invoice or payment will be deleted automatically.",
+    "ar": ". لن تُحذف أي فاتورة أو دفعة تلقائيًا."
+  },
+  "Confirmer le mois": {
+    "fr": "Confirmer le mois",
+    "en": "Confirm the month",
+    "ar": "تأكيد الشهر"
+  },
+  "Aucune mensualité sans mois confirmé.": {
+    "fr": "Aucune mensualité sans mois confirmé.",
+    "en": "No monthly invoices with an unconfirmed month.",
+    "ar": "لا توجد فاتورة شهرية دون شهر مؤكد."
+  },
+  "Mois facturé :": {
+    "fr": "Mois facturé :",
+    "en": "Billing month:",
+    "ar": "شهر الفاتورة:"
+  },
+  "Voir": {
+    "fr": "Voir",
+    "en": "View",
+    "ar": "عرض"
+  },
+  "Détail de la facture": {
+    "fr": "Détail de la facture",
+    "en": "Invoice details",
+    "ar": "تفاصيل الفاتورة"
+  },
+  "Fermer la facture": {
+    "fr": "Fermer la facture",
+    "en": "Close invoice",
+    "ar": "إغلاق الفاتورة"
+  },
+  "Créée le": {
+    "fr": "Créée le",
+    "en": "Created on",
+    "ar": "أُنشئت في"
+  },
+  "· Année scolaire :": {
+    "fr": "· Année scolaire :",
+    "en": "· School year:",
+    "ar": "· السنة الدراسية:"
+  },
+  "Facturé :": {
+    "fr": "Facturé :",
+    "en": "Invoiced:",
+    "ar": "المبلغ المفوتر:"
+  },
+  "FCFA · Déjà réglé :": {
+    "fr": "FCFA · Déjà réglé :",
+    "en": "FCFA · Already paid:",
+    "ar": "فرنك إفريقي · المدفوع سابقًا:"
+  },
+  "FCFA · Solde :": {
+    "fr": "FCFA · Solde :",
+    "en": "FCFA · Balance:",
+    "ar": "فرنك إفريقي · الرصيد:"
+  },
+  "Voir le reçu": {
+    "fr": "Voir le reçu",
+    "en": "View receipt",
+    "ar": "عرض الإيصال"
+  },
+  "Confirmer la période": {
+    "fr": "Confirmer la période",
+    "en": "Confirm billing period",
+    "ar": "تأكيد الفترة"
+  },
+  "· Cette opération ne modifie aucun montant ni paiement. Vérifiez les documents avant de confirmer. Un doublon de mensualité active sera refusé.": {
+    "fr": "· Cette opération ne modifie aucun montant ni paiement. Vérifiez les documents avant de confirmer. Un doublon de mensualité active sera refusé.",
+    "en": "· This does not change amounts or payments. Check the documents before confirming. Duplicate active monthly invoices will be rejected.",
+    "ar": "· هذه العملية لا تغير أي مبلغ أو دفعة. راجع المستندات قبل التأكيد. سيُرفض تكرار فاتورة شهرية سارية."
+  },
+  "Aucune mensualité incluse (dérogation confirmée)": {
+    "fr": "Aucune mensualité incluse (dérogation confirmée)",
+    "en": "No monthly fee included (confirmed exception)",
+    "ar": "لا توجد رسوم شهرية مشمولة (استثناء مؤكد)"
+  },
+  "Motif de vérification": {
+    "fr": "Motif de vérification",
+    "en": "Verification reason",
+    "ar": "سبب التحقق"
+  },
+  "FCFA ·": {
+    "fr": "FCFA ·",
+    "en": "FCFA ·",
+    "ar": "فرنك إفريقي ·"
+  },
+  "Récapitulatif ·": {
+    "fr": "Récapitulatif ·",
+    "en": "Summary ·",
+    "ar": "الملخص ·"
+  },
+  "factures à créer ·": {
+    "fr": "factures à créer ·",
+    "en": "invoices to create ·",
+    "ar": "فواتير سيتم إنشاؤها ·"
+  },
+  "Aucun dossier ambigu ne sera facturé. Confirmez uniquement les montants affichés.": {
+    "fr": "Aucun dossier ambigu ne sera facturé. Confirmez uniquement les montants affichés.",
+    "en": "No ambiguous record will be invoiced. Confirm only the amounts shown.",
+    "ar": "لن تُفوتر الملفات غير الواضحة. أكّد المبالغ المعروضة فقط."
+  },
+  "Année scolaire :": {
+    "fr": "Année scolaire :",
+    "en": "School year:",
+    "ar": "السنة الدراسية:"
+  },
+  ". Juillet est inclus dans l’inscription des classes TPS à CE1. Le montant suit la formule de chaque élève.": {
+    "fr": ". Juillet est inclus dans l’inscription des classes TPS à CE1. Le montant suit la formule de chaque élève.",
+    "en": ". July is included in registration for TPS to CE1. Each student's plan determines the amount.",
+    "ar": ". شهر يوليو مشمول في التسجيل من TPS إلى CE1. ويُحدد المبلغ حسب صيغة كل تلميذ."
+  },
+  "Mois facturé *": {
+    "fr": "Mois facturé *",
+    "en": "Billing month *",
+    "ar": "شهر الفاتورة *"
+  },
+  "Élèves inscrits": {
+    "fr": "Élèves inscrits",
+    "en": "Enrolled students",
+    "ar": "التلاميذ المسجلون"
+  },
+  "Ayant versé": {
+    "fr": "Ayant versé",
+    "en": "Students with payments",
+    "ar": "التلاميذ الذين دفعوا"
+  },
+  "Encaissé brut": {
+    "fr": "Encaissé brut",
+    "en": "Gross receipts",
+    "ar": "إجمالي التحصيل"
+  },
+  "Remboursé": {
+    "fr": "Remboursé",
+    "en": "Refunded",
+    "ar": "المبالغ المستردة"
+  },
+  "Exporter Excel": {
+    "fr": "Exporter Excel",
+    "en": "Export Excel",
+    "ar": "تصدير إكسل"
+  },
+  "Exporter CSV": {
+    "fr": "Exporter CSV",
+    "en": "Export CSV",
+    "ar": "تصدير CSV"
+  },
+  "Masquer": {
+    "fr": "Masquer",
+    "en": "Hide",
+    "ar": "إخفاء"
+  },
+  "Afficher": {
+    "fr": "Afficher",
+    "en": "Show",
+    "ar": "عرض"
+  },
+  "Consulter / Régler": {
+    "fr": "Consulter / Régler",
+    "en": "View / Pay",
+    "ar": "عرض / دفع"
+  },
+  "Consulter": {
+    "fr": "Consulter",
+    "en": "View",
+    "ar": "عرض"
+  },
+  "Montant payé": {
+    "fr": "Montant payé",
+    "en": "Amount paid",
+    "ar": "المبلغ المدفوع"
+  },
+  "Mensualités": {
+    "fr": "Mensualités",
+    "en": "Monthly fees",
+    "ar": "الرسوم الشهرية"
+  },
+  "Fournitures et autres prestations": {
+    "fr": "Fournitures et autres prestations",
+    "en": "Supplies and other services",
+    "ar": "اللوازم والخدمات الأخرى"
+  },
+  "Mensualité de scolarité": {
+    "fr": "Mensualité de scolarité",
+    "en": "Monthly tuition",
+    "ar": "الرسوم الدراسية الشهرية"
+  },
+  "Fournitures / activités / autres": {
+    "fr": "Fournitures / activités / autres",
+    "en": "Supplies / activities / other",
+    "ar": "اللوازم / الأنشطة / غيرها"
+  },
+  "Confirmer les propositions vérifiées": {
+    "fr": "Confirmer les propositions vérifiées",
+    "en": "Confirm verified suggestions",
+    "ar": "تأكيد الاقتراحات التي تمت مراجعتها"
+  },
+  "Renseigner le mois facturé": {
+    "fr": "Renseigner le mois facturé",
+    "en": "Set billing month",
+    "ar": "تحديد شهر الفاتورة"
+  },
+  "Mois inclus dans l’inscription": {
+    "fr": "Mois inclus dans l’inscription",
+    "en": "Month included in registration",
+    "ar": "الشهر المشمول في التسجيل"
+  },
+  "Confirmer le mois facturé": {
+    "fr": "Confirmer le mois facturé",
+    "en": "Confirm billing month",
+    "ar": "تأكيد شهر الفاتورة"
+  },
+  "Confirmer le mois inclus dans l’inscription": {
+    "fr": "Confirmer le mois inclus dans l’inscription",
+    "en": "Confirm the month included in registration",
+    "ar": "تأكيد الشهر المشمول في التسجيل"
+  },
+  "Vérifier avant génération": {
+    "fr": "Vérifier avant génération",
+    "en": "Review before generation",
+    "ar": "المراجعة قبل الإنشاء"
+  },
+  "Confirmer la génération": {
+    "fr": "Confirmer la génération",
+    "en": "Confirm generation",
+    "ar": "تأكيد الإنشاء"
+  },
+  "À créer": {
+    "fr": "À créer",
+    "en": "To create",
+    "ar": "للإنشاء"
+  },
+  "Déjà facturé": {
+    "fr": "Déjà facturé",
+    "en": "Already invoiced",
+    "ar": "مفوتر سابقًا"
+  },
+  "Doublon à vérifier": {
+    "fr": "Doublon à vérifier",
+    "en": "Duplicate to review",
+    "ar": "تكرار يحتاج إلى مراجعة"
+  },
+  "Non éligible sur ce mois": {
+    "fr": "Non éligible sur ce mois",
+    "en": "Not eligible this month",
+    "ar": "غير مؤهل لهذا الشهر"
+  },
+  "Ancienne mensualité sans mois confirmé": {
+    "fr": "Ancienne mensualité sans mois confirmé",
+    "en": "Older invoice without a confirmed month",
+    "ar": "فاتورة قديمة دون شهر مؤكد"
+  },
+  "Mois inclus à confirmer": {
+    "fr": "Mois inclus à confirmer",
+    "en": "Included month to confirm",
+    "ar": "الشهر المشمول بحاجة إلى تأكيد"
+  },
+  "Tarif à vérifier": {
+    "fr": "Tarif à vérifier",
+    "en": "Fee to review",
+    "ar": "رسوم تحتاج إلى مراجعة"
+  },
+  "Encaissé brut : ": {
+    "fr": "Encaissé brut : ",
+    "en": "Gross receipts: ",
+    "ar": "إجمالي التحصيل: "
+  },
+  " · Remboursé : ": {
+    "fr": " · Remboursé : ",
+    "en": " · Refunded: ",
+    "ar": " · المبالغ المستردة: "
+  },
+  " · Net = brut − remboursements. Un remboursement ne crée pas de nouvelle dette.": {
+    "fr": " · Net = brut − remboursements. Un remboursement ne crée pas de nouvelle dette.",
+    "en": " · Net = gross − refunds. A refund does not create a new debt.",
+    "ar": " · الصافي = الإجمالي − المبالغ المستردة. الاسترداد لا ينشئ دينًا جديدًا."
+  },
+  " les élèves (": {
+    "fr": " les élèves (",
+    "en": " students (",
+    "ar": " التلاميذ ("
+  },
+  " · Journée continue : ": {
+    "fr": " · Journée continue : ",
+    "en": " · Full day: ",
+    "ar": " · اليوم الكامل: "
+  },
+  " F CFA · ": {
+    "fr": " F CFA · ",
+    "en": " CFA francs · ",
+    "ar": " فرنك إفريقي · "
+  },
+  " F CFA": {
+    "fr": " F CFA",
+    "en": " CFA francs",
+    "ar": " فرنك إفريقي"
+  },
+  "Dossier ciblé depuis la synthèse. ": {
+    "fr": "Dossier ciblé depuis la synthèse. ",
+    "en": "Student selected from the registration summary. ",
+    "ar": "الملف المختار من ملخص التسجيلات. "
+  },
+  "Périmètre des indicateurs et de la liste : ": {
+    "fr": "Périmètre des indicateurs et de la liste : ",
+    "en": "Scope of the totals and invoice list: ",
+    "ar": "نطاق المؤشرات وقائمة الفواتير: "
+  },
+  ". Paiements actifs, toutes dates de versement. ": {
+    "fr": ". Paiements actifs, toutes dates de versement. ",
+    "en": ". Active payments across all payment dates. ",
+    "ar": ". المدفوعات غير الملغاة بجميع تواريخها. "
+  },
+  " facture(s).": {
+    "fr": " facture(s).",
+    "en": " invoice(s).",
+    "ar": " فاتورة."
+  },
+  " propositions sans ambiguïté apparente. Leur confirmation renseigne uniquement le mois, sans changer les montants ni les paiements. Les autres dossiers restent à vérifier individuellement.": {
+    "fr": " propositions sans ambiguïté apparente. Leur confirmation renseigne uniquement le mois, sans changer les montants ni les paiements. Les autres dossiers restent à vérifier individuellement.",
+    "en": " apparently unambiguous suggestions. Confirming them records only the month, without changing amounts or payments. Other records need individual review.",
+    "ar": " اقتراحات لا يظهر فيها غموض. تأكيدها يحدد الشهر فقط دون تغيير المبالغ أو المدفوعات. وتحتاج الملفات الأخرى إلى مراجعة فردية."
+  },
+  " FCFA · Payé : ": {
+    "fr": " FCFA · Payé : ",
+    "en": " FCFA · Paid: ",
+    "ar": " فرنك إفريقي · المدفوع: "
+  },
+  "Doublons possibles à examiner : ": {
+    "fr": "Doublons possibles à examiner : ",
+    "en": "Possible duplicates to review: ",
+    "ar": "تكرارات محتملة للمراجعة: "
+  },
+  "Mois facturé : ": {
+    "fr": "Mois facturé : ",
+    "en": "Billing month: ",
+    "ar": "شهر الفاتورة: "
+  },
+  "Créée le ": {
+    "fr": "Créée le ",
+    "en": "Created on ",
+    "ar": "أُنشئت في "
+  },
+  " · Année scolaire : ": {
+    "fr": " · Année scolaire : ",
+    "en": " · School year: ",
+    "ar": " · السنة الدراسية: "
+  },
+  "Facturé : ": {
+    "fr": "Facturé : ",
+    "en": "Invoiced: ",
+    "ar": "المبلغ المفوتر: "
+  },
+  " FCFA · Déjà réglé : ": {
+    "fr": " FCFA · Déjà réglé : ",
+    "en": " FCFA · Already paid: ",
+    "ar": " فرنك إفريقي · المدفوع سابقًا: "
+  },
+  " FCFA · Solde : ": {
+    "fr": " FCFA · Solde : ",
+    "en": " FCFA · Balance: ",
+    "ar": " فرنك إفريقي · الرصيد: "
+  },
+  " · Cette opération ne modifie aucun montant ni paiement. Vérifiez les documents avant de confirmer. Un doublon de mensualité active sera refusé.": {
+    "fr": " · Cette opération ne modifie aucun montant ni paiement. Vérifiez les documents avant de confirmer. Un doublon de mensualité active sera refusé.",
+    "en": " · This does not change amounts or payments. Check the documents before confirming. Duplicate active monthly invoices will be rejected.",
+    "ar": " · هذه العملية لا تغير أي مبلغ أو دفعة. راجع المستندات قبل التأكيد. سيُرفض تكرار فاتورة شهرية سارية."
+  },
+  " FCFA · ": {
+    "fr": " FCFA · ",
+    "en": " FCFA · ",
+    "ar": " فرنك إفريقي · "
+  },
+  "Récapitulatif · ": {
+    "fr": "Récapitulatif · ",
+    "en": "Summary · ",
+    "ar": "الملخص · "
+  },
+  " factures à créer · ": {
+    "fr": " factures à créer · ",
+    "en": " invoices to create · ",
+    "ar": " فواتير سيتم إنشاؤها · "
+  },
+  "Année scolaire : ": {
+    "fr": "Année scolaire : ",
+    "en": "School year: ",
+    "ar": "السنة الدراسية: "
   }
 }

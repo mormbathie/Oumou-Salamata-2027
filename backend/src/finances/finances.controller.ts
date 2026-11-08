@@ -1,6 +1,9 @@
+import { exportRegistration } from './registration-export';
+import { TuitionBillingService, type TuitionBatch } from './tuition-billing.service';
+import { type InvoiceQuery } from './invoice-reporting';
 import type { RegistrationReportQuery } from './registration-report.service';
 import { RegistrationReportService } from './registration-report.service';
-import { Controller, Get, Post, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query, UseGuards, StreamableFile, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { FinancesService } from './finances.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -14,19 +17,31 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class FinancesController {
-  constructor(private readonly financesService: FinancesService, private readonly reportService: RegistrationReportService) {}
+  constructor(private readonly financesService: FinancesService, private readonly reportService: RegistrationReportService, private readonly tuition: TuitionBillingService) {}
 
   @Get('registration-report')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
   registrationReport(@Query() query: RegistrationReportQuery) { return this.reportService.report(query); }
 
+  @Get('registration-report/export')
+  @Roles('ADMIN','DIRECTEUR','COMPTABLE')
+  async exportReport(@Query() query:RegistrationReportQuery & {format?:string}) {
+    const {format='xlsx',...filters}=query;
+    if(!['xlsx','csv'].includes(format))throw new BadRequestException('Format Excel ou CSV requis.');
+    const data=await this.reportService.report(filters);
+    const exported=await exportRegistration(data,format,filters);
+    return new StreamableFile(exported.buffer,{type:exported.mime,disposition:`attachment; filename="synthese-inscriptions.${exported.extension}"`});
+  }
+
   @Get('stats')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
   @ApiOperation({ summary: 'Statistiques financières globales (recouvrement, total encaissé)' })
   @ApiQuery({ name: 'academicYearId', required: false })
-  async getStats(@Query('academicYearId') academicYearId?: string) {
-    return this.financesService.getFinancialStats(academicYearId);
-  }
+  async getStats(@Query() query: InvoiceQuery) { return this.financesService.getFinancialStats(query); }
+
+  @Get('overview')
+  @Roles('ADMIN','DIRECTEUR','COMPTABLE')
+  overview(@Query() query: InvoiceQuery) { return this.financesService.overview(query); }
 
   @Get('invoices')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
@@ -36,23 +51,19 @@ export class FinancesController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'type', required: false })
   @ApiQuery({ name: 'academicYearId', required: false })
-  async getInvoices(
-    @Query('studentId') studentId?: string,
-    @Query('classroomId') classroomId?: string,
-    @Query('status') status?: string,
-    @Query('type') type?: string,
-    @Query('academicYearId') academicYearId?: string,
-    @Query('category') category?: string,
-  ) {
-    return this.financesService.getInvoices({
-      studentId,
-      classroomId,
-      status,
-      type,
-      academicYearId,
-      category,
-    });
-  }
+  async getInvoices(@Query() query: InvoiceQuery) { return this.financesService.getInvoices(query); }
+
+  @Get('tuition/history-review')
+  @Roles('ADMIN','DIRECTEUR','COMPTABLE')
+  reviewTuition(@Query() query: InvoiceQuery) { return this.tuition.historyReview(query.academicYearId!, query); }
+
+  @Post('tuition/confirm-history')
+  @Roles('ADMIN')
+  confirmHistory(@Body() body:any,@CurrentUser() actor:any) { return this.tuition.confirmHistory(body,actor); }
+
+  @Post('invoices/:id/period')
+  @Roles('ADMIN')
+  setPeriod(@Param('id') id:string, @Body() body:any, @CurrentUser() actor:any) { return this.tuition.setPeriod(id,body,actor); }
 
   @Get('invoices/:id')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
@@ -82,18 +93,11 @@ export class FinancesController {
   @Post('invoices/generate-batch')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
   @ApiOperation({ summary: 'Générer automatiquement les mensualités pour toute une classe' })
-  async generateBatch(
-    @Body()
-    body: {
-      classroomId: string;
-      monthName: string;
-      dueDate: string;
-      academicYearId?: string;
-    },
-    @CurrentUser() actor: any,
-  ) {
-    return this.financesService.generateTuitionInvoicesForClass(body, actor);
-  }
+  async generateBatch(@Body() body:TuitionBatch,@CurrentUser() actor:any) { return this.tuition.generate(body,actor); }
+
+  @Post('invoices/generate-batch-preview')
+  @Roles('ADMIN','DIRECTEUR','COMPTABLE')
+  previewBatch(@Body() body:TuitionBatch) { return this.tuition.preview(body); }
 
   @Post('activities/invoices')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')

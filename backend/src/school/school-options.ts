@@ -38,12 +38,14 @@ export function validateOptionsForClass(student: FeeOptions, classroom?: FeeClas
   if (student.supplies && !elementaryClass(classroom)) throw new BadRequestException('Fournitures réservées à l’élémentaire.');
   if (student.fullDay && !(classroom.program === 'PRESCHOOL' || ['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level || ''))) throw new BadRequestException('Journée continue réservée à la maternelle, au CI, au CP et au CE1.');
 }
-export function schoolFees(student: FeeOptions, classroom: FeeClass) {
-  const preschool = classroom.program === 'PRESCHOOL' || ['TPS','PS','MS','GS'].includes(classroom.level || '');
-  const fullDay = student.fullDay && (preschool || ['CI','CP','CE1'].includes(classroom.level || ''));
+export function schoolFees(student: FeeOptions, classroom: FeeClass, legacy = false) {
+  const preschool = ['TPS','PS','MS','GS'].includes(classroom.level || '') || (!['CI','CP','CE1','CE2','CM1','CM2'].includes(classroom.level || '') && classroom.program === 'PRESCHOOL');
+  const fullDay = student.fullDay && !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program || '') && (preschool || ['CI','CP','CE1'].includes(classroom.level || ''));
   // Correct the former standard CI tariff prospectively; preserve custom class tariffs.
   const base = classroom.level === 'CI' && classroom.registrationFee === 40500 ? optionTariffs.elementaryRegistration : classroom.registrationFee;
-  const registrationBase = fullDay ? (preschool ? optionTariffs.fullDayRegistration : base + optionTariffs.elementaryFullDaySupplement) : base;
+  const revisedLevel = ['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level || '') && !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program || '');
+  const ordinary = !legacy && revisedLevel && [40000,40500,46000,50000].includes(classroom.registrationFee) ? (preschool ? 46000 : 50000) : base;
+  const registrationBase = fullDay ? (!legacy && revisedLevel ? 65000 : preschool ? optionTariffs.fullDayRegistration : base + optionTariffs.elementaryFullDaySupplement) : ordinary;
   const transport = optionTariffs.transport[student.transportZone || 0] || 0;
   const karate = student.karate ? optionTariffs.karateRegistration : 0;
   return { registrationFee: registrationBase + transport + karate,
@@ -54,12 +56,14 @@ export function schoolFees(student: FeeOptions, classroom: FeeClass) {
 export function registrationAdjustment(current: FeeOptions, next: FeeOptions, previousClass: FeeClass, nextClass: FeeClass,
   invoice: { amount: number; registrationOptions?: string | null }) {
   let billed: FeeOptions;
+  let revisedPricing = false;
   let suppliesSeparate = false;
   let suppliesLegacyReview = !invoice.registrationOptions;
   if (invoice.registrationOptions) {
     try { billed = JSON.parse(invoice.registrationOptions); }
     catch { throw new BadRequestException('Référence tarifaire illisible : faites vérifier la facture.'); }
     if (!billed || typeof billed !== 'object' || Array.isArray(billed)) throw new BadRequestException('Référence tarifaire invalide.');
+    revisedPricing = (billed as any).pricingVersion === '2026-11';
     suppliesSeparate = (billed as any).suppliesSeparate === true;
     suppliesLegacyReview = (billed as any).suppliesLegacyReview === true;
     billed = schoolOptions(billed);
@@ -70,9 +74,9 @@ export function registrationAdjustment(current: FeeOptions, next: FeeOptions, pr
   for (const key of ['fullDay','karate','transportZone'] as const) {
     if ((current[key] || false) !== (next[key] || false)) (after as any)[key] = next[key] ?? (key === 'transportZone' ? null : false);
   }
-  return { delta: schoolFees(after, nextClass).registrationFee - schoolFees(billed, previousClass).registrationFee,
-    registrationOptions: JSON.stringify({ ...after, ...(suppliesSeparate ? {suppliesSeparate:true} : {}), ...(suppliesLegacyReview ? {suppliesLegacyReview:true} : {}) }) };
+  return { delta: schoolFees(after, nextClass, !revisedPricing).registrationFee - schoolFees(billed, previousClass, !revisedPricing).registrationFee,
+    registrationOptions: JSON.stringify({ ...after, ...(revisedPricing ? {pricingVersion:'2026-11'} : {}), ...(suppliesSeparate ? {suppliesSeparate:true} : {}), ...(suppliesLegacyReview ? {suppliesLegacyReview:true} : {}) }) };
 }
 export function registrationSnapshot(student: FeeOptions) {
-  return JSON.stringify({ suppliesSeparate: true, fullDay: !!student.fullDay, supplies: !!student.supplies, karate: !!student.karate, transportZone: student.transportZone ?? null });
+  return JSON.stringify({ pricingVersion:'2026-11', suppliesSeparate: true, fullDay: !!student.fullDay, supplies: !!student.supplies, karate: !!student.karate, transportZone: student.transportZone ?? null });
 }
