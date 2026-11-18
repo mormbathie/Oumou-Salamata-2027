@@ -1,3 +1,4 @@
+import { priceClass } from '../fee-settings/fee-policy';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
@@ -22,12 +23,13 @@ export class TuitionBillingService {
   const year=classroom.academicYear,range=periodRange(data.month);
   if(range.end<year.startDate||range.start>year.endDate)throw new BadRequestException('Le mois facturé est hors de l’année scolaire.');
   const invoices=await tx.invoice.findMany({where:{academicYearId:year.id,cancelledAt:null,studentId:{in:classroom.enrollments.map(e=>e.studentId)},type:{in:['TUITION','REGISTRATION']}},orderBy:{id:'asc'}});
+  const priced=await priceClass(tx,classroom);
   const fingerprints:any[]=[];
   const rows=classroom.enrollments.map(e=>{
    const s=e.student,own=invoices.filter(i=>i.studentId===s.id),registration=own.filter(i=>i.type==='REGISTRATION'),tuition=own.filter(i=>i.type==='TUITION');
    const knownLevel=['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level)&&!['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program||'');
    const coverage=registration.map(i=>i.includedTuitionMonth || (knownLevel?julyForYear(year):null));
-   const amount=schoolFees(s,classroom).monthlyTuition;
+   const amount=schoolFees(s,priced).monthlyTuition;
    fingerprints.push({id:s.id,updated:s.updatedAt,enrollmentDate:e.enrollmentDate,status:e.status,studentStatus:s.status,departure:s.departure,amount,coverage,unknown:tuition.filter(i=>!i.billingMonth).map(i=>i.id)});
    let reason='CREATE';
    const existing=tuition.filter(i=>i.billingMonth===data.month);
@@ -40,7 +42,7 @@ export class TuitionBillingService {
    return {studentId:s.id,name:`${s.firstName} ${s.lastName}`,matricule:s.matricule,fullDay:s.fullDay,amount,reason,existingInvoiceIds:existing.map(i=>i.id)};
   });
   const counts=Object.fromEntries(['CREATE','ALREADY_INVOICED','DUPLICATE_REVIEW','INELIGIBLE','UNKNOWN_BILLING_MONTH','INCLUDED_IN_REGISTRATION','UNKNOWN_INCLUDED_MONTH','INVALID_TARIFF'].map(reason=>[reason,rows.filter(r=>r.reason===reason).length]));
-  const approvalToken=createHash('sha256').update(JSON.stringify({classroomId:classroom.id,year:year.id,month:data.month,dueDate:data.dueDate,tariff:[classroom.registrationFee,classroom.monthlyTuition],fingerprints})).digest('hex');
+  const approvalToken=createHash('sha256').update(JSON.stringify({classroomId:classroom.id,year:year.id,month:data.month,dueDate:data.dueDate,tariff:[priced.feeRevision,priced.feeTariff,classroom.registrationFee,classroom.monthlyTuition],fingerprints})).digest('hex');
   return {academicYearId:year.id,academicYear:year.name,classroomId:classroom.id,classroom:classroom.name,month:data.month,monthLabel:monthLabel(data.month),rows,counts,total:rows.filter(r=>r.reason==='CREATE').reduce((sum,r)=>sum+r.amount,0),approvalToken};
  }
  async preview(data:TuitionBatch){

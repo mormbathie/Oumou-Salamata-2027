@@ -20,10 +20,13 @@ export class AcademicTransitionService {
       if (startDate <= current.endDate) throw new BadRequestException('La nouvelle année doit commencer après la fin de l’année actuelle.');
       if (await tx.academicYear.findUnique({ where: { name: data.name } })) throw new BadRequestException('Cette année existe déjà. Sélectionnez-la dans la liste.');
       const year = await tx.academicYear.create({ data: { name: data.name, startDate, endDate, isCurrent: false } });
-      for (const room of current.classrooms) await tx.classroom.create({ data: {
+      const roomIds:Record<string,string>={};
+      for (const room of current.classrooms) {const copy=await tx.classroom.create({ data: {
         academicYearId: year.id, name: room.name, level: room.level, capacity: room.capacity,
         program: room.program, monthlyTuition: room.monthlyTuition, registrationFee: room.registrationFee, teacherId: room.teacherId,
-      } });
+      } });roomIds[room.id]=copy.id;}
+      const policy=await tx.schoolFeeSettings.findUnique({where:{academicYearId:current.id}});
+      if(policy){const config=JSON.parse(policy.config);config.classes=config.classes.map((c:any)=>({...c,id:roomIds[c.id]})).filter((c:any)=>c.id);await tx.schoolFeeSettings.create({data:{academicYearId:year.id,config:JSON.stringify(config),revision:1}});}
       await tx.businessAudit.create({ data: { action: 'ACADEMIC_YEAR_PREPARED', entityId: year.id, actorId: author.id, actorName: author.name, actorRole: author.role, details: JSON.stringify({ sourceYearId: current.id, copiedClasses: current.classrooms.length }) } });
       return year;
     });

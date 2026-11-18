@@ -1,3 +1,4 @@
+import { priceClass } from '../fee-settings/fee-policy';
 import { findOrCreateParent } from '../parents/parent-identity';
 import { schoolFees, schoolOptions, validateProgramAge, validateOptionsForClass, registrationAdjustment, registrationSnapshot } from '../school/school-options';
 import { Injectable, NotFoundException, BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
@@ -146,7 +147,7 @@ export class StudentsService {
       late: attendanceGroups.find((group) => group.status === 'LATE')?._count._all || 0,
       excused: attendanceGroups.find((group) => group.status === 'EXCUSED')?._count._all || 0,
     };
-    return { ...student, attendanceSummary, calculatedFees: student.enrollments[0] ? schoolFees(student, student.enrollments[0].classroom) : null };
+    return { ...student, attendanceSummary, calculatedFees: student.enrollments[0] ? schoolFees(student, await priceClass(this.prisma,student.enrollments[0].classroom)) : null };
   }
 
   async getPhoto(id: string, requester: any) {
@@ -314,6 +315,7 @@ export class StudentsService {
           });
 
           if (classroom) {
+            const priced = await priceClass(tx,classroom);
             const billingYear = await tx.academicYear.findUnique({ where: { id: academicYearId } });
             const includedMonth = billingYear && ['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level) && !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program || '') ? `${billingYear.endDate.getUTCFullYear()}-07` : null;
             await tx.invoice.create({
@@ -323,11 +325,11 @@ export class StudentsService {
                 academicYearId,
                 title: `${!student.fullDay && ['PRESCHOOL', 'ELEMENTARY'].includes(classroom.program || '') ? 'Forfait initial (une mensualité incluse)' : 'Inscription'} - ${classroom.name}`,
                 type: InvoiceType.REGISTRATION,
-                registrationOptions: registrationSnapshot(student),
+                registrationOptions: registrationSnapshot(student,priced),
                 includedTuitionMonth: includedMonth,
-                amount: schoolFees(student, classroom).registrationFee,
+                amount: schoolFees(student, priced).registrationFee,
                 paidAmount: 0,
-                balance: schoolFees(student, classroom).registrationFee,
+                balance: schoolFees(student, priced).registrationFee,
                 dueDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), // in 15 days
                 status: InvoiceStatus.UNPAID,
                 createdById: author.id,
@@ -356,7 +358,7 @@ export class StudentsService {
     if (!classroom) throw new BadRequestException('Choisissez une classe.');
     const options = schoolOptions(data);
     validateOptionsForClass(options, classroom);
-    const fees = schoolFees(options, classroom);
+    const fees = schoolFees(options, await priceClass(this.prisma,classroom));
     if (!data.studentId) return fees;
     const current = await this.prisma.student.findUnique({ where: { id: data.studentId }, include: {
       enrollments: { where: { academicYear: { isCurrent: true } }, take: 1, include: { classroom: true } },

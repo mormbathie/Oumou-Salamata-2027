@@ -1,3 +1,4 @@
+import { FeeSettingsModule } from './fee-settings/fee-settings.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
@@ -23,6 +24,7 @@ import { AppService } from './app.service';
       envFilePath: '.env',
     }),
     PrismaModule,
+    FeeSettingsModule,
     AuthModule,
     ClassesModule,
     ParentsModule,

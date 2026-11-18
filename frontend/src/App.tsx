@@ -1,3 +1,5 @@
+import {FeeProvider} from './fees/FeeProvider';
+import {FeeSettingsPage} from './pages/FeeSettingsPage';
 import { SuppliesPage } from './pages/SuppliesPage';
 import { RefundsPage } from './pages/RefundsPage';
 import { RegistrationReportPage } from './pages/RegistrationReportPage';
@@ -53,7 +55,7 @@ export const App: React.FC = () => (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<RequireAuth><Layout /></RequireAuth>}>
+        <Route path="/" element={<RequireAuth><FeeProvider><Layout /></FeeProvider></RequireAuth>}>
           <Route index element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DashboardPage /></RequireRoles>} />
           <Route path="students" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT']}><StudentsPage /></RequireRoles>} />
           <Route path="parent-portal" element={<RequireRoles roles={['PARENT']}><ParentPortalPage /></RequireRoles>} />
@@ -72,6 +74,7 @@ export const App: React.FC = () => (
           <Route path="attendance/scan" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t("Chargement du scanner…")}</div>}><AttendanceScanPage /></Suspense></RequireRoles>} />
           <Route path="classes" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassesPage /></RequireRoles>} />
           <Route path="users" element={<RequireRoles roles={['ADMIN']}><UsersPage /></RequireRoles>} />
+          <Route path="fee-settings" element={<RequireRoles roles={['ADMIN']}><FeeSettingsPage /></RequireRoles>} />
           <Route path="school-information" element={<SchoolInformationPage />} />
           <Route path="password" element={<PasswordPage />} />
           <Route path="profile" element={<ProfilePage />} />

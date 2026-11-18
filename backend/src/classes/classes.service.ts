@@ -1,3 +1,4 @@
+import { applyPolicy, priceClass, programId, readPolicy } from '../fee-settings/fee-policy';
 import { PROGRAMS, LEVELS, schoolFees, optionTariffs } from '../school/school-options';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -34,7 +35,7 @@ export class ClassesService {
         },
         orderBy: { level: 'asc' },
       });
-      return assignedClasses.map(classroom => ({ ...classroom, effectiveRegistrationFee: schoolFees({}, classroom).registrationFee }));
+      return Promise.all(assignedClasses.map(async classroom => this.withFees(classroom)));
     }
     const classrooms = await this.prisma.classroom.findMany({
       where: { academicYear: { isCurrent: true } },
@@ -49,9 +50,10 @@ export class ClassesService {
       },
       orderBy: { level: 'asc' },
     });
-    return classrooms.map(classroom => ({ ...classroom, effectiveRegistrationFee: schoolFees({}, classroom).registrationFee }));
+    return Promise.all(classrooms.map(async classroom => this.withFees(classroom)));
   }
 
+  private async withFees(classroom:any){const priced=await priceClass(this.prisma,classroom);return {...classroom,...schoolFees({},priced),effectiveRegistrationFee:schoolFees({},priced).registrationFee,tariffsManaged:!!priced.feeTariff};}
   async currentYear() { return this.prisma.academicYear.findFirst({ where: { isCurrent: true }, select: { id: true, name: true } }); }
 
   async findOne(id: string, requester?: any) {
@@ -83,7 +85,7 @@ export class ClassesService {
       throw new NotFoundException(`Classe avec l'ID ${id} non trouvée`);
     }
 
-    return { ...classroom, effectiveRegistrationFee: schoolFees({}, classroom).registrationFee };
+    return this.withFees(classroom);
   }
 
   async getTeachers() {
@@ -122,14 +124,16 @@ export class ClassesService {
       throw new NotFoundException('Année scolaire introuvable');
     }
 
+    const policy=await readPolicy(this.prisma,academicYear.id);
+    const defaultPlan=policy?.programs.find((p:any)=>p.id===programId(data));
     return this.prisma.classroom.create({
       data: {
         name: data.name.trim(),
         level: data.level,
         program: data.program || null,
         capacity: data.capacity ?? 30,
-        monthlyTuition: data.monthlyTuition ?? (['TPS','PS','MS','GS','CI','CP','CE1'].includes(data.level) ? 15000 : 25000),
-        registrationFee: data.registrationFee ?? (['TPS','PS','MS','GS'].includes(data.level) ? 46000 : 50000),
+        monthlyTuition: data.monthlyTuition ?? defaultPlan?.monthlyTuition ?? (['TPS','PS','MS','GS','CI','CP','CE1'].includes(data.level) ? 15000 : 25000),
+        registrationFee: data.registrationFee ?? defaultPlan?.registrationFee ?? (['TPS','PS','MS','GS'].includes(data.level) ? 46000 : 50000),
         academicYearId: academicYear.id,
         teacherId: data.teacherId,
       },
@@ -164,8 +168,14 @@ export class ClassesService {
   }
 
   async update(id: string, data: any) {
-    const classroom = await this.prisma.classroom.findUnique({ where: { id }, select: { id: true } });
+    const classroom = await this.prisma.classroom.findUnique({ where: { id }, select: { id: true, academicYearId:true, registrationFee:true, monthlyTuition:true } });
     if (!classroom) throw new NotFoundException('Classe introuvable.');
+    const policy=await readPolicy(this.prisma,classroom.academicYearId);
+    if(policy && (data.registrationFee!==undefined || data.monthlyTuition!==undefined)){
+      const effective=schoolFees({},applyPolicy(classroom,policy));
+      if(data.registrationFee!==undefined&&data.registrationFee!==effective.registrationFee || data.monthlyTuition!==undefined&&data.monthlyTuition!==effective.monthlyTuition)throw new BadRequestException('Modifiez ces prix dans Paramètres des tarifs.');
+      data={...data};delete data.registrationFee;delete data.monthlyTuition;
+    }
     const update: any = {};
     if (data.name !== undefined) {
       if (typeof data.name !== 'string' || !data.name.trim()) throw new BadRequestException('Le nom de la classe est obligatoire.');

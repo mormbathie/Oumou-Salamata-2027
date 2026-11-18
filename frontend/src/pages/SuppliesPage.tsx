@@ -1,3 +1,4 @@
+import {useFeeSettings} from '../fees/FeeProvider';
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { suppliesApi, studentsApi, financesApi } from '../services/api';
@@ -9,6 +10,7 @@ import { printPaymentReceipt } from '../utils/receipt';
 const input='w-full rounded-lg border border-slate-300 bg-white p-2';
 const button='rounded-lg bg-emerald-700 px-4 py-2 text-white disabled:opacity-50';
 export function SuppliesPage() {
+ const pricing=useFeeSettings();
  const {hasRole}=useAuth();
  const [articles,setArticles]=useState<any[]>([]),[students,setStudents]=useState<any[]>([]),[invoices,setInvoices]=useState<any[]>([]),[overview,setOverview]=useState<any>(null);
  const [studentId,setStudentId]=useState(''),[search,setSearch]=useState(''),[lines,setLines]=useState<{articleId:string;quantity:number}[]>([]);
@@ -20,6 +22,7 @@ export function SuppliesPage() {
  useEffect(()=>{if(payment)document.getElementById('supply-payment')?.scrollIntoView({behavior:'smooth',block:'center'});},[payment]);
  useEffect(()=>{void load().catch(e=>setError(e.response?.data?.message||t('Unable to load payments')));},[]);
  async function action(fn:()=>Promise<void>){setBusy(true);setError('');setNotice('');try{await fn();await load();}catch(e:any){setError(e.response?.data?.message||t('Unable to complete the operation.'));}finally{setBusy(false);}}
+ useEffect(()=>{if(pricing?.data.articles)setArticles(pricing.data.articles);},[pricing?.data.articles]);
  const selected=students.find(s=>s.id===studentId);
  const legacy=(overview?.legacy||[]).filter((i:any)=>i.studentId===studentId);
  const total=lines.reduce((s,l)=>s+(articles.find(a=>a.id===l.articleId)?.price||0)*l.quantity,0);

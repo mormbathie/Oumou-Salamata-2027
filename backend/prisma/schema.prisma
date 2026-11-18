@@ -142,6 +142,7 @@ model AcademicYear {
   isCurrent   Boolean     @default(true)
   createdAt   DateTime    @default(now())
 
+  feeSettings SchoolFeeSettings?
   classrooms  Classroom[]
   enrollments Enrollment[]
   invoices    Invoice[]
@@ -514,5 +515,14 @@ model SupplyArticle {
   price     Int
   active    Boolean  @default(true)
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Prospective price lists; invoices keep their original amounts and snapshots.
+model SchoolFeeSettings {
+  academicYearId String @id
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  revision Int @default(1)
+  config String
   updatedAt DateTime @updatedAt
 }

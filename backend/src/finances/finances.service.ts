@@ -1,3 +1,4 @@
+import { readPolicy } from '../fee-settings/fee-policy';
 import { invoiceWhere, financialTotals, receiptTotals, type InvoiceQuery } from './invoice-reporting';
 import { TuitionBillingService } from './tuition-billing.service';
 import { cashDay, openCashDay } from './cash-day';
@@ -263,7 +264,8 @@ export class FinancesService {
       if (data.category === 'KARATE' && !student.karate) throw new BadRequestException('L’option Karaté doit être active.');
       if (data.category === 'KARATE' && (!data.month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month))) throw new BadRequestException('Mois requis au format AAAA-MM.');
       const billingKey = `${data.category}:${student.id}:${enrollment.academicYearId}:${data.category === 'KARATE' ? data.month : 'once'}`;
-      const amount = data.category === 'KIMONO' ? optionTariffs.kimono : optionTariffs.karateMonthly;
+      const prices=(await readPolicy(tx,enrollment.academicYearId))?.options || optionTariffs;
+      const amount = data.category === 'KIMONO' ? prices.kimono : prices.karateMonthly;
       // The unique key protects concurrent submissions, not only clicks in the UI.
       return tx.invoice.upsert({ where: { billingKey }, update: {}, create: {
         billingKey, category: data.category, studentId: student.id, academicYearId: enrollment.academicYearId,

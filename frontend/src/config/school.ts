@@ -10,7 +10,7 @@ export type SchoolProgram = { id: string; label: string; hours: string; levels: 
 // Composition supplied by the school. The missing 500 F is deliberately not assigned.
 const preschoolFees: [string, number][] = [['Inscription',7000],['Mensualité incluse : juillet',15000],['Fournitures',8000],['Blouse et blouson',12000],['Infirmerie',1000],['APE',1000],['Social',500],['Mouchoirs',1000]];
 const elementaryFees: [string, number][] = [['Inscription',7000],['Mensualité incluse : juillet',15000],['Fournitures',10000],['Blouse et blouson',14000],['Infirmerie',1000],['APE',1000],['Social',500],['Mouchoirs',1000]];
-export const programs: SchoolProgram[] = [
+export let programs: SchoolProgram[] = [
   { id: 'PRESCHOOL', label: 'Maternelle', hours: '8h–13h', levels: ['TPS','PS','MS','GS'], registrationFee: 46000, monthlyTuition: 15000, requiredItems: ['BIRTH_CERTIFICATE'], fees: preschoolFees },
   { id: 'ELEMENTARY', label: 'Préscolaire — CI, CP et CE1', hours: '8h–13h', levels: ['CI','CP','CE1'], registrationFee: 50000, monthlyTuition: 15000, requiredItems: ['BIRTH_CERTIFICATE'], fees: elementaryFees, extraSupplies: true },
   { id: 'FULL_DAY', label: 'Journée continue', hours: '8h–17h', levels: ['TPS','PS','MS','GS','CI','CP','CE1'], registrationFee: 65000, monthlyTuition: 35000, requiredItems: ['BIRTH_CERTIFICATE'], fees: [['Inscription',65000]] },
@@ -19,7 +19,16 @@ export const programs: SchoolProgram[] = [
   { id: 'FRANCO_ARAB_BOARDING', label: 'Internat franco-arabe', hours: 'Internat', levels: ['CI','CP','CE1','CE2','CM1','CM2'], registrationFee: 100000, monthlyTuition: 75000, minimumAge: 6, requiredItems: ['BIRTH_CERTIFICATE','IDJI_BOOK','QURAN_JUZZ','MATTRESS_SHEETS','BOARDING_KIT','SCHOOL_SUPPLIES'], fees: [['Inscription',100000]] },
 ];
 export const itemLabels: Record<string,string> = { BIRTH_CERTIFICATE: 'Extrait de naissance', IDJI_BOOK: 'Livre IDJI', QURAN_JUZZ: 'Coran par Juzz', MATTRESS_SHEETS: 'Matelas et quatre draps', BOARDING_KIT: 'Valise, trousseau et effets de toilette', SCHOOL_SUPPLIES: 'Fournitures scolaires', DIAPERS: 'Deux couches pour les enfants de deux ans' };
-export const transportFees: Record<number,number> = { 1: 10000, 2: 15000, 3: 20000 };
+export let transportFees: Record<number,number> = { 1: 10000, 2: 15000, 3: 20000 };
+export let optionPrices={karateRegistration:2000,karateMonthly:2000,kimono:6000,eveningMonthly:5000};
+export let classPrices:any[]=[];
+export let supplyPrices:any[]=[];
+export let feeYear=school.year;
+export function configureFees(data:any){
+ programs=programs.map(p=>({...p,...data.programs.find((r:any)=>r.id===p.id)}));
+ transportFees={1:data.options.transport1,2:data.options.transport2,3:data.options.transport3};
+ optionPrices=data.options;classPrices=data.classes;supplyPrices=data.articles;feeYear=data.academicYear.name;
+}
 export const programFor = (classroom?: {program?:string;level?:string}) => programs.find(p => p.id === classroom?.program) || programs.find(p => p.id === (['TPS','PS','MS','GS'].includes(classroom?.level || '') ? 'PRESCHOOL' : 'ELEMENTARY'))!;
 export const money = (n: number) => new Intl.NumberFormat('fr-SN').format(n) + ' F CFA';
 
@@ -29,16 +38,25 @@ export function ageWarning(birth: string | Date, classroom?: {program?:string; l
   const cutoff = new Date(); cutoff.setFullYear(cutoff.getFullYear() - min);
   return new Date(birth) > cutoff;
 }
-export const effectiveFees = (student: {fullDay?:boolean}, classroom?: {program?:string;level?:string;registrationFee?:number;monthlyTuition?:number}) => {
+export const effectiveFees = (student: {fullDay?:boolean}, classroom?: {id?:string;program?:string;level?:string;registrationFee?:number;monthlyTuition?:number}) => {
+  const own=classPrices.find(c=>c.id===classroom?.id);
+  if(own)return {registrationFee:student.fullDay?own.fullDayRegistrationFee:own.registrationFee,monthlyTuition:student.fullDay?own.fullDayMonthlyTuition:own.monthlyTuition};
   const plan = programFor(classroom);
-  const known=['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom?.level||'')&&!['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom?.program||'');
-  const original=classroom?.registrationFee ?? plan.registrationFee;
-  const ordinary=known&&[40000,40500,46000,50000].includes(original)?(isPreschool(classroom)?46000:50000):original;
-  return student.fullDay && supportsFullDay(classroom) && !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom?.program || '')
-    ? {registrationFee:known?65000:isPreschool(classroom)?65000:ordinary+25000,monthlyTuition:35000}
-    : {registrationFee:ordinary,monthlyTuition:classroom?.monthlyTuition??plan.monthlyTuition};
+  const full=programs.find(p=>p.id==='FULL_DAY')!;
+  return student.fullDay && supportsFullDay(classroom)
+    ? {registrationFee:full.registrationFee,monthlyTuition:full.monthlyTuition}
+    : {registrationFee:classroom?.registrationFee??plan.registrationFee,monthlyTuition:classroom?.monthlyTuition??plan.monthlyTuition};
 };
 
 export const isPreschool = (classroom?: {program?:string;level?:string}) => ['TPS','PS','MS','GS'].includes(classroom?.level || '') || (!['CI','CP','CE1','CE2','CM1','CM2'].includes(classroom?.level || '') && classroom?.program==='PRESCHOOL');
 
-export const supportsFullDay = (classroom?: {program?:string;level?:string}) => isPreschool(classroom) || ['CI','CP','CE1'].includes(classroom?.level || '');
+export const supportsFullDay = (classroom?: {program?:string;level?:string}) => !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom?.program||'') && (isPreschool(classroom) || ['CI','CP','CE1'].includes(classroom?.level || ''));
+
+export function publishedFee(plan:SchoolProgram,kind:'registrationFee'|'monthlyTuition'){
+ const matches=classPrices.filter(c=>plan.id==='FULL_DAY'?supportsFullDay(c):programFor(c).id===plan.id);
+ const key=plan.id==='FULL_DAY'?(kind==='registrationFee'?'fullDayRegistrationFee':'fullDayMonthlyTuition'):kind;
+ const values=matches.map(c=>c[key]);
+ if(!values.length)return money(plan[kind]);
+ const min=Math.min(...values),max=Math.max(...values);
+ return min===max?money(min):money(min)+' à '+money(max);
+}

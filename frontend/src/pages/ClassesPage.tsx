@@ -1,3 +1,4 @@
+import {useFeeSettings} from '../fees/FeeProvider';
 import { programs, programFor } from '../config/school';
 import { t } from "../i18n/index";
 import React, { useEffect, useState } from 'react';
@@ -15,6 +16,7 @@ import { classesApi } from '../services/api';
 import { useAuth } from '../auth/AuthContext';
 
 export const ClassesPage: React.FC = () => {
+  const {data:feeData,refresh:refreshFees}=useFeeSettings();
   const { hasRole } = useAuth();
   const canManage = hasRole(['ADMIN', 'DIRECTEUR']);
   const [teachers, setTeachers] = useState<any[]>([]);
@@ -28,7 +30,7 @@ export const ClassesPage: React.FC = () => {
     name: '',
     level: 'CI',
     capacity: 30,
-    monthlyTuition: 15000,
+    monthlyTuition: programs.find(p=>p.id==='ELEMENTARY')!.monthlyTuition,
     registrationFee: programs.find(p=>p.id==='ELEMENTARY')!.registrationFee,
     teacherId: '',
     program: 'ELEMENTARY',
@@ -103,15 +105,17 @@ export const ClassesPage: React.FC = () => {
         registrationFee: Number(classForm.registrationFee),
         teacherId: classForm.teacherId || null,
       };
+      if (editingClassId && feeData.revision>0) {delete (payload as any).registrationFee;delete (payload as any).monthlyTuition;}
       if (editingClassId) await classesApi.update(editingClassId, payload);
       else await classesApi.create(payload);
+      await refreshFees();
       setShowClassModal(false);
       setEditingClassId(null);
       setClassForm({
         name: '',
         level: 'CI',
         capacity: 30,
-        monthlyTuition: 15000,
+        monthlyTuition: programs.find(p=>p.id==='ELEMENTARY')!.monthlyTuition,
         registrationFee: programs.find(p=>p.id==='ELEMENTARY')!.registrationFee,
         teacherId: '',
         program: 'ELEMENTARY',
@@ -149,7 +153,7 @@ export const ClassesPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canManage && <button
-            onClick={() => { setEditingClassId(null); setClassForm({ name: '', level: 'CI', capacity: 30, monthlyTuition: 15000, registrationFee: programs.find(p=>p.id==='ELEMENTARY')!.registrationFee, teacherId: '', program: 'ELEMENTARY' }); setShowClassModal(true); }}
+            onClick={() => { setEditingClassId(null); setClassForm({ name: '', level: 'CI', capacity: 30, monthlyTuition: programs.find(p=>p.id==='ELEMENTARY')!.monthlyTuition, registrationFee: programs.find(p=>p.id==='ELEMENTARY')!.registrationFee, teacherId: '', program: 'ELEMENTARY' }); setShowClassModal(true); }}
             className="inline-flex items-center space-x-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 px-4 py-2.5 rounded-xl font-medium text-sm transition"
           >
             <School className="w-4 h-4" />
@@ -286,7 +290,7 @@ export const ClassesPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="sm:col-span-2"><label className="mb-1 block font-medium text-slate-700">{t('School programme')}</label><select value={classForm.program} onChange={e=>{ const plan=programs.find(p=>p.id===e.target.value)!; setClassForm(prev=>({...prev,program:plan.id,level:plan.levels.includes(prev.level)?prev.level:plan.levels[0],registrationFee:plan.registrationFee,monthlyTuition:plan.monthlyTuition})); }} className="w-full rounded-lg border border-slate-200 bg-white p-2.5">{programs.map(p=><option key={p.id} value={p.id}>{t(p.label)} · {t(p.hours)}</option>)}</select><p className="mt-1 text-xs text-slate-500">{t('Selecting a programme fills in its published fees. You may adjust them before saving.')}</p></div>
+                <div className="sm:col-span-2"><label className="mb-1 block font-medium text-slate-700">{t('School programme')}</label><select value={classForm.program} onChange={e=>{ const plan=programs.find(p=>p.id===e.target.value)!; setClassForm(prev=>({...prev,program:plan.id,level:plan.levels.includes(prev.level)?prev.level:plan.levels[0],registrationFee:plan.registrationFee,monthlyTuition:plan.monthlyTuition})); }} className="w-full rounded-lg border border-slate-200 bg-white p-2.5">{programs.map(p=><option key={p.id} value={p.id}>{t(p.label)} · {t(p.hours)}</option>)}</select><p className="mt-1 text-xs text-slate-500">{editingClassId&&feeData.revision>0?'Les prix se règlent dans Administration → Paramètres des tarifs.':t('Selecting a programme fills in its published fees. You may adjust them before saving.')}</p></div>
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">{t("Niveau *")}</label>
                   <select
@@ -331,6 +335,7 @@ export const ClassesPage: React.FC = () => {
                   <input
                     type="number"
                     min="0"
+                    disabled={!!editingClassId&&feeData.revision>0}
                     value={classForm.registrationFee}
                     onChange={(e) => setClassForm((prev) => ({ ...prev, registrationFee: Number(e.target.value) }))}
                     className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
@@ -342,6 +347,7 @@ export const ClassesPage: React.FC = () => {
                   <input
                     type="number"
                     min="0"
+                    disabled={!!editingClassId&&feeData.revision>0}
                     value={classForm.monthlyTuition}
                     onChange={(e) => setClassForm((prev) => ({ ...prev, monthlyTuition: Number(e.target.value) }))}
                     className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
