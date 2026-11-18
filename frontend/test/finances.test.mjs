@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {createRequire} from 'node:module';
 import ts from 'typescript';
 const catalog=JSON.parse(readFileSync(new URL('../src/i18n/catalog.json',import.meta.url),'utf8'));
 const i18n={locale:()=> 'fr-FR',getLanguage:()=> 'fr',t:key=>catalog[key]?.fr||key,roleLabel:role=>role,statusLabel:status=>status};
 function load(file,modules={}){
  const exports={};
- const source=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const source=ts.transpileModule(readFileSync(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  vm.runInNewContext(source,{exports,require:key=>{assert.ok(key in modules,`Unexpected dependency ${key}`);return modules[key];},Intl,URL,Date,console,window:{location:{origin:'https://school.test'}}});
  return exports;
 }
@@ -30,4 +31,15 @@ test('both invoice and receipt copies show the billed month independently of iss
  for(const html of [print.financialPrintHtml(invoice),print.financialPrintHtml(invoice,payment)]){
   assert.equal((html.match(/octobre 2026/g)||[]).length,2);assert.equal((html.match(/<article class="copy/g)||[]).length,2);assert.ok(html.includes('Exemplaire parent'));assert.ok(html.includes('Exemplaire comptabilité'));
  }
+});
+
+test('mandatory password update remains accessible before school prices load',()=>{
+ const require=createRequire(import.meta.url),React=require('react'),server=require('react-dom/server');
+ let mustChangePassword=true;
+ const {FeeProvider}=load('../src/fees/FeeProvider.tsx',{'react':React,'react/jsx-runtime':require('react/jsx-runtime'),'../services/api':{default:{get:()=>Promise.reject(new Error('not connected'))}},'../config/school':{configureFees:()=>{}},'../auth/AuthContext':{useAuth:()=>({user:{mustChangePassword}})}});
+ const child=React.createElement('div',null,'Changer mon mot de passe provisoire');
+ const html=server.renderToStaticMarkup(React.createElement(FeeProvider,null,child));
+ assert.ok(html.includes('Changer mon mot de passe provisoire'));assert.ok(!html.includes('Chargement des tarifs'));
+ mustChangePassword=false;
+ assert.ok(server.renderToStaticMarkup(React.createElement(FeeProvider,null,child)).includes('Chargement des tarifs'));
 });
