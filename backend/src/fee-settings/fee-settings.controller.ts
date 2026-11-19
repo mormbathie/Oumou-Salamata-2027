@@ -10,5 +10,5 @@ export class FeeSettingsController {
  constructor(private readonly service:FeeSettingsService){}
  @Get('current') current(){return this.service.current();}
  @Get(':yearId') @Roles('ADMIN','DIRECTEUR','COMPTABLE') get(@Param('yearId') id:string){return this.service.get(id);}
- @Put() @Roles('ADMIN') save(@Body() data:any,@CurrentUser() actor:any){return this.service.save(data,actor);}
+ @Put() @Roles('ADMIN','DIRECTEUR') save(@Body() data:any,@CurrentUser() actor:any){return this.service.save(data,actor);}
 }

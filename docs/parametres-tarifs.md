@@ -1,13 +1,13 @@
 # Paramètres des tarifs — Assakina School
 
-L’administrateur dispose du menu **Administration → Paramètres des tarifs**. Cette page affiche l’année scolaire courante et les montants actuellement applicables.
+L’administrateur et le directeur disposent du menu **Administration → Paramètres des tarifs**. Les deux rôles peuvent enregistrer les tarifs avec un motif et un historique d’auteur. Cette page affiche l’année scolaire courante et les montants actuellement applicables.
 
 ## Modifier les montants
 
 1. Modifier les forfaits de référence si plusieurs classes suivent la même formule. Les cellules des classes correspondantes sont alors remplies avec ces montants.
 2. Ajuster, si nécessaire, les tarifs propres à chaque classe : inscription, réinscription de référence, mensualité, inscription et mensualité en journée continue.
 3. Régler les options : supplément Karaté à l’inscription, mensualité Karaté, kimono, cours du soir et les trois zones de transport. Comme dans le fonctionnement précédent, le prix de la zone de transport sert également de supplément à l’inscription.
-4. Modifier les lignes informatives du forfait, si leur composition a changé. Leur total est affiché séparément du montant du forfait : aucune différence n’est inventée et aucun paiement n’est réparti automatiquement.
+4. Ajouter, renommer ou retirer les lignes informatives de chaque formule (30 maximum, noms distincts). La ligne **Badge** est proposée aux anciens paramètres sans modifier les prix enregistrés ; son montant initial de 0 F est à renseigner. Une ligne supprimée après enregistrement ne réapparaît pas automatiquement. Modifier les lignes informatives du forfait, si leur composition a changé. Leur total est affiché séparément du montant du forfait : aucune différence n’est inventée et aucun paiement n’est réparti automatiquement.
 5. Régler les prix unitaires des articles de fournitures déjà créés et leur disponibilité. La création d’un nouvel article reste disponible dans **Fournitures scolaires**.
 6. Indiquer un motif, puis cliquer sur **Enregistrer les tarifs**.
 

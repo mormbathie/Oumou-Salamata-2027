@@ -8,8 +8,8 @@ export const school = {
 };
 export type SchoolProgram = { id: string; label: string; hours: string; levels: string[]; registrationFee: number; monthlyTuition: number; minimumAge?: number; requiredItems: string[]; fees: [string, number][]; extraSupplies?: boolean };
 // Composition supplied by the school. The missing 500 F is deliberately not assigned.
-const preschoolFees: [string, number][] = [['Inscription',7000],['Mensualité incluse : juillet',15000],['Fournitures',8000],['Blouse et blouson',12000],['Infirmerie',1000],['APE',1000],['Social',500],['Mouchoirs',1000]];
-const elementaryFees: [string, number][] = [['Inscription',7000],['Mensualité incluse : juillet',15000],['Fournitures',10000],['Blouse et blouson',14000],['Infirmerie',1000],['APE',1000],['Social',500],['Mouchoirs',1000]];
+const preschoolFees: [string, number][] = [['Inscription',7000],['Mensualité incluse : juillet',15000],['Fournitures',8000],['Blouse et blouson',12000],['Infirmerie',1000],['APE',1000],['Social',500],['Badge',0],['Mouchoirs',1000]];
+const elementaryFees: [string, number][] = [['Inscription',7000],['Mensualité incluse : juillet',15000],['Fournitures',10000],['Blouse et blouson',14000],['Infirmerie',1000],['APE',1000],['Social',500],['Badge',0],['Mouchoirs',1000]];
 export let programs: SchoolProgram[] = [
   { id: 'PRESCHOOL', label: 'Maternelle', hours: '8h–13h', levels: ['TPS','PS','MS','GS'], registrationFee: 46000, monthlyTuition: 15000, requiredItems: ['BIRTH_CERTIFICATE'], fees: preschoolFees },
   { id: 'ELEMENTARY', label: 'Préscolaire — CI, CP et CE1', hours: '8h–13h', levels: ['CI','CP','CE1'], registrationFee: 50000, monthlyTuition: 15000, requiredItems: ['BIRTH_CERTIFICATE'], fees: elementaryFees, extraSupplies: true },
