@@ -5804,10 +5804,10 @@
     "en": "School year:",
     "ar": "السنة الدراسية:"
   },
-  ". Juillet est inclus dans l’inscription des classes TPS à CE1. Le montant suit la formule de chaque élève.": {
-    "fr": ". Juillet est inclus dans l’inscription des classes TPS à CE1. Le montant suit la formule de chaque élève.",
-    "en": ". July is included in registration for TPS to CE1. Each student's plan determines the amount.",
-    "ar": ". شهر يوليو مشمول في التسجيل من TPS إلى CE1. ويُحدد المبلغ حسب صيغة كل تلميذ."
+  ". Seul juillet est inclus dans l’inscription, pour toutes les classes. Le montant suit la formule de chaque élève.": {
+    "fr": ". Seul juillet est inclus dans l’inscription, pour toutes les classes. Le montant suit la formule de chaque élève.",
+    "en": ". Only July is included in registration, for every class. Each student's plan determines the amount.",
+    "ar": ". شهر يوليو وحده مشمول في التسجيل لجميع الأقسام. ويُحدد المبلغ حسب صيغة كل تلميذ."
   },
   "Mois facturé *": {
     "fr": "Mois facturé *",

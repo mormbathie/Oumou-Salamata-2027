@@ -78,6 +78,12 @@ const ExcelJS=require('exceljs');
   await assert.rejects(db.invoice.create({data:{...monthly[0],id:randomUUID(),invoiceNumber:randomUUID()}}),e=>e.code==='P2002');
   const july=await billing.preview({...batch,month:'2027-07'});assert.equal(july.counts.CREATE,0);assert.ok(july.counts.INCLUDED_IN_REGISTRATION>=2);
   await assert.rejects(billing.preview({...batch,month:'2028-11'}));
+  // Only July is included for every class, Daara/Hifz and boarding included; other months stay billable.
+  for(const c of [await room('DAARA','DAARA_DAY'),await room('CM2','FRANCO_ARAB_BOARDING')]){
+   const s=await pupil(c);await invoice(s,60000);const other={classroomId:c.id,academicYearId:year.id,month:'2026-10',dueDate:'2026-11-10'};
+   const october=await billing.preview(other);assert.equal(october.counts.CREATE,1,c.level+' October is billable');assert.equal(october.counts.UNKNOWN_INCLUDED_MONTH,0);
+   const julyOther=await billing.preview({...other,month:'2027-07'});assert.equal(julyOther.counts.CREATE,0);assert.equal(julyOther.counts.INCLUDED_IN_REGISTRATION,1);
+  }
   await db.student.update({where:{id:ordinary.id},data:{fullDay:true}});await assert.rejects(billing.generate({...batch,approvalToken:plan.approvalToken},actor),e=>e.status===409);
   await db.student.update({where:{id:ordinary.id},data:{fullDay:false}});
   // Cancelled invoices do not reserve an active month, but their history remains intact.

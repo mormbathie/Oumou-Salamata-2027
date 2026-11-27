@@ -317,7 +317,7 @@ export class StudentsService {
           if (classroom) {
             const priced = await priceClass(tx,classroom);
             const billingYear = await tx.academicYear.findUnique({ where: { id: academicYearId } });
-            const includedMonth = billingYear && ['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level) && !['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program || '') ? `${billingYear.endDate.getUTCFullYear()}-07` : null;
+            const includedMonth = billingYear ? `${billingYear.endDate.getUTCFullYear()}-07` : null; // July is included in every class registration.
             await tx.invoice.create({
               data: {
                 invoiceNumber: `FAC-${currentYear}-${randomUUID().toUpperCase()}`,

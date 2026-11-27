@@ -27,8 +27,8 @@ export class TuitionBillingService {
   const fingerprints:any[]=[];
   const rows=classroom.enrollments.map(e=>{
    const s=e.student,own=invoices.filter(i=>i.studentId===s.id),registration=own.filter(i=>i.type==='REGISTRATION'),tuition=own.filter(i=>i.type==='TUITION');
-   const knownLevel=['TPS','PS','MS','GS','CI','CP','CE1'].includes(classroom.level)&&!['DAARA_DAY','DAARA_BOARDING','FRANCO_ARAB_BOARDING'].includes(classroom.program||'');
-   const coverage=registration.map(i=>i.includedTuitionMonth || (knownLevel?julyForYear(year):null));
+   // Confirmed by the school (2026-11-27): every class includes July in its registration unless an admin recorded an exception.
+   const coverage=registration.map(i=>i.includedTuitionMonth || julyForYear(year));
    const amount=schoolFees(s,priced).monthlyTuition;
    fingerprints.push({id:s.id,updated:s.updatedAt,enrollmentDate:e.enrollmentDate,status:e.status,studentStatus:s.status,departure:s.departure,amount,coverage,unknown:tuition.filter(i=>!i.billingMonth).map(i=>i.id)});
    let reason='CREATE';
@@ -36,7 +36,7 @@ export class TuitionBillingService {
    if(existing.length)reason=existing.length>1?'DUPLICATE_REVIEW':'ALREADY_INVOICED';
    else if(e.academicYearId!==year.id||e.status!=='REGISTERED'||(s.status!=='ACTIVE'&&!s.departure)||e.enrollmentDate>range.end||(s.departure&&s.departure.departedOn<range.start))reason='INELIGIBLE';
    else if(tuition.some(i=>!i.billingMonth))reason='UNKNOWN_BILLING_MONTH';
-   else if(coverage.some(m=>m===data.month)||(!registration.length&&knownLevel&&data.month===julyForYear(year)))reason='INCLUDED_IN_REGISTRATION';
+   else if(coverage.some(m=>m===data.month)||(!registration.length&&data.month===julyForYear(year)))reason='INCLUDED_IN_REGISTRATION';
    else if(coverage.some(m=>!m))reason='UNKNOWN_INCLUDED_MONTH';
    else if(!Number.isSafeInteger(amount)||amount<=0)reason='INVALID_TARIFF';
    return {studentId:s.id,name:`${s.firstName} ${s.lastName}`,matricule:s.matricule,fullDay:s.fullDay,amount,reason,existingInvoiceIds:existing.map(i=>i.id)};

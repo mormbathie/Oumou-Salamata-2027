@@ -627,7 +627,7 @@ export const FinancesPage: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleGenerateBatch} className="p-6 space-y-4 text-xs"><p>{t("Année scolaire : ")}<b>{years.find(y=>y.id===yearFilter)?.name}</b>{t(". Juillet est inclus dans l’inscription des classes TPS à CE1. Le montant suit la formule de chaque élève.")}</p>
+            <form onSubmit={handleGenerateBatch} className="p-6 space-y-4 text-xs"><p>{t("Année scolaire : ")}<b>{years.find(y=>y.id===yearFilter)?.name}</b>{t(". Seul juillet est inclus dans l’inscription, pour toutes les classes. Le montant suit la formule de chaque élève.")}</p>
               <div>
                 <label className="font-medium text-slate-700 block mb-1">{t("Selected class *")}</label>
                 <select
