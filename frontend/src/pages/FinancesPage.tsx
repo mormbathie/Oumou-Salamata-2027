@@ -595,7 +595,6 @@ export const FinancesPage: React.FC = () => {
                 />
               </div>
 
-              {batchPreview&&<section className="space-y-2 rounded-xl border bg-slate-50 p-3"><h4 className="font-bold">{t("Récapitulatif · ")}{batchPreview.classroom} · {billingMonthLabel(batchPreview.month)}</h4><p>{batchPreview.counts.CREATE}{t(" factures à créer · ")}<b>{batchPreview.total.toLocaleString(locale())}{t(" FCFA")}</b></p>{Object.entries(batchPreview.counts).filter(([,n])=>Number(n)>0).map(([key,n])=><p key={key}>{t(billingReasons[key])} : {Number(n)}</p>)}<div className="max-h-40 overflow-y-auto">{batchPreview.rows.map((r:any)=><p key={r.studentId} className="border-t py-1">{r.name} · {r.matricule} · {r.amount.toLocaleString(locale())}{t(" FCFA · ")}{t(billingReasons[r.reason])}</p>)}</div><p>{t("Aucun dossier ambigu ne sera facturé. Confirmez uniquement les montants affichés.")}</p></section>}
               <div className="pt-3 border-t border-slate-100 flex justify-end space-x-3">
                 <button
                   type="button"
@@ -667,6 +666,7 @@ export const FinancesPage: React.FC = () => {
                 />
               </div>
 
+              {batchPreview&&<section className="space-y-2 rounded-xl border bg-slate-50 p-3"><h4 className="font-bold">{t("Récapitulatif · ")}{batchPreview.classroom} · {billingMonthLabel(batchPreview.month)}</h4><p>{batchPreview.counts.CREATE}{t(" factures à créer · ")}<b>{batchPreview.total.toLocaleString(locale())}{t(" FCFA")}</b></p>{Object.entries(batchPreview.counts).filter(([,n])=>Number(n)>0).map(([key,n])=><p key={key}>{t(billingReasons[key])} : {Number(n)}</p>)}<div className="max-h-40 overflow-y-auto">{batchPreview.rows.map((r:any)=><p key={r.studentId} className="border-t py-1">{r.name} · {r.matricule} · {r.amount.toLocaleString(locale())}{t(" FCFA · ")}{t(billingReasons[r.reason])}</p>)}</div>{batchPreview.counts.CREATE===0?<p className="font-semibold text-amber-700">{t("Aucune facture à créer pour cette classe et ce mois. Consultez les motifs ci-dessus.")}</p>:<p>{t("Aucun dossier ambigu ne sera facturé. Confirmez uniquement les montants affichés.")}</p>}</section>}
               <div className="pt-3 border-t border-slate-100 flex justify-end space-x-3">
                 <button
                   type="button"
@@ -677,7 +677,7 @@ export const FinancesPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={batchBusy || !!batchPreview && batchPreview.counts.CREATE===0}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-md"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-md disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-indigo-600"
                 >
                   {t(batchBusy?'Chargement…':batchPreview?'Confirmer la génération':'Vérifier avant génération')}</button>
               </div>

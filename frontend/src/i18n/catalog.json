@@ -6083,5 +6083,10 @@
     "fr": "Année scolaire : ",
     "en": "School year: ",
     "ar": "السنة الدراسية: "
+  },
+  "Aucune facture à créer pour cette classe et ce mois. Consultez les motifs ci-dessus.": {
+    "fr": "Aucune facture à créer pour cette classe et ce mois. Consultez les motifs ci-dessus.",
+    "en": "No invoice to create for this class and month. See the reasons above.",
+    "ar": "لا توجد فواتير لإنشائها لهذا القسم وهذا الشهر. راجع الأسباب أعلاه."
   }
 }
