@@ -413,7 +413,7 @@ export class StudentsService {
             const amount = invoice.amount + adjustment.delta;
             if (amount < invoice.paidAmount || amount < 0) throw new BadRequestException('La modification ferait passer le montant dû sous les paiements encaissés. Une régularisation comptable est nécessaire.');
             const balance = amount - invoice.paidAmount;
-            await tx.invoice.update({ where: { id: invoice.id }, data: { amount, balance, registrationOptions: adjustment.registrationOptions,
+            await tx.invoice.update({ where: { id: invoice.id }, data: { amount, balance, registrationOptions: adjustment.registrationOptions, ...(invoice.grossAmount != null ? { grossAmount: invoice.grossAmount + adjustment.delta } : {}),
               status: balance === 0 ? InvoiceStatus.PAID : invoice.paidAmount > 0 ? InvoiceStatus.PARTIAL : InvoiceStatus.UNPAID } });
           }
         }

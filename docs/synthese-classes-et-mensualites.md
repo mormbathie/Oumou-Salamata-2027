@@ -94,3 +94,22 @@ Aucune publication ni modification de la production n’a été réalisée penda
 ### Préparation de publication du 8 novembre 2026
 
 Le second contrôle en lecture seule confirme 272 factures actives, dont 123 mensualités, sans doublon potentiel détecté. Une sauvegarde complète des deux bases et des documents a été créée et vérifiée avant publication ; une empreinte privée des lignes existantes permet le contrôle après migration. Les mensualités historiques restent accessibles sous « Mois non renseigné », et empêchent de générer à nouveau des mois inconnus pour les mêmes élèves.
+
+## Génération automatique des mensualités (27 novembre 2026)
+
+- Le serveur génère les mensualités du mois **le 1er de chaque mois à partir de 6 h**
+  (heure de Dakar), pour toutes les classes de l’année en cours, échéance le **10**.
+  Si le serveur était arrêté le 1er, il rattrape la génération jusqu’au 5 du mois.
+  Chaque mois n’est traité automatiquement qu’une seule fois.
+- Seuls les élèves « À créer » sont facturés. Les dossiers à vérifier (ancienne
+  mensualité sans mois confirmé, doublon, tarif à vérifier…) ne sont jamais
+  facturés automatiquement. Les réductions et exonérations sont appliquées.
+- Le bandeau de la page Factures indique la dernière génération : factures créées
+  et dossiers à vérifier. Le détail par classe est dans le journal des actions
+  (`TUITION_AUTO_COMPLETED`). Les factures portent l’auteur « Génération automatique ».
+- La **génération manuelle** (bouton « Générer mensualités ») est désormais
+  réservée à l’**administrateur** : rattrapage d’une classe après vérification
+  des dossiers, ou élève inscrit après le 1er. Le récapitulatif reste consultable
+  par le directeur et le comptable via l’API.
+- Désactivation possible : variable d’environnement `TUITION_AUTO_GENERATION=false`
+  sur le backend.

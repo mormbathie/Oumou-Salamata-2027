@@ -148,6 +148,7 @@ model AcademicYear {
   invoices    Invoice[]
   grades      Grade[]
   reportCards ReportCard[]
+  studentDiscounts StudentDiscount[]
 }
 
 model Classroom {
@@ -226,6 +227,7 @@ model Student {
   reportCards   ReportCard[]
   attendances   Attendance[]
   documents     StudentDocument[]
+  discounts     StudentDiscount[]
 }
 
 model Enrollment {
@@ -334,6 +336,9 @@ model Invoice {
   registrationOptions String?
   category        String?
   billingKey      String?       @unique
+  grossAmount     Float?        // Tariff before discount; null = no discount recorded
+  discountAmount  Float         @default(0)
+  discountId      String?       // StudentDiscount applied when the invoice was issued
   payments        Payment[]
 }
 
@@ -519,6 +524,35 @@ model SupplyArticle {
 }
 
 // Prospective price lists; invoices keep their original amounts and snapshots.
+// Social case or discount decided for one student and one school year. Never deleted: revoked with a reason.
+model StudentDiscount {
+  id String @id @default(uuid())
+  studentId String
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  category String
+  registrationKind String?
+  registrationValue Int?
+  tuitionKind String?
+  tuitionValue Int?
+  startMonth String?
+  endMonth String?
+  reason String
+  registrationInvoiceId String?
+  registrationDiscount Int @default(0)
+  actorId String
+  actorName String
+  actorRole String
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  revokedReason String?
+  revokedById String?
+  revokedByName String?
+  revokedByRole String?
+  @@index([academicYearId, studentId])
+}
+
 model SchoolFeeSettings {
   academicYearId String @id
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)

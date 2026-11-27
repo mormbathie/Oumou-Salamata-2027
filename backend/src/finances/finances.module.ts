@@ -1,3 +1,6 @@
+import { TuitionAutoScheduler } from './tuition-auto.scheduler';
+import { DiscountsController } from './discounts.controller';
+import { DiscountsService } from './discounts.service';
 import { TuitionBillingService } from './tuition-billing.service';
 import { SuppliesController } from './supplies.controller';
 import { SuppliesService } from './supplies.service';
@@ -14,8 +17,8 @@ import { FinancesController } from './finances.controller';
 
 @Module({
   imports: [AuthModule],
-  controllers: [SuppliesController, RefundsController, FinancesController, FinanceControlController],
-  providers: [TuitionBillingService,SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService],
+  controllers: [DiscountsController, SuppliesController, RefundsController, FinancesController, FinanceControlController],
+  providers: [TuitionAutoScheduler, DiscountsService, TuitionBillingService,SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService],
   exports: [FinancesService],
 })
 export class FinancesModule {}

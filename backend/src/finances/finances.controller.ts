@@ -90,8 +90,12 @@ export class FinancesController {
     return this.financesService.createInvoice(body, actor);
   }
 
+  @Get('tuition/auto-status')
+  @Roles('ADMIN','DIRECTEUR','COMPTABLE')
+  autoStatus() { return this.tuition.autoStatus(); }
+
   @Post('invoices/generate-batch')
-  @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
+  @Roles('ADMIN')
   @ApiOperation({ summary: 'Générer automatiquement les mensualités pour toute une classe' })
   async generateBatch(@Body() body:TuitionBatch,@CurrentUser() actor:any) { return this.tuition.generate(body,actor); }
 

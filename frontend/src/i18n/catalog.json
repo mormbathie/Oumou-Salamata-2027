@@ -6088,5 +6088,260 @@
     "fr": "Aucune facture à créer pour cette classe et ce mois. Consultez les motifs ci-dessus.",
     "en": "No invoice to create for this class and month. See the reasons above.",
     "ar": "لا توجد فواتير لإنشائها لهذا القسم وهذا الشهر. راجع الأسباب أعلاه."
+  },
+  " · dont réductions : −": {
+    "fr": " · dont réductions : −",
+    "en": " · including discounts: −",
+    "ar": " · منها تخفيضات: −"
+  },
+  "Accorder une réduction": {
+    "fr": "Accorder une réduction",
+    "en": "Grant a discount",
+    "ar": "منح تخفيض"
+  },
+  "Aucune": {
+    "fr": "Aucune",
+    "en": "None",
+    "ar": "لا شيء"
+  },
+  "Aucune réduction": {
+    "fr": "Aucune réduction",
+    "en": "No discount",
+    "ar": "بدون تخفيض"
+  },
+  "Aucune réduction.": {
+    "fr": "Aucune réduction.",
+    "en": "No discount.",
+    "ar": "لا توجد تخفيضات."
+  },
+  "Cas sociaux actifs": {
+    "fr": "Cas sociaux actifs",
+    "en": "Active social cases",
+    "ar": "الحالات الاجتماعية النشطة"
+  },
+  "Catégorie": {
+    "fr": "Catégorie",
+    "en": "Category",
+    "ar": "الفئة"
+  },
+  "Confirmer le retrait": {
+    "fr": "Confirmer le retrait",
+    "en": "Confirm removal",
+    "ar": "تأكيد السحب"
+  },
+  "Consultation uniquement. Seuls l’administrateur et le directeur peuvent accorder ou retirer une réduction.": {
+    "fr": "Consultation uniquement. Seuls l’administrateur et le directeur peuvent accorder ou retirer une réduction.",
+    "en": "Read only. Only the administrator and the director can grant or remove a discount.",
+    "ar": "للاطلاع فقط. لا يمكن منح التخفيض أو سحبه إلا للمسؤول والمدير."
+  },
+  "Dernier mois concerné (facultatif)": {
+    "fr": "Dernier mois concerné (facultatif)",
+    "en": "Last month covered (optional)",
+    "ar": "آخر شهر معني (اختياري)"
+  },
+  "Déjà accordé": {
+    "fr": "Déjà accordé",
+    "en": "Already granted",
+    "ar": "الممنوح حتى الآن"
+  },
+  "Enregistrer cette réduction pour {0} ? Les prochaines mensualités générées seront réduites ; les factures déjà émises ne changent pas, sauf l’inscription si une réduction y est demandée.": {
+    "fr": "Enregistrer cette réduction pour {0} ? Les prochaines mensualités générées seront réduites ; les factures déjà émises ne changent pas, sauf l’inscription si une réduction y est demandée.",
+    "en": "Record this discount for {0}? Monthly fees generated from now on will be reduced; invoices already issued do not change, except the registration if a discount is requested on it.",
+    "ar": "تسجيل هذا التخفيض لـ {0}؟ ستُخفَّض الأقساط الشهرية التي ستُصدر لاحقًا؛ ولا تتغير الفواتير الصادرة، باستثناء التسجيل إذا طُلب تخفيضه."
+  },
+  "Enregistrer la réduction": {
+    "fr": "Enregistrer la réduction",
+    "en": "Save discount",
+    "ar": "حفظ التخفيض"
+  },
+  "Ex. : famille en difficulté, décision de la direction du 27/11": {
+    "fr": "Ex. : famille en difficulté, décision de la direction du 27/11",
+    "en": "E.g.: family in difficulty, management decision of 27/11",
+    "ar": "مثال: أسرة في وضع صعب، قرار الإدارة بتاريخ 27/11"
+  },
+  "Gratuité (100 %)": {
+    "fr": "Gratuité (100 %)",
+    "en": "Free (100%)",
+    "ar": "مجانًا (100 %)"
+  },
+  "La facture d’inscription actuelle sera réduite immédiatement. Impossible si l’élève a déjà payé plus que le montant réduit.": {
+    "fr": "La facture d’inscription actuelle sera réduite immédiatement. Impossible si l’élève a déjà payé plus que le montant réduit.",
+    "en": "The current registration invoice will be reduced immediately. Not possible if the student has already paid more than the reduced amount.",
+    "ar": "ستُخفَّض فاتورة التسجيل الحالية فورًا. غير ممكن إذا دفع التلميذ أكثر من المبلغ المخفَّض."
+  },
+  "Laissez vide pour toute l’année scolaire. Un montant fixe est retiré de chaque mensualité.": {
+    "fr": "Laissez vide pour toute l’année scolaire. Un montant fixe est retiré de chaque mensualité.",
+    "en": "Leave empty for the whole school year. A fixed amount is deducted from each monthly fee.",
+    "ar": "اتركه فارغًا للسنة الدراسية كاملة. يُخصم المبلغ الثابت من كل قسط شهري."
+  },
+  "Les prochaines mensualités reviendront au plein tarif. Les factures déjà émises (y compris l’inscription) gardent leur réduction.": {
+    "fr": "Les prochaines mensualités reviendront au plein tarif. Les factures déjà émises (y compris l’inscription) gardent leur réduction.",
+    "en": "Upcoming monthly fees will return to the full rate. Invoices already issued (including registration) keep their discount.",
+    "ar": "ستعود الأقساط القادمة إلى السعر الكامل. وتحتفظ الفواتير الصادرة (بما فيها التسجيل) بتخفيضها."
+  },
+  "Montant fixe (F CFA)": {
+    "fr": "Montant fixe (F CFA)",
+    "en": "Fixed amount (F CFA)",
+    "ar": "مبلغ ثابت (فرنك)"
+  },
+  "Montant retiré (F CFA)": {
+    "fr": "Montant retiré (F CFA)",
+    "en": "Amount deducted (F CFA)",
+    "ar": "المبلغ المخصوم (فرنك)"
+  },
+  "Motif de la décision": {
+    "fr": "Motif de la décision",
+    "en": "Reason for the decision",
+    "ar": "سبب القرار"
+  },
+  "Motif du retrait": {
+    "fr": "Motif du retrait",
+    "en": "Reason for removal",
+    "ar": "سبب السحب"
+  },
+  "Pourcentage": {
+    "fr": "Pourcentage",
+    "en": "Percentage",
+    "ar": "نسبة مئوية"
+  },
+  "Pourcentage (100 = gratuité)": {
+    "fr": "Pourcentage (100 = gratuité)",
+    "en": "Percentage (100 = free)",
+    "ar": "النسبة (100 = مجانًا)"
+  },
+  "Premier mois concerné (facultatif)": {
+    "fr": "Premier mois concerné (facultatif)",
+    "en": "First month covered (optional)",
+    "ar": "أول شهر معني (اختياري)"
+  },
+  "Rechercher un élève (nom ou matricule)": {
+    "fr": "Rechercher un élève (nom ou matricule)",
+    "en": "Search a student (name or ID number)",
+    "ar": "البحث عن تلميذ (الاسم أو الرقم)"
+  },
+  "Remises sur inscriptions": {
+    "fr": "Remises sur inscriptions",
+    "en": "Registration discounts",
+    "ar": "تخفيضات التسجيل"
+  },
+  "Remises sur mensualités": {
+    "fr": "Remises sur mensualités",
+    "en": "Monthly fee discounts",
+    "ar": "تخفيضات الأقساط الشهرية"
+  },
+  "Retirée le {0} par {1}": {
+    "fr": "Retirée le {0} par {1}",
+    "en": "Removed on {0} by {1}",
+    "ar": "سُحب في {0} من طرف {1}"
+  },
+  "Réduction accordée": {
+    "fr": "Réduction accordée",
+    "en": "Discount granted",
+    "ar": "التخفيض الممنوح"
+  },
+  "Réduction enregistrée pour {0}.": {
+    "fr": "Réduction enregistrée pour {0}.",
+    "en": "Discount recorded for {0}.",
+    "ar": "تم تسجيل التخفيض لـ {0}."
+  },
+  "Réduction retirée. Les prochaines mensualités reviennent au plein tarif ; les factures déjà émises restent inchangées.": {
+    "fr": "Réduction retirée. Les prochaines mensualités reviennent au plein tarif ; les factures déjà émises restent inchangées.",
+    "en": "Discount removed. Upcoming monthly fees return to the full rate; invoices already issued stay unchanged.",
+    "ar": "تم سحب التخفيض. تعود الأقساط القادمة إلى السعر الكامل؛ وتبقى الفواتير الصادرة دون تغيير."
+  },
+  "Réductions actives": {
+    "fr": "Réductions actives",
+    "en": "Active discounts",
+    "ar": "التخفيضات النشطة"
+  },
+  "Réductions et cas sociaux": {
+    "fr": "Réductions et cas sociaux",
+    "en": "Discounts & social cases",
+    "ar": "التخفيضات والحالات الاجتماعية"
+  },
+  "Réductions retirées": {
+    "fr": "Réductions retirées",
+    "en": "Removed discounts",
+    "ar": "التخفيضات المسحوبة"
+  },
+  "Tapez d’abord un nom": {
+    "fr": "Tapez d’abord un nom",
+    "en": "Type a name first",
+    "ar": "اكتب اسمًا أولًا"
+  },
+  "Tarif normal": {
+    "fr": "Tarif normal",
+    "en": "Standard rate",
+    "ar": "السعر العادي"
+  },
+  "Toutes": {
+    "fr": "Toutes",
+    "en": "All",
+    "ar": "الكل"
+  },
+  "Une réduction s’applique aux mensualités générées après son enregistrement et, si demandé, à la facture d’inscription non encore soldée. Les factures déjà émises et les paiements ne sont jamais modifiés. Chaque décision est conservée avec son motif.": {
+    "fr": "Une réduction s’applique aux mensualités générées après son enregistrement et, si demandé, à la facture d’inscription non encore soldée. Les factures déjà émises et les paiements ne sont jamais modifiés. Chaque décision est conservée avec son motif.",
+    "en": "A discount applies to monthly fees generated after it is recorded and, if requested, to the registration invoice not yet fully paid. Invoices already issued and payments are never changed. Each decision is kept with its reason.",
+    "ar": "يُطبَّق التخفيض على الأقساط الشهرية التي تُصدر بعد تسجيله، وعند الطلب على فاتورة التسجيل غير المسددة بالكامل. لا تُعدَّل الفواتير الصادرة ولا المدفوعات أبدًا. ويُحتفظ بكل قرار مع سببه."
+  },
+  "inscription": {
+    "fr": "inscription",
+    "en": "registration",
+    "ar": "التسجيل"
+  },
+  "réduction déjà active": {
+    "fr": "réduction déjà active",
+    "en": "discount already active",
+    "ar": "تخفيض نشط مسبقًا"
+  },
+  "réduction −": {
+    "fr": "réduction −",
+    "en": "discount −",
+    "ar": "تخفيض −"
+  },
+  "Élèves bénéficiaires": {
+    "fr": "Élèves bénéficiaires",
+    "en": "Beneficiary students",
+    "ar": "التلاميذ المستفيدون"
+  },
+  "Cas social": {
+    "fr": "Cas social",
+    "en": "Social case",
+    "ar": "حالة اجتماعية"
+  },
+  "Fratrie": {
+    "fr": "Fratrie",
+    "en": "Siblings",
+    "ar": "الإخوة"
+  },
+  "Enfant du personnel": {
+    "fr": "Enfant du personnel",
+    "en": "Staff child",
+    "ar": "ابن أحد الموظفين"
+  },
+  "Autre réduction": {
+    "fr": "Autre réduction",
+    "en": "Other discount",
+    "ar": "تخفيض آخر"
+  },
+  "Exonéré (cas social / gratuité)": {
+    "fr": "Exonéré (cas social / gratuité)",
+    "en": "Exempt (social case / free)",
+    "ar": "معفى (حالة اجتماعية / مجانًا)"
+  },
+  "Les mensualités sont générées automatiquement le 1er de chaque mois (rattrapage jusqu’au {0}), échéance le 10. Les dossiers à vérifier ne sont jamais facturés automatiquement.": {
+    "fr": "Les mensualités sont générées automatiquement le 1er de chaque mois (rattrapage jusqu’au {0}), échéance le 10. Les dossiers à vérifier ne sont jamais facturés automatiquement.",
+    "en": "Monthly fees are generated automatically on the 1st of each month (catch-up until the {0}th), due on the 10th. Records needing review are never billed automatically.",
+    "ar": "تُصدر الأقساط الشهرية تلقائيًا في اليوم الأول من كل شهر (مع التدارك حتى اليوم {0})، وتستحق في اليوم العاشر. لا تُفوتر الملفات التي تحتاج إلى مراجعة تلقائيًا أبدًا."
+  },
+  "Dernière génération : {0} · {1} factures créées · {2} dossiers à vérifier.": {
+    "fr": "Dernière génération : {0} · {1} factures créées · {2} dossiers à vérifier.",
+    "en": "Last generation: {0} · {1} invoices created · {2} records to review.",
+    "ar": "آخر إصدار: {0} · {1} فاتورة مُنشأة · {2} ملفات للمراجعة."
+  },
+  "{0} classe(s) en erreur : voir le journal.": {
+    "fr": "{0} classe(s) en erreur : voir le journal.",
+    "en": "{0} class(es) failed: see the log.",
+    "ar": "{0} قسم/أقسام بها خطأ: راجع السجل."
   }
 }

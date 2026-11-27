@@ -78,6 +78,8 @@ jobs:
           node test/data-transfer.cjs
           node test/supplies.cjs
           node test/finance-control.cjs
+          node test/discounts.cjs
+          node test/tuition-auto.cjs
           node test/academic-transition.cjs
           node test/registration-atomicity.cjs
           node test/parent-identity.cjs

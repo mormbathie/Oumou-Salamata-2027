@@ -145,6 +145,7 @@ export const classesApi = {
 
 export const financesApi = {
   overview: (params?: any) => api.get('/finances/overview', { params }).then(r=>r.data),
+  autoStatus: () => api.get('/finances/tuition/auto-status').then(r=>r.data),
   batchPreview: (data: any) => api.post('/finances/invoices/generate-batch-preview', data).then(r=>r.data),
   confirmHistory: (data: any) => api.post('/finances/tuition/confirm-history', data).then(r=>r.data),
   setPeriod: (id: string, data: any) => api.post(`/finances/invoices/${id}/period`, data).then(r=>r.data),
@@ -198,6 +199,12 @@ export const refundsApi = {
   create: (data: any) => api.post('/refunds', data).then(r => r.data),
   departures: () => api.get('/refunds/departures').then(r => r.data),
   depart: (id: string, data: any) => api.post(`/refunds/departures/${id}`, data).then(r => r.data),
+};
+
+export const discountsApi = {
+  list: (academicYearId?: string) => api.get('/discounts', { params: { academicYearId } }).then(r => r.data),
+  create: (data: any) => api.post('/discounts', data).then(r => r.data),
+  revoke: (id: string, data: { reason: string }) => api.post(`/discounts/${id}/revoke`, data).then(r => r.data),
 };
 
 export const suppliesApi = {

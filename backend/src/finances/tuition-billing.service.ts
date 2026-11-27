@@ -5,12 +5,14 @@ import { createHash, randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActingUser, actorStamp } from '../audit/actor';
 import { schoolFees } from '../school/school-options';
+import { tuitionDiscount } from './discounts.service';
 import { invoiceWhere, monthLabel, validMonth } from './invoice-reporting';
 export type TuitionBatch={classroomId:string;academicYearId?:string;month:string;dueDate?:string;approvalToken?:string};
 export function julyForYear(year:{startDate:Date;endDate:Date}) {
  const july=`${year.endDate.getUTCFullYear()}-07`;
  return july;
 }
+const AUTO_WINDOW_DAYS=5,AUTO_AUTHOR={id:'system:tuition-auto',name:'Génération automatique',role:'SYSTEME'};
 const periodRange=(month:string)=>({start:new Date(month+'-01T00:00:00Z'),end:new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5,7)),1)-1)});
 @Injectable()
 export class TuitionBillingService {
@@ -24,13 +26,15 @@ export class TuitionBillingService {
   if(range.end<year.startDate||range.start>year.endDate)throw new BadRequestException('Le mois facturé est hors de l’année scolaire.');
   const invoices=await tx.invoice.findMany({where:{academicYearId:year.id,cancelledAt:null,studentId:{in:classroom.enrollments.map(e=>e.studentId)},type:{in:['TUITION','REGISTRATION']}},orderBy:{id:'asc'}});
   const priced=await priceClass(tx,classroom);
+  const discounts=await tx.studentDiscount.findMany({where:{academicYearId:year.id,revokedAt:null,studentId:{in:classroom.enrollments.map(e=>e.studentId)}},orderBy:{id:'asc'}});
   const fingerprints:any[]=[];
   const rows=classroom.enrollments.map(e=>{
    const s=e.student,own=invoices.filter(i=>i.studentId===s.id),registration=own.filter(i=>i.type==='REGISTRATION'),tuition=own.filter(i=>i.type==='TUITION');
    // Confirmed by the school (2026-11-27): every class includes July in its registration unless an admin recorded an exception.
    const coverage=registration.map(i=>i.includedTuitionMonth || julyForYear(year));
-   const amount=schoolFees(s,priced).monthlyTuition;
-   fingerprints.push({id:s.id,updated:s.updatedAt,enrollmentDate:e.enrollmentDate,status:e.status,studentStatus:s.status,departure:s.departure,amount,coverage,unknown:tuition.filter(i=>!i.billingMonth).map(i=>i.id)});
+   const grossAmount=schoolFees(s,priced).monthlyTuition,rule=discounts.find(d=>d.studentId===s.id)||null;
+   const discountAmount=tuitionDiscount(rule,data.month,grossAmount),amount=grossAmount-discountAmount,discountId=discountAmount?rule!.id:null;
+   fingerprints.push({id:s.id,updated:s.updatedAt,enrollmentDate:e.enrollmentDate,status:e.status,studentStatus:s.status,departure:s.departure,amount,discountId,discountAmount,coverage,unknown:tuition.filter(i=>!i.billingMonth).map(i=>i.id)});
    let reason='CREATE';
    const existing=tuition.filter(i=>i.billingMonth===data.month);
    if(existing.length)reason=existing.length>1?'DUPLICATE_REVIEW':'ALREADY_INVOICED';
@@ -38,18 +42,52 @@ export class TuitionBillingService {
    else if(tuition.some(i=>!i.billingMonth))reason='UNKNOWN_BILLING_MONTH';
    else if(coverage.some(m=>m===data.month)||(!registration.length&&data.month===julyForYear(year)))reason='INCLUDED_IN_REGISTRATION';
    else if(coverage.some(m=>!m))reason='UNKNOWN_INCLUDED_MONTH';
-   else if(!Number.isSafeInteger(amount)||amount<=0)reason='INVALID_TARIFF';
-   return {studentId:s.id,name:`${s.firstName} ${s.lastName}`,matricule:s.matricule,fullDay:s.fullDay,amount,reason,existingInvoiceIds:existing.map(i=>i.id)};
+   else if(!Number.isSafeInteger(grossAmount)||grossAmount<=0)reason='INVALID_TARIFF';
+   else if(amount<=0)reason='EXEMPT';
+   return {studentId:s.id,name:`${s.firstName} ${s.lastName}`,matricule:s.matricule,fullDay:s.fullDay,grossAmount,discountAmount,discountId,amount,reason,existingInvoiceIds:existing.map(i=>i.id)};
   });
-  const counts=Object.fromEntries(['CREATE','ALREADY_INVOICED','DUPLICATE_REVIEW','INELIGIBLE','UNKNOWN_BILLING_MONTH','INCLUDED_IN_REGISTRATION','UNKNOWN_INCLUDED_MONTH','INVALID_TARIFF'].map(reason=>[reason,rows.filter(r=>r.reason===reason).length]));
+  const counts=Object.fromEntries(['CREATE','ALREADY_INVOICED','DUPLICATE_REVIEW','INELIGIBLE','UNKNOWN_BILLING_MONTH','INCLUDED_IN_REGISTRATION','UNKNOWN_INCLUDED_MONTH','INVALID_TARIFF','EXEMPT'].map(reason=>[reason,rows.filter(r=>r.reason===reason).length]));
   const approvalToken=createHash('sha256').update(JSON.stringify({classroomId:classroom.id,year:year.id,month:data.month,dueDate:data.dueDate,tariff:[priced.feeRevision,priced.feeTariff,classroom.registrationFee,classroom.monthlyTuition],fingerprints})).digest('hex');
-  return {academicYearId:year.id,academicYear:year.name,classroomId:classroom.id,classroom:classroom.name,month:data.month,monthLabel:monthLabel(data.month),rows,counts,total:rows.filter(r=>r.reason==='CREATE').reduce((sum,r)=>sum+r.amount,0),approvalToken};
+  return {academicYearId:year.id,academicYear:year.name,classroomId:classroom.id,classroom:classroom.name,month:data.month,monthLabel:monthLabel(data.month),rows,counts,discountTotal:rows.filter(r=>r.reason==='CREATE').reduce((sum,r)=>sum+r.discountAmount,0),total:rows.filter(r=>r.reason==='CREATE').reduce((sum,r)=>sum+r.amount,0),approvalToken};
  }
  async preview(data:TuitionBatch){
   return this.prisma.$transaction(async tx=>{await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');return this.plan(tx,data);},{isolationLevel:'RepeatableRead'});
  }
  async generate(data:TuitionBatch,actor:ActingUser){
-  const author=actorStamp(actor);
+  if(!actor?.roles?.includes('ADMIN'))throw new ForbiddenException('Seul l’administrateur peut générer les mensualités manuellement. Elles sont générées automatiquement le 1er de chaque mois.');
+  return this.execute(data,actorStamp(actor));
+ }
+ /** Monthly automatic run: once per month, within the first days (catch-up after downtime), safe ("À créer") rows only. */
+ async autoRun(now=new Date(),academicYearId?:string){
+  const month=now.toISOString().slice(0,7),day=now.getUTCDate(); // Africa/Dakar is UTC all year.
+  if(day>AUTO_WINDOW_DAYS)return null;
+  const range=periodRange(month);
+  const year=await this.prisma.academicYear.findFirst({where:{...(academicYearId?{id:academicYearId}:{isCurrent:true}),startDate:{lte:range.end},endDate:{gte:range.start}}});
+  if(!year)return null;
+  const claimed=await this.prisma.$transaction(async tx=>{
+   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext('tuition-auto-run'))`);
+   if(await tx.businessAudit.count({where:{action:'TUITION_AUTO_STARTED',entityId:month}}))return false;
+   await tx.businessAudit.create({data:{action:'TUITION_AUTO_STARTED',entityId:month,actorId:AUTO_AUTHOR.id,actorName:AUTO_AUTHOR.name,actorRole:AUTO_AUTHOR.role,details:JSON.stringify({academicYearId:year.id})}});
+   return true;
+  });
+  if(!claimed)return null;
+  const dueDate=`${month}-10`,classes=[] as any[];
+  for(const c of await this.prisma.classroom.findMany({where:{academicYearId:year.id},orderBy:{name:'asc'},select:{id:true,name:true}})){
+   try{
+    const plan=await this.preview({classroomId:c.id,academicYearId:year.id,month,dueDate});
+    const result=plan.counts.CREATE?await this.execute({classroomId:c.id,academicYearId:year.id,month,dueDate,approvalToken:plan.approvalToken},AUTO_AUTHOR):{createdCount:0};
+    classes.push({classroomId:c.id,classroom:c.name,createdCount:result.createdCount,total:plan.total,counts:plan.counts});
+   }catch(error:any){classes.push({classroomId:c.id,classroom:c.name,createdCount:0,error:String(error?.message||error).slice(0,300)});}
+  }
+  const summary={month,academicYearId:year.id,createdCount:classes.reduce((n,c)=>n+c.createdCount,0),total:classes.reduce((n,c)=>n+(c.createdCount?c.total||0:0),0),toReview:classes.reduce((n,c)=>n+(c.counts?['DUPLICATE_REVIEW','UNKNOWN_BILLING_MONTH','UNKNOWN_INCLUDED_MONTH','INVALID_TARIFF'].reduce((m,k)=>m+(c.counts[k]||0),0):0),0),errors:classes.filter(c=>c.error).length,classes};
+  await this.prisma.businessAudit.create({data:{action:'TUITION_AUTO_COMPLETED',entityId:month,actorId:AUTO_AUTHOR.id,actorName:AUTO_AUTHOR.name,actorRole:AUTO_AUTHOR.role,details:JSON.stringify(summary)}});
+  return summary;
+ }
+ async autoStatus(){
+  const last=await this.prisma.businessAudit.findFirst({where:{action:'TUITION_AUTO_COMPLETED'},orderBy:{createdAt:'desc'}});
+  return {enabled:process.env.TUITION_AUTO_GENERATION!=='false',windowDays:AUTO_WINDOW_DAYS,last:last?{at:last.createdAt,...JSON.parse(last.details||'{}')}:null};
+ }
+ private async execute(data:TuitionBatch,author:{id:string;name:string;role:string}){
   if(!data||typeof data.classroomId!=='string'||!data.classroomId||data.classroomId.length>100||!validMonth(data.month))throw new BadRequestException('Classe et mois AAAA-MM requis.');
   if(!data?.dueDate||!/^\d{4}-\d{2}-\d{2}$/.test(data.dueDate)||!Number.isFinite(new Date(data.dueDate).getTime())||new Date(data.dueDate).toISOString().slice(0,10)!==data.dueDate)throw new BadRequestException('Date d’échéance invalide.');
   return this.prisma.$transaction(async tx=>{
@@ -62,7 +100,7 @@ export class TuitionBillingService {
     const created=await tx.invoice.createMany({skipDuplicates:true,data:[{
      studentId:row.studentId,academicYearId:plan.academicYearId,billingMonth:data.month,type:'TUITION',category:'TUITION',
      invoiceNumber:`FAC-${new Date().getUTCFullYear()}-${randomUUID().toUpperCase()}`,title:`Scolarité ${monthLabel(data.month)} - ${plan.classroom}`,
-     amount:row.amount,paidAmount:0,balance:row.amount,dueDate:new Date(data.dueDate!),status:'UNPAID',
+     amount:row.amount,paidAmount:0,balance:row.amount,...(row.discountAmount?{grossAmount:row.grossAmount,discountAmount:row.discountAmount,discountId:row.discountId}:{}),dueDate:new Date(data.dueDate!),status:'UNPAID',
      createdById:author.id,createdByName:author.name,createdByRole:author.role,
     }]});createdCount+=created.count;
    }

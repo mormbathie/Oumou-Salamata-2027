@@ -1,0 +1,6 @@
+-- Social cases and discounts: additive only, existing invoices keep their amounts.
+CREATE TABLE IF NOT EXISTS "StudentDiscount" ("id" TEXT NOT NULL PRIMARY KEY, "studentId" TEXT NOT NULL REFERENCES "Student"("id") ON DELETE CASCADE ON UPDATE CASCADE, "academicYearId" TEXT NOT NULL REFERENCES "AcademicYear"("id") ON DELETE CASCADE ON UPDATE CASCADE, "category" TEXT NOT NULL, "registrationKind" TEXT, "registrationValue" INTEGER, "tuitionKind" TEXT, "tuitionValue" INTEGER, "startMonth" TEXT, "endMonth" TEXT, "reason" TEXT NOT NULL, "registrationInvoiceId" TEXT, "registrationDiscount" INTEGER NOT NULL DEFAULT 0, "actorId" TEXT NOT NULL, "actorName" TEXT NOT NULL, "actorRole" TEXT NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "revokedAt" TIMESTAMP(3), "revokedReason" TEXT, "revokedById" TEXT, "revokedByName" TEXT, "revokedByRole" TEXT);
+CREATE INDEX IF NOT EXISTS "StudentDiscount_academicYearId_studentId_idx" ON "StudentDiscount" ("academicYearId", "studentId");
+ALTER TABLE "Invoice" ADD COLUMN IF NOT EXISTS "grossAmount" DOUBLE PRECISION;
+ALTER TABLE "Invoice" ADD COLUMN IF NOT EXISTS "discountAmount" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "Invoice" ADD COLUMN IF NOT EXISTS "discountId" TEXT;

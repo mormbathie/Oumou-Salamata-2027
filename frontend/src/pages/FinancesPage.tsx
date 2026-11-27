@@ -95,6 +95,8 @@ export const FinancesPage: React.FC = () => {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
   const [showBatchModal, setShowBatchModal] = useState(false);
+  const [autoStatus, setAutoStatus] = useState<any>(null);
+  useEffect(()=>{void financesApi.autoStatus().then(setAutoStatus).catch(()=>{});},[]);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [currentReceiptPayment, setCurrentReceiptPayment] = useState<any>(null);
 
@@ -275,16 +277,17 @@ export const FinancesPage: React.FC = () => {
             {t("Manage tuition invoices, payments, and receipts")}</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button
+          {hasRole(['ADMIN'])&&<button
             onClick={() => setShowBatchModal(true)}
             className="inline-flex items-center space-x-2 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-200 transition"
           >
             <Layers className="w-4 h-4" />
             <span>{t("Generate Class Tuition Invoices")}</span>
-          </button>
+          </button>}
         </div>
       </div>
 
+      {autoStatus?.enabled&&<p className="rounded-xl border border-indigo-100 bg-indigo-50 p-3 text-xs text-indigo-900">{t("Les mensualités sont générées automatiquement le 1er de chaque mois (rattrapage jusqu’au {0}), échéance le 10. Les dossiers à vérifier ne sont jamais facturés automatiquement.",[String(autoStatus.windowDays)])}{autoStatus.last&&<> {t("Dernière génération : {0} · {1} factures créées · {2} dossiers à vérifier.",[billingMonthLabel(autoStatus.last.month),String(autoStatus.last.createdCount),String(autoStatus.last.toReview)])}{autoStatus.last.errors>0&&<b className="text-rose-700"> {t("{0} classe(s) en erreur : voir le journal.",[String(autoStatus.last.errors)])}</b>}</>}</p>}
       <p className="text-sm text-slate-600">{t('Encaissements bruts')} : {(stats?.grossCollected || 0).toLocaleString(locale())}{t(" F CFA · ")}{t('Remboursements')} : {(stats?.totalRefunded || 0).toLocaleString(locale())}{t(" F CFA · ")}{t('Encaissements nets')} : {(stats?.totalCollected || 0).toLocaleString(locale())}{t(" F CFA")}</p>
       {/* Financial KPIs */}
       <div className="mobile-finance-kpis grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -666,7 +669,7 @@ export const FinancesPage: React.FC = () => {
                 />
               </div>
 
-              {batchPreview&&<section className="space-y-2 rounded-xl border bg-slate-50 p-3"><h4 className="font-bold">{t("Récapitulatif · ")}{batchPreview.classroom} · {billingMonthLabel(batchPreview.month)}</h4><p>{batchPreview.counts.CREATE}{t(" factures à créer · ")}<b>{batchPreview.total.toLocaleString(locale())}{t(" FCFA")}</b></p>{Object.entries(batchPreview.counts).filter(([,n])=>Number(n)>0).map(([key,n])=><p key={key}>{t(billingReasons[key])} : {Number(n)}</p>)}<div className="max-h-40 overflow-y-auto">{batchPreview.rows.map((r:any)=><p key={r.studentId} className="border-t py-1">{r.name} · {r.matricule} · {r.amount.toLocaleString(locale())}{t(" FCFA · ")}{t(billingReasons[r.reason])}</p>)}</div>{batchPreview.counts.CREATE===0?<p className="font-semibold text-amber-700">{t("Aucune facture à créer pour cette classe et ce mois. Consultez les motifs ci-dessus.")}</p>:<p>{t("Aucun dossier ambigu ne sera facturé. Confirmez uniquement les montants affichés.")}</p>}</section>}
+              {batchPreview&&<section className="space-y-2 rounded-xl border bg-slate-50 p-3"><h4 className="font-bold">{t("Récapitulatif · ")}{batchPreview.classroom} · {billingMonthLabel(batchPreview.month)}</h4><p>{batchPreview.counts.CREATE}{t(" factures à créer · ")}<b>{batchPreview.total.toLocaleString(locale())}{t(" FCFA")}</b>{batchPreview.discountTotal>0&&<span className="text-rose-700">{t(" · dont réductions : −")}{batchPreview.discountTotal.toLocaleString(locale())}{t(" FCFA")}</span>}</p>{Object.entries(batchPreview.counts).filter(([,n])=>Number(n)>0).map(([key,n])=><p key={key}>{t(billingReasons[key])} : {Number(n)}</p>)}<div className="max-h-40 overflow-y-auto">{batchPreview.rows.map((r:any)=><p key={r.studentId} className="border-t py-1">{r.name} · {r.matricule} · {r.amount.toLocaleString(locale())}{t(" FCFA · ")}{r.discountAmount>0&&<span className="text-rose-700">{t("réduction −")}{r.discountAmount.toLocaleString(locale())}{t(" FCFA · ")}</span>}{t(billingReasons[r.reason])}</p>)}</div>{batchPreview.counts.CREATE===0?<p className="font-semibold text-amber-700">{t("Aucune facture à créer pour cette classe et ce mois. Consultez les motifs ci-dessus.")}</p>:<p>{t("Aucun dossier ambigu ne sera facturé. Confirmez uniquement les montants affichés.")}</p>}</section>}
               <div className="pt-3 border-t border-slate-100 flex justify-end space-x-3">
                 <button
                   type="button"
