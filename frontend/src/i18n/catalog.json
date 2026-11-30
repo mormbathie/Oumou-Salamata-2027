@@ -6343,5 +6343,45 @@
     "fr": "{0} classe(s) en erreur : voir le journal.",
     "en": "{0} class(es) failed: see the log.",
     "ar": "{0} قسم/أقسام بها خطأ: راجع السجل."
+  },
+  "Pagination": {
+    "fr": "Pagination",
+    "en": "Pagination",
+    "ar": "ترقيم الصفحات"
+  },
+  "Élèves {0} à {1} sur {2}": {
+    "fr": "Élèves {0} à {1} sur {2}",
+    "en": "Students {0} to {1} of {2}",
+    "ar": "التلاميذ من {0} إلى {1} من أصل {2}"
+  },
+  "Par page": {
+    "fr": "Par page",
+    "en": "Per page",
+    "ar": "لكل صفحة"
+  },
+  "Première page": {
+    "fr": "Première page",
+    "en": "First page",
+    "ar": "الصفحة الأولى"
+  },
+  "Dernière page": {
+    "fr": "Dernière page",
+    "en": "Last page",
+    "ar": "الصفحة الأخيرة"
+  },
+  "Précédent": {
+    "fr": "Précédent",
+    "en": "Previous",
+    "ar": "السابق"
+  },
+  "Suivant": {
+    "fr": "Suivant",
+    "en": "Next",
+    "ar": "التالي"
+  },
+  "Page {0} / {1}": {
+    "fr": "Page {0} / {1}",
+    "en": "Page {0} / {1}",
+    "ar": "الصفحة {0} / {1}"
   }
 }

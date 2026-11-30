@@ -56,6 +56,9 @@ export const StudentsPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [selectedClass, setSelectedClass] = useState('');
   const [fullDayFilter, setFullDayFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(() => { try { return Number(localStorage.getItem('students_page_size')) || 20; } catch { return 20; } });
+  useEffect(() => { setPage(1); }, [search, selectedClass, fullDayFilter, pageSize]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<any>(null);
   const attendanceSummary = selectedStudent?.attendanceSummary || { total: 0, present: 0, absent: 0, late: 0, excused: 0 };
@@ -346,6 +349,11 @@ export const StudentsPage: React.FC = () => {
     </div>
   );
 
+  const pageCount = Math.max(1, Math.ceil(students.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const firstIndex = (currentPage - 1) * pageSize;
+  const pageStudents = students.slice(firstIndex, firstIndex + pageSize);
+
   return (
     <div className="min-w-0 space-y-5 sm:space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -373,11 +381,11 @@ export const StudentsPage: React.FC = () => {
       </div>
 
       <section aria-label={t('Élèves sur mobile')} className="space-y-3 md:hidden">
-        {loading ? <p className="py-8 text-center text-slate-500">{t('Loading records…')}</p> : students.length === 0 ? <p className="py-8 text-center text-slate-500">{t('No students found.')}</p> : students.map(student => {
+        {loading ? <p className="py-8 text-center text-slate-500">{t('Loading records…')}</p> : students.length === 0 ? <p className="py-8 text-center text-slate-500">{t('No students found.')}</p> : pageStudents.map((student, index) => {
           const classroom = student.enrollments?.[0]?.classroom;
           const balance = student.invoices?.reduce((sum: number, inv: any) => sum + inv.balance, 0) || 0;
           return <article key={student.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-            <div className="flex items-start gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 font-bold text-emerald-800">{student.firstName?.[0]}{student.lastName?.[0]}</div><div className="min-w-0 flex-1"><h3 className="break-words text-sm font-bold text-slate-900">{student.firstName} {student.lastName}{student.departure && <span className="ml-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{t("A quitté l’établissement")}</span>}</h3><p className="mt-1 break-all font-mono text-xs text-emerald-700">{student.matricule}</p><p className="mt-1 text-xs text-slate-500">{classroom?.name || t('Unassigned')} · {t(student.gender === 'MALE' ? 'Boy' : 'Girl')}</p></div></div>
+            <div className="flex items-start gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 font-bold text-emerald-800">{student.firstName?.[0]}{student.lastName?.[0]}</div><div className="min-w-0 flex-1"><h3 className="break-words text-sm font-bold text-slate-900"><span className="mr-1.5 text-xs font-semibold text-slate-400">{firstIndex + index + 1}.</span>{student.firstName} {student.lastName}{student.departure && <span className="ml-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{t("A quitté l’établissement")}</span>}</h3><p className="mt-1 break-all font-mono text-xs text-emerald-700">{student.matricule}</p><p className="mt-1 text-xs text-slate-500">{classroom?.name || t('Unassigned')} · {t(student.gender === 'MALE' ? 'Boy' : 'Girl')}</p></div></div>
             <div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">{t('Parent / guardian')}</p><p className="mt-1 text-sm font-medium text-slate-800">{student.parent ? `${student.parent.firstName} ${student.parent.lastName}` : t('Not provided')}</p>{student.parent?.phone && <a href={`tel:${student.parent.phone.replace(/[^+0-9]/g, '')}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-700">{student.parent.phone}</a>}</div>
             <div className="mt-3 flex items-center justify-between gap-2">{canSeeFinances ? <span className={`rounded-full px-2.5 py-1.5 text-xs font-medium ${balance > 0 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>{balance > 0 ? `${t('Solde global :')} ${balance.toLocaleString()} ${t('F')}` : t('Paid up')}</span> : <span />}<button onClick={() => void handleOpenDetails(student.id)} className="flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white"><Eye className="h-4 w-4" />{t('Dossier')}</button></div>{canSeeFinances&&<StudentPaymentStatus invoices={student.invoices}/>}
           </article>;
@@ -388,16 +396,17 @@ export const StudentsPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[800px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600"><tr>
-              <th className="px-5 py-3.5">{t("Student ID & name")}</th><th className="px-4 py-3.5">{t("Class")}</th><th className="px-4 py-3.5">{t("Gender")}</th><th className="px-4 py-3.5">{t("Parent / guardian")}</th>{canSeeFinances && <th className="px-4 py-3.5">{t("Financial status")}</th>}<th className="px-5 py-3.5 text-right">{t("Actions")}</th>
+              <th className="w-12 py-3.5 pl-5 pr-1 text-right">{t("N°")}</th><th className="px-4 py-3.5">{t("Student ID & name")}</th><th className="px-4 py-3.5">{t("Class")}</th><th className="px-4 py-3.5">{t("Gender")}</th><th className="px-4 py-3.5">{t("Parent / guardian")}</th>{canSeeFinances && <th className="px-4 py-3.5">{t("Financial status")}</th>}<th className="px-5 py-3.5 text-right">{t("Actions")}</th>
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={canSeeFinances ? 6 : 5} className="p-8 text-center text-slate-400">{t("Loading records…")}</td></tr>
-                : students.length === 0 ? <tr><td colSpan={canSeeFinances ? 6 : 5} className="p-8 text-center text-slate-400">{t("No students found.")}</td></tr>
-                  : students.map((student) => {
+              {loading ? <tr><td colSpan={canSeeFinances ? 7 : 6} className="p-8 text-center text-slate-400">{t("Loading records…")}</td></tr>
+                : students.length === 0 ? <tr><td colSpan={canSeeFinances ? 7 : 6} className="p-8 text-center text-slate-400">{t("No students found.")}</td></tr>
+                  : pageStudents.map((student, index) => {
                     const classroom = student.enrollments?.[0]?.classroom;
                     const balance = student.invoices?.reduce((total: number, invoice: any) => total + invoice.balance, 0) || 0;
                     return <tr key={student.id} className="hover:bg-slate-50">
-                      <td className="px-5 py-3.5"><div className="flex items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{student.firstName?.[0]}{student.lastName?.[0]}</div><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{student.firstName} {student.lastName}{student.departure && <span className="ml-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{t("A quitté l’établissement")}</span>}</p><span className="inline-block rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] text-emerald-700">{student.matricule}</span></div></div></td>
+                      <td className="py-3.5 pl-5 pr-1 text-right font-mono text-slate-400">{firstIndex + index + 1}</td>
+                      <td className="px-4 py-3.5"><div className="flex items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{student.firstName?.[0]}{student.lastName?.[0]}</div><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{student.firstName} {student.lastName}{student.departure && <span className="ml-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{t("A quitté l’établissement")}</span>}</p><span className="inline-block rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] text-emerald-700">{student.matricule}</span></div></div></td>
                       <td className="px-4 py-3.5"><span className="rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">{classroom?.name || t("Unassigned")}</span></td>
                       <td className="px-4 py-3.5 text-slate-600">{student.gender === 'MALE' ? t("Boy") : t("Girl")}</td>
                       <td className="px-4 py-3.5">{student.parent ? <><p className="font-medium text-slate-700">{student.parent.firstName} {student.parent.lastName}</p><p className="text-[11px] text-slate-400">{student.parent.phone}</p></> : <span className="italic text-slate-400">{t("Not provided")}</span>}</td>
@@ -409,6 +418,18 @@ export const StudentsPage: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {!loading && students.length > 0 && <nav aria-label={t('Pagination')} className="flex flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 sm:flex-row">
+        <p>{t('Élèves {0} à {1} sur {2}', [String(firstIndex + 1), String(firstIndex + pageStudents.length), String(students.length)])}</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1">{t('Par page')}<select value={pageSize} onChange={e => { const size = Number(e.target.value); setPageSize(size); try { localStorage.setItem('students_page_size', String(size)); } catch { /* optional */ } }} className="rounded-lg border border-slate-200 p-1.5">{[20, 50, 100].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+          <button type="button" disabled={currentPage <= 1} onClick={() => setPage(1)} className="min-h-9 rounded-lg border px-2.5 disabled:opacity-40" aria-label={t('Première page')}>«</button>
+          <button type="button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)} className="min-h-9 rounded-lg border px-3 disabled:opacity-40">{t('Précédent')}</button>
+          <span className="px-1 font-semibold text-slate-800">{t('Page {0} / {1}', [String(currentPage), String(pageCount)])}</span>
+          <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(currentPage + 1)} className="min-h-9 rounded-lg border px-3 disabled:opacity-40">{t('Suivant')}</button>
+          <button type="button" disabled={currentPage >= pageCount} onClick={() => setPage(pageCount)} className="min-h-9 rounded-lg border px-2.5 disabled:opacity-40" aria-label={t('Dernière page')}>»</button>
+        </div>
+      </nav>}
 
       {showAddModal && canRegister && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-2 backdrop-blur-sm sm:p-4">
