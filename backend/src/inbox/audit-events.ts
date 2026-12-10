@@ -49,6 +49,7 @@ const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: '
 const SECURITY: Record<string, string> = {
   USER_SESSIONS_REVOKED: 'Sessions d’un utilisateur fermées', USERNAME_SENT: 'Identifiant envoyé par e-mail', ACCOUNT_PIN_SET: 'Code de verrouillage choisi',
   ACCOUNT_PIN_CHANGED: 'Code de verrouillage changé', ACCOUNT_PIN_LOCKED: 'Code de verrouillage bloqué', ACCOUNT_PHONE_SAVED: 'Numéro de connexion enregistré',
+  BACKUP_DOWNLOADED: 'Sauvegarde des données téléchargée', BACKUP_COPY_CREATED: 'Copie des données faite',
 };
 // Announced otherwise (payments are grouped by the reader), or internal steps without interest.
 // Requests notify their own recipients when they are made, answered or withdrawn.
@@ -136,7 +137,7 @@ export async function auditEvent(db: Db, audit: Audit): Promise<InboxEvent | nul
   if (action in SECURITY) {
     const user = await db.user.findFirst({ where: { OR: [{ keycloakId: audit.entityId }, { id: audit.entityId }] }, select: { firstName: true, lastName: true, username: true } });
     const name = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username : details.username || '';
-    return { ...base, category: 'securite', audience: 'admin', title: `${SECURITY[action]}${name ? ` : ${name}` : ''}`, body: `${audit.actorName}${why}`.trim(), link: '/users' };
+    return { ...base, category: 'securite', audience: 'admin', title: `${SECURITY[action]}${name ? ` : ${name}` : ''}`, body: `${audit.actorName}${why}`.trim(), link: action.startsWith('BACKUP_') ? '/backups' : '/users' };
   }
   // Everything else: the administration only.
   const label = ADMIN_LABELS[action] || action.toLowerCase().replace(/_/g, ' ').replace(/^./, letter => letter.toUpperCase());

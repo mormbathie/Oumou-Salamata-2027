@@ -25,6 +25,8 @@ services:
 
     volumes:
       - ./deploy/smtp.private.json:/run/secrets/school-smtp.json:ro
+      # The server's nightly backups, listed and downloadable from the site (read only, never restored from it).
+      - /var/backups/oumou-salamat/daily:/backups/daily:ro
     # Phone notification keys live outside Git, readable by root only. Without the file the
     # application runs normally, only without notifications on closed phones.
     env_file:
@@ -32,6 +34,7 @@ services:
         required: false
     environment:
       SCHOOL_SMTP_CONFIG_FILE: /run/secrets/school-smtp.json
+      BACKUPS_SERVER_DIR: /backups/daily
       # SigNoz removed: an empty endpoint disables tracing initialization.
       OTEL_EXPORTER_OTLP_ENDPOINT: ""
 

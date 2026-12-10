@@ -62,6 +62,7 @@ export const Layout: React.FC = () => {
     { to: '/notifications', feature: 'whatsapp', label: t('Messages WhatsApp'), icon: navigationVisuals['/notifications'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE'] },
     { to: '/features', label: t('Modules et fonctionnalités'), icon: navigationVisuals['/features'].icon, roles: ['ADMIN'] },
     { to: '/data-transfer', feature: 'dataTransfer', label: t("Import / Export"), icon: navigationVisuals['/data-transfer'].icon, roles: ['ADMIN'] },
+    { to: '/backups', label: t('Sauvegardes'), icon: navigationVisuals['/backups'].icon, roles: ['ADMIN'] },
     { to: '/fee-settings', label: 'Paramètres des tarifs', icon: navigationVisuals['/fee-settings'].icon, roles: ['ADMIN','DIRECTEUR'] },
     { to: '/school-information', label: t('School information and fees'), icon: navigationVisuals['/school-information'].icon, roles: roleNames },
     { to: '/profile', label: t("My Profile"), icon: navigationVisuals['/profile'].icon, roles: roleNames },

@@ -9503,5 +9503,100 @@
     "fr": "— Pas dans mon fichier —",
     "en": "— Not in my file —",
     "ar": "— غير موجود في ملفي —"
+  },
+  "Aucune sauvegarde pour le moment.": {
+    "fr": "Aucune sauvegarde pour le moment.",
+    "en": "No backup yet.",
+    "ar": "لا توجد نسخ احتياطية حالياً."
+  },
+  "Copie en cours…": {
+    "fr": "Copie en cours…",
+    "en": "Copying…",
+    "ar": "جارٍ النسخ…"
+  },
+  "Copie faite : elle apparaît dans la liste ci-dessous.": {
+    "fr": "Copie faite : elle apparaît dans la liste ci-dessous.",
+    "en": "Copy made: it appears in the list below.",
+    "ar": "تمّ النسخ: تظهر النسخة في القائمة أدناه."
+  },
+  "Copie faite à la demande": {
+    "fr": "Copie faite à la demande",
+    "en": "Copy made on request",
+    "ar": "نسخة عند الطلب"
+  },
+  "Faire une copie": {
+    "fr": "Faire une copie",
+    "en": "Make a copy",
+    "ar": "إنشاء نسخة"
+  },
+  "Faire une copie maintenant": {
+    "fr": "Faire une copie maintenant",
+    "en": "Make a copy now",
+    "ar": "إنشاء نسخة الآن"
+  },
+  "Le serveur met trop de temps à répondre. Rechargez la page dans une minute pour voir le résultat.": {
+    "fr": "Le serveur met trop de temps à répondre. Rechargez la page dans une minute pour voir le résultat.",
+    "en": "The server is taking too long. Reload the page in a minute to see the result.",
+    "ar": "الخادم يستغرق وقتاً طويلاً. أعد تحميل الصفحة بعد دقيقة لرؤية النتيجة."
+  },
+  "Les données de l’école sont sauvegardées chaque nuit sur le serveur. Ici, vous pouvez faire une copie maintenant et télécharger une sauvegarde pour la garder ailleurs.": {
+    "fr": "Les données de l’école sont sauvegardées chaque nuit sur le serveur. Ici, vous pouvez faire une copie maintenant et télécharger une sauvegarde pour la garder ailleurs.",
+    "en": "The school's data is backed up every night on the server. Here you can make a copy now and download a backup to keep elsewhere.",
+    "ar": "تُحفظ بيانات المدرسة كل ليلة على الخادم. هنا يمكنك إنشاء نسخة الآن وتنزيل نسخة احتياطية للاحتفاظ بها في مكان آخر."
+  },
+  "Les sauvegardes automatiques du serveur ne sont pas visibles ici (par exemple sur un ordinateur de test).": {
+    "fr": "Les sauvegardes automatiques du serveur ne sont pas visibles ici (par exemple sur un ordinateur de test).",
+    "en": "The server's automatic backups are not visible here (for example on a test computer).",
+    "ar": "النسخ الاحتياطية التلقائية للخادم غير مرئية هنا (مثلاً على حاسوب تجريبي)."
+  },
+  "Opération impossible.": {
+    "fr": "Opération impossible.",
+    "en": "Operation failed.",
+    "ar": "تعذّرت العملية."
+  },
+  "Revenir à une sauvegarde se fait sur le serveur par la personne chargée de l’hébergement, jamais depuis ce site.": {
+    "fr": "Revenir à une sauvegarde se fait sur le serveur par la personne chargée de l’hébergement, jamais depuis ce site.",
+    "en": "Going back to a backup is done on the server by the person in charge of hosting, never from this site.",
+    "ar": "الرجوع إلى نسخة احتياطية يتم على الخادم من طرف المسؤول عن الاستضافة، وليس من هذا الموقع أبداً."
+  },
+  "Sauvegarde automatique du serveur": {
+    "fr": "Sauvegarde automatique du serveur",
+    "en": "Server's automatic backup",
+    "ar": "نسخة احتياطية تلقائية من الخادم"
+  },
+  "Sauvegardes": {
+    "fr": "Sauvegardes",
+    "en": "Backups",
+    "ar": "النسخ الاحتياطية"
+  },
+  "Sauvegardes disponibles": {
+    "fr": "Sauvegardes disponibles",
+    "en": "Available backups",
+    "ar": "النسخ الاحتياطية المتاحة"
+  },
+  "Télécharger": {
+    "fr": "Télécharger",
+    "en": "Download",
+    "ar": "تنزيل"
+  },
+  "Un fichier de sauvegarde contient toutes les données de l’école (élèves, familles, paiements). Gardez-le en lieu sûr et ne l’envoyez à personne. Chaque téléchargement est enregistré dans le journal.": {
+    "fr": "Un fichier de sauvegarde contient toutes les données de l’école (élèves, familles, paiements). Gardez-le en lieu sûr et ne l’envoyez à personne. Chaque téléchargement est enregistré dans le journal.",
+    "en": "A backup file holds all the school's data (students, families, payments). Keep it somewhere safe and send it to no one. Every download is recorded in the log.",
+    "ar": "يحتوي ملف النسخة الاحتياطية على جميع بيانات المدرسة (التلاميذ، العائلات، المدفوعات). احفظه في مكان آمن ولا ترسله لأحد. يُسجَّل كل تنزيل في السجل."
+  },
+  "Utile avant une opération délicate (import, fin d’année…). Les {0} copies les plus récentes sont gardées.": {
+    "fr": "Utile avant une opération délicate (import, fin d’année…). Les {0} copies les plus récentes sont gardées.",
+    "en": "Useful before a delicate operation (import, end of year…). The {0} most recent copies are kept.",
+    "ar": "مفيد قبل عملية حساسة (استيراد، نهاية السنة…). يُحتفظ بأحدث {0} نسخ."
+  },
+  "{0} Ko": {
+    "fr": "{0} Ko",
+    "en": "{0} KB",
+    "ar": "{0} ك.ب"
+  },
+  "{0} Mo": {
+    "fr": "{0} Mo",
+    "en": "{0} MB",
+    "ar": "{0} م.ب"
   }
 }

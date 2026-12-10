@@ -30,7 +30,8 @@ FROM node:22-alpine AS production
 ARG APP_REVISION=unknown
 LABEL org.opencontainers.image.revision=$APP_REVISION
 
-RUN apk add --no-cache openssl
+# pg_dump: copy of the data made on request from the Backups page (never a restore).
+RUN apk add --no-cache openssl postgresql17-client
 
 WORKDIR /app
 

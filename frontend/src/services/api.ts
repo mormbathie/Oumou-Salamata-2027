@@ -246,6 +246,13 @@ export const externalImportApi = {
   run: (kind: string, body: ImportBody) => api.post(`/external-import/${kind}/run`, body, { timeout: 900000 }).then(r => r.data as ImportRun),
 };
 
+export type BackupList = { backups: Array<{ id: string; source: 'server' | 'copy'; label: string; date: string; size: number }>; serverAvailable: boolean; keepCopies: number; busy: string | null };
+export const backupsApi = {
+  list: () => api.get('/backups').then(r => r.data as BackupList),
+  createCopy: () => api.post('/backups/copies', undefined, { timeout: 900000 }).then(r => r.data as { id: string }),
+  download: (id: string) => api.get('/backups/download', { params: { id }, responseType: 'blob', timeout: 900000 }).then(r => r.data as Blob),
+};
+
 export const cashbookApi = {
   categories: () => api.get<CashCategory[]>('/cashbook/categories').then((r) => r.data),
   createCategory: (data: Partial<CashCategory>) => api.post<CashCategory>('/cashbook/categories', data).then((r) => r.data),
