@@ -44,7 +44,7 @@ test('mandatory password update remains accessible before school prices load',()
  assert.ok(server.renderToStaticMarkup(React.createElement(FeeProvider,null,child)).includes('Chargement des tarifs'));
 });
 const groupedI18n={...i18n,t:(key,values=[])=>(catalog[key]?.fr||key).replace(/\{(\d+)\}/g,(_,i)=>String(values[Number(i)]??''))};
-const grouped=load('../src/utils/groupedPrint.ts',{'./billing':billing,'../i18n':groupedI18n,'../config/school':{school}});
+const grouped=load('../src/utils/groupedPrint.ts',{'./billing':billing,'../i18n':groupedI18n,'../config/school':{school},'./financialPrint':print});
 test('grouped receipt merges consecutive months per pupil and keeps the school header',()=>{
  const awa={firstName:'Awa',lastName:'Diop',matricule:'AS-1',classroom:'CE1'},moussa={firstName:'Moussa',lastName:'Diop',matricule:'AS-2',classroom:'CI'};
  const lines=[...['2026-10','2026-11','2026-12'].map(m=>({amount:10000,title:'x',type:'TUITION',billingMonth:m,student:awa})),
@@ -58,4 +58,11 @@ test('grouped receipt merges consecutive months per pupil and keeps the school h
  const html=grouped.groupedDocumentHtml({kind:'receipt',reference:'RG-QA',date:'2026-11-08T10:00:00Z',academicYear:'2026-2027',payer:{firstName:'Fatou',lastName:'Diop',phone:'770000000'},paymentMethod:'WAVE',lines,total:68000});
  assert.match(html,new RegExp(school.name));assert.match(html,/REÇU DE PAIEMENT GROUPÉ/);assert.match(html,/RG-QA/);assert.match(html,/68 000 FCFA/);
  assert.equal(html.match(/<article/g).length,2);assert.doesNotMatch(html,/Oumouna/i);
+});
+test('PDF version does not open the print dialog, still splits an overloaded copy, and is named after the pupil',()=>{
+ const invoice={invoiceNumber:'FAC-QA',type:'TUITION',billingMonth:'2026-10',academicYear:{name:'2026-2027'},title:'Scolarité',amount:15000,paidAmount:15000,balance:0,status:'PAID',student:{firstName:'Aïssatou',lastName:'Bâ'}};
+ const payment={paymentNumber:'REC-2026-0012',paymentDate:'2026-11-08T10:00:00Z',paymentMethod:'CASH',amount:15000};
+ const pdf=print.financialPrintHtml(invoice,payment,undefined,false),printed=print.financialPrintHtml(invoice,payment);
+ assert.doesNotMatch(pdf,/window\.print\(\)/);assert.match(printed,/schoolFit\(\);window\.focus\(\);window\.print\(\)/);assert.match(pdf,/\.two-pages \.copy\{height:auto/);
+ assert.equal(print.financialPdfName(invoice,payment),'Aissatou-Ba-REC-2026-0012.pdf');assert.equal(print.financialPdfName(invoice),'Aissatou-Ba-FAC-QA.pdf');
 });

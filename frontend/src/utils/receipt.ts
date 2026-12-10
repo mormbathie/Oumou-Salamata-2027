@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { printFinancialDocument } from './financialPrint';
+import { downloadFinancialPdf, printFinancialDocument } from './financialPrint';
 type ReceiptRecord = {
   payment: {
     cancelledAt?: string | null;
@@ -35,4 +35,9 @@ type ReceiptRecord = {
 export const printPaymentReceipt = (receipt: ReceiptRecord) => {
   if (receipt.payment.cancelledAt || receipt.invoice.cancelledAt) { window.alert(t('Cette écriture est annulée. Elle ne peut plus servir de justificatif de paiement.')); return; }
   printFinancialDocument(receipt.invoice, receipt.payment);
+};
+
+export const downloadPaymentReceipt = (receipt: ReceiptRecord) => {
+  if (receipt.payment.cancelledAt || receipt.invoice.cancelledAt) { window.alert(t('Cette écriture est annulée. Elle ne peut plus servir de justificatif de paiement.')); return Promise.resolve(); }
+  return downloadFinancialPdf(receipt.invoice, receipt.payment).catch(() => window.alert(t('Le PDF n’a pas pu être créé.')));
 };

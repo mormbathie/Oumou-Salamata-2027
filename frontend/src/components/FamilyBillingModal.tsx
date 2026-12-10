@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CalendarCheck, Printer, Users, X } from 'lucide-react';
+import { AlertTriangle, CalendarCheck, Download, Printer, Users, X } from 'lucide-react';
 import { financesApi } from '../services/api';
 import { locale, t, translateMessage } from '../i18n/index';
 import { billingMonthLabel, billingReasons } from '../utils/billing';
-import { printGroupedDocument, receiptDocument, type GroupedDocument } from '../utils/groupedPrint';
+import { downloadGroupedDocument, printGroupedDocument, receiptDocument, type GroupedDocument } from '../utils/groupedPrint';
 
 const money = (value: number) => `${new Intl.NumberFormat(locale()).format(Number(value) || 0).replace(/[  ]/g, ' ')} F CFA`;
 const METHODS: [string, string][] = [['CASH', 'Espèces'], ['WAVE', 'Wave'], ['ORANGE_MONEY', 'Orange Money'], ['BANK_TRANSFER', 'Virement bancaire'], ['CHECK', 'Chèque']];
@@ -96,7 +96,10 @@ export function FamilyBillingModal({ parentId, onClose }: { parentId: string; on
         {message && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{message}</p>}
         {receipt && <div role="status" className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
           <p className="font-semibold text-emerald-900">{t('Paiement enregistré : {0} · reçu {1}', [money(receipt.total), receipt.reference])}</p>
-          <button onClick={() => printGroupedDocument(receiptDocument(receipt))} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white"><Printer className="h-3.5 w-3.5" />{t('Imprimer le reçu groupé')}</button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => printGroupedDocument(receiptDocument(receipt))} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white"><Printer className="h-3.5 w-3.5" />{t('Imprimer le reçu groupé')}</button>
+            <button onClick={() => void downloadGroupedDocument(receiptDocument(receipt)).catch(() => setMessage(t('Le PDF n’a pas pu être créé.')))} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"><Download className="h-3.5 w-3.5" />{t('Télécharger le PDF')}</button>
+          </div>
         </div>}
         {!data ? (!message && <p className="text-sm text-slate-500">{t('Chargement…')}</p>) : data.children.length === 0 ? <p className="text-sm text-slate-500">{t('Aucun enfant inscrit pour ce parent.')}</p> : data.children.map((child: any) => <section key={child.id} className="rounded-xl border border-slate-200 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -140,6 +143,7 @@ export function FamilyBillingModal({ parentId, onClose }: { parentId: string; on
           <p className="text-sm">{t('Sélection : {0} facture(s)', [chosen.length])} · <strong className="text-lg">{money(total)}</strong></p>
           <div className="flex flex-wrap gap-2">
             <button disabled={!chosen.length} onClick={() => printGroupedDocument(statement())} className="inline-flex items-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-semibold disabled:opacity-50"><Printer className="h-3.5 w-3.5" />{t('Imprimer la facture famille')}</button>
+            <button disabled={!chosen.length} onClick={() => void downloadGroupedDocument(statement()).catch(() => setMessage(t('Le PDF n’a pas pu être créé.')))} className="inline-flex items-center gap-1.5 rounded-lg border bg-white px-3 py-2 text-xs font-semibold disabled:opacity-50"><Download className="h-3.5 w-3.5" />PDF</button>
             <button disabled={busy || !chosen.length} onClick={() => void payFamily()} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? t('Enregistrement…') : t('Encaisser la sélection')}</button>
           </div>
         </div>

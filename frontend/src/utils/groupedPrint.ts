@@ -1,6 +1,7 @@
 import { billingMonthLabel } from './billing';
 import { school } from '../config/school';
 import { getLanguage, locale, roleLabel, t } from '../i18n';
+import { TWO_PAGE_CSS, cleanFileName, htmlToPdf, printScript } from './financialPrint';
 
 export type GroupedLine = {
   amount: number; title: string; type?: string; billingMonth?: string | null; invoiceNumber?: string;
@@ -46,7 +47,7 @@ export function compactLines(lines: GroupedLine[]) {
 }
 
 /** One A4 sheet, two detachable copies, with the school's own header: a family receipt or a family statement. */
-export function groupedDocumentHtml(doc: GroupedDocument) {
+export function groupedDocumentHtml(doc: GroupedDocument, autoPrint = true) {
   const receipt = doc.kind === 'receipt';
   const title = receipt ? t('REÇU DE PAIEMENT GROUPÉ') : t('FACTURE FAMILLE');
   const rows = compactLines(doc.lines);
@@ -78,7 +79,8 @@ export function groupedDocumentHtml(doc: GroupedDocument) {
     .cut{display:flex;align-items:center;justify-content:center;gap:3mm;color:#64748b;font-size:8px}.cut:before,.cut:after{content:'';flex:1;border-top:1px dashed #94a3b8}
     @media screen{body{background:#e8eeeb;padding:8mm}.sheet{background:#fff;box-shadow:0 2px 14px #bbc8c0}}
     @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{margin:0}}
-  </style></head><body><main class="sheet">${copy('Exemplaire parent')}<div class="cut">✂ ${escape(t('Découper suivant les pointillés'))}</div>${copy('Exemplaire comptabilité')}</main><script>window.addEventListener('load',function(){window.focus();window.print()});</script></body></html>`;
+    ${TWO_PAGE_CSS}
+  </style></head><body><main class="sheet">${copy('Exemplaire parent')}<div class="cut">✂ ${escape(t('Découper suivant les pointillés'))}</div>${copy('Exemplaire comptabilité')}</main>${printScript(autoPrint)}</body></html>`;
 }
 
 export function printGroupedDocument(doc: GroupedDocument) {
@@ -86,6 +88,13 @@ export function printGroupedDocument(doc: GroupedDocument) {
   if (!w) { window.alert(t('Allow pop-ups to print the receipt.')); return; }
   w.opener = null;
   w.document.open(); w.document.write(groupedDocumentHtml(doc)); w.document.close();
+}
+
+/** File name: the pupil (or the family) followed by the reference. */
+export function downloadGroupedDocument(doc: GroupedDocument) {
+  const pupils = [...new Set(doc.lines.map(pupilName))];
+  const name = cleanFileName(pupils.length === 1 ? pupils[0] : `Famille ${doc.payer?.lastName || ''}`) || 'famille';
+  return htmlToPdf(groupedDocumentHtml(doc, false), `${name}-${cleanFileName(doc.reference)}.pdf`);
 }
 
 /** The receipt returned by the server for a family, whole-year or grouped payment. */

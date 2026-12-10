@@ -7,8 +7,20 @@ const amount = (value: number) => escape(new Intl.NumberFormat(locale()).format(
 const date = (value?: string | Date) => value && Number.isFinite(new Date(value).getTime()) ? new Date(value).toLocaleDateString(locale()) : '—';
 const field = (label: string, value: unknown) => `<div class="field"><span>${escape(t(label))}</span><strong>${escape(value || '—')}</strong></div>`;
 
+/** When a copy is too full for half a page, each copy gets its own page at a readable size instead of being cut. */
+export const TWO_PAGE_CSS = `.two-pages .sheet{height:auto;overflow:visible;display:block}.two-pages .copy{height:auto;min-height:272mm;overflow:visible;font-size:11px;gap:1.5mm;padding:5mm 6mm;break-after:page;page-break-after:always}.two-pages .copy:last-of-type{break-after:auto;page-break-after:auto}.two-pages .cut{display:none}@media screen{.two-pages .copy{margin-bottom:8mm;background:#fff}}`;
+export const FIT_SCRIPT = `function schoolFit(){var over=[].some.call(document.querySelectorAll('.copy'),function(c){return c.scrollHeight>c.clientHeight+1});if(over)document.body.classList.add('two-pages');return over}`;
+export const printScript = (autoPrint: boolean) => `<script>${FIT_SCRIPT}${autoPrint ? `;window.addEventListener('load',function(){schoolFit();window.focus();window.print()})` : `;window.addEventListener('load',schoolFit)`}</script>`;
+/** Same check from the page that builds the PDF. */
+export function fitCopies(doc: Document) {
+  if (doc.body.classList.contains('two-pages')) return true;
+  const over = Array.from(doc.querySelectorAll<HTMLElement>('.copy')).some(copy => copy.scrollHeight > copy.clientHeight + 1);
+  if (over) doc.body.classList.add('two-pages');
+  return over;
+}
+
 // Shared A4 layout: identical financial information on both detachable copies.
-export function financialPrintHtml(invoice: any, payment?: any, refund?: any) {
+export function financialPrintHtml(invoice: any, payment?: any, refund?: any, autoPrint = true) {
   const student = invoice.student || {}, parent = student.parent || {};
   const title = refund ? t('Justificatif de remboursement') : payment ? t('SCHOOL PAYMENT RECEIPT') : t('Invoice');
   const number = refund?.refundNumber || payment?.paymentNumber || invoice.invoiceNumber;
@@ -34,7 +46,7 @@ export function financialPrintHtml(invoice: any, payment?: any, refund?: any) {
   </article>`;
   return `<!doctype html><html lang="${getLanguage()}" dir="${getLanguage() === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escape(title)} · ${escape(number)}</title><style>
     @page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;color:#172c25;font:10px/1.35 Arial,Helvetica,sans-serif;background:#fff}
-    .sheet{width:194mm;margin:auto;display:grid;grid-template-rows:136mm 9mm 136mm}.copy{height:136mm;padding:4mm 5mm;border:1px solid #b8c9c1;border-radius:3mm;display:flex;flex-direction:column;gap:.8mm;break-inside:avoid;page-break-inside:avoid}
+    .sheet{width:194mm;margin:auto;display:grid;grid-template-rows:136mm 9mm 136mm}.copy{height:136mm;overflow:hidden;padding:4mm 5mm;border:1px solid #b8c9c1;border-radius:3mm;display:flex;flex-direction:column;gap:.8mm;break-inside:avoid;page-break-inside:avoid}
     header{display:flex;align-items:center;gap:3mm;border-bottom:1.5px solid #166534;padding-bottom:2mm}header img{width:18mm;height:18mm;object-fit:contain;flex-shrink:0}.school{flex:1}h1{font-size:12px;text-transform:uppercase;margin:0 0 1mm;color:#14532d}header p{margin:0;font-size:9px}.copy-label{max-width:28mm;padding:2mm;border:1px solid #166534;border-radius:1mm;font-size:9px;font-weight:bold;text-align:center;color:#14532d}
     .heading,.metadata{display:flex;justify-content:space-between;gap:4mm;align-items:start}.heading{align-items:center;padding:1mm 0}h2{font-size:13px;margin:0;color:#14532d}.heading>span{font-size:9px}.metadata>.field{flex:1}.metadata>.field:last-child{text-align:end}.field{display:flex;flex-direction:column;gap:.4mm;min-width:0}.field>span,.purpose>span,.totals span{font-size:9px;color:#52685d}.field strong{overflow-wrap:anywhere}
     .identity{display:grid;grid-template-columns:1fr 1fr;gap:5mm;padding:1.5mm 3mm;border:1px solid #d7e2dc;border-radius:1.5mm}.identity>div{display:grid;gap:1mm}.purpose{display:flex;flex-direction:column;border-bottom:1px solid #d7e2dc;padding:1mm 0 2mm;overflow-wrap:anywhere}
@@ -44,7 +56,8 @@ export function financialPrintHtml(invoice: any, payment?: any, refund?: any) {
     @media screen{body{background:#e8eeeb;padding:8mm}.sheet{background:#fff;box-shadow:0 2px 14px #bbc8c0}}
     @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{margin:0}}
     .refund-print .sheet{grid-template-rows:135mm 9mm 135mm}.refund-print .copy{height:135mm;gap:.5mm;font-size:9.5px;line-height:1.2}.refund-print .copy>p{margin:0;overflow-wrap:anywhere}.refund-print .signatures{min-height:10mm}.refund-print .purpose{padding:.5mm 0 1mm}.refund-print .identity>div{gap:.5mm}.refund-print .heading h2{font-size:12px}
-  </style></head><body class="${refund ? 'refund-print' : ''}"><main class="sheet">${copy('Exemplaire parent')}<div class="cut">✂ ${escape(t('Découper suivant les pointillés'))}</div>${copy('Exemplaire comptabilité')}</main><script>window.addEventListener('load',function(){window.focus();window.print()});</script></body></html>`;
+    ${TWO_PAGE_CSS}
+  </style></head><body class="${refund ? 'refund-print' : ''}"><main class="sheet">${copy('Exemplaire parent')}<div class="cut">✂ ${escape(t('Découper suivant les pointillés'))}</div>${copy('Exemplaire comptabilité')}</main>${printScript(autoPrint)}</body></html>`;
 }
 
 export async function printFinancialDocument(invoice: any, payment?: any) {
@@ -76,4 +89,46 @@ export function printRefundReceipt(refund: any) {
   if (!w) { window.alert(t('Allow pop-ups to print the receipt.')); return; }
   w.opener = null;
   w.document.open(); w.document.write(financialPrintHtml(refund.payment.invoice, refund.payment, refund)); w.document.close();
+}
+
+/** File name: pupil's name followed by the receipt, refund or invoice number, e.g. "Awa-Diop-REC-2026-0012.pdf". */
+export const cleanFileName = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+export function financialPdfName(invoice: any, payment?: any, refund?: any) {
+  const student = invoice.student || {};
+  const name = cleanFileName(`${student.firstName || ''} ${student.lastName || ''}`) || 'eleve';
+  return `${name}-${cleanFileName(String(refund?.refundNumber || payment?.paymentNumber || invoice.invoiceNumber || 'document'))}.pdf`;
+}
+
+/** Renders a printable page (with a `.sheet` element) to an A4 PDF: one page, or one page per copy when it is too full. */
+export async function htmlToPdf(html: string, fileName: string) {
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
+  const frame = document.createElement('iframe');
+  frame.setAttribute('aria-hidden', 'true');
+  Object.assign(frame.style, { position: 'fixed', left: '-10000px', top: '0', width: '210mm', height: '297mm', border: '0' });
+  document.body.appendChild(frame);
+  try {
+    const doc = frame.contentDocument!;
+    doc.open(); doc.write(html); doc.close();
+    doc.body.style.padding = '0'; doc.body.style.background = '#fff';
+    await Promise.all(Array.from(doc.images).map(image => image.complete ? Promise.resolve() : new Promise(done => { image.onload = image.onerror = () => done(null); })));
+    const sheet = doc.querySelector('.sheet') as HTMLElement;
+    sheet.style.boxShadow = 'none';
+    const parts = fitCopies(doc) ? Array.from(doc.querySelectorAll<HTMLElement>('.copy')) : [sheet];
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    for (const [index, part] of parts.entries()) {
+      const canvas = await html2canvas(part, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      if (index) pdf.addPage();
+      const ratio = Math.min(194 / canvas.width, 281 / canvas.height);
+      const width = canvas.width * ratio, height = canvas.height * ratio;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - width) / 2, 8, width, height);
+    }
+    pdf.save(fileName);
+  } finally {
+    frame.remove();
+  }
+}
+
+/** Downloads the invoice, receipt or refund slip (both copies) as an A4 PDF. */
+export function downloadFinancialPdf(invoice: any, payment?: any, refund?: any) {
+  return htmlToPdf(financialPrintHtml(invoice, payment, refund, false), financialPdfName(invoice, payment, refund));
 }

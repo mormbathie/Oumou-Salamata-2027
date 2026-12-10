@@ -20,13 +20,14 @@ import {
   Building,
   School,
   Sparkles,
-  MessageCircle
+  MessageCircle,
+  Download
 } from 'lucide-react';
 import { financesApi, classesApi, notificationsApi } from '../services/api';
 import { WhatsAppModal, type WhatsAppMessage } from '../components/WhatsAppLinks';
 import { useFeatures } from '../auth/FeaturesContext';
 import { translateMessage } from '../i18n/index';
-import { printPaymentReceipt } from '../utils/receipt';
+import { downloadPaymentReceipt, printPaymentReceipt } from '../utils/receipt';
 
 export const FinancesPage: React.FC = () => {
   const [urlParams, setUrlParams] = useSearchParams();
@@ -815,6 +816,14 @@ export const FinancesPage: React.FC = () => {
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>{t('Envoyer sur WhatsApp')}</span>
               </button>}
+              <button
+                type="button"
+                onClick={() => void downloadPaymentReceipt(currentReceiptPayment)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 rounded-lg text-xs font-semibold"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{t('Télécharger le PDF')}</span>
+              </button>
               <button
                 type="button"
                 onClick={handlePrintReceipt}

@@ -8383,5 +8383,15 @@
     "fr": "Reçu introuvable ou annulé.",
     "en": "Receipt not found or cancelled.",
     "ar": "الوصل غير موجود أو ملغى."
+  },
+  "Télécharger le PDF": {
+    "fr": "Télécharger le PDF",
+    "en": "Download the PDF",
+    "ar": "تنزيل ملف PDF"
+  },
+  "Le PDF n’a pas pu être créé.": {
+    "fr": "Le PDF n’a pas pu être créé.",
+    "en": "The PDF could not be created.",
+    "ar": "تعذّر إنشاء ملف PDF."
   }
 }
