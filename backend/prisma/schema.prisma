@@ -1074,3 +1074,24 @@ model PocketMoneyEntry {
 
   @@index([studentId, createdAt])
 }
+
+// Caisse de l'association des parents d'élèves (APE) : tenue à part de l'argent de l'école. Pas de cotisation par
+// famille : la ligne APE reste sur les factures de l'école, et son reversement à l'APE est saisi ici comme une entrée.
+model ApeEntry {
+  id                 String    @id @default(uuid())
+  number             String    @unique // APE-ENT-2026-XXXXXX / APE-DEP-2026-XXXXXX
+  direction          String // IN or OUT
+  label              String
+  amount             Int
+  date               DateTime
+  paymentMethod      String
+  note               String?
+  actorId            String
+  actorName          String
+  createdAt          DateTime  @default(now())
+  cancelledAt        DateTime?
+  cancellationReason String?
+  cancelledByName    String?
+
+  @@index([date])
+}

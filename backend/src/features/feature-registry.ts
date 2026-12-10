@@ -24,6 +24,7 @@ export const FEATURES: FeatureDefinition[] = [
   { key: 'boarding.rollCall', parent: 'boarding', category: 'Internat', label: 'Appel du soir', description: 'Présence des internes le soir.', defaultEnabled: true },
   { key: 'boarding.leaves', parent: 'boarding', category: 'Internat', label: 'Sorties et visites', description: 'Sorties autorisées, retours et visites des parents.', defaultEnabled: true },
   { key: 'boarding.health', parent: 'boarding', category: 'Internat', label: 'Santé (infirmerie)', description: 'Passages à l’infirmerie et soins donnés.', defaultEnabled: true },
+  { key: 'ape', category: 'Association des parents', label: 'Caisse de l’APE', description: 'Entrées (dont le reversement de la ligne APE des factures) et dépenses de l’association, tenues à part de la caisse de l’école.', defaultEnabled: true },
   { key: 'dataTransfer', category: 'Administration', label: 'Import / export Excel', description: 'Export complet et import de données au format Excel ou CSV.', defaultEnabled: true },
 ];
 

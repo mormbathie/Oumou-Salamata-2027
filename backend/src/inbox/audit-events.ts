@@ -41,6 +41,7 @@ const ADMIN_LABELS: Record<string, string> = {
   QURAN_CIRCLE_CREATED: 'Halkha créée', QURAN_CIRCLE_UPDATED: 'Halkha modifiée', QURAN_CIRCLE_PUPILS_ASSIGNED: 'Élèves affectés à une halkha', OUSTAZ_HALKHAS_UPDATED: 'Halkhas d’un oustaz modifiées',
   HIJRI_ADJUSTMENT_CHANGED: 'Calendrier hégirien décalé',
   STUDENT_BOARDING_CHANGED: 'Élève passé interne ou externe', POCKET_MONEY_CANCELLED: 'Opération d’argent de poche annulée',
+  APE_ENTRY_RECORDED: 'Opération saisie dans la caisse APE', APE_ENTRY_CANCELLED: 'Opération de la caisse APE annulée',
 };
 const ADMIN_LINKS: Record<string, string> = {
   FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
@@ -50,6 +51,7 @@ const ADMIN_LINKS: Record<string, string> = {
   PRESCHOOL_PICKUP_UNLISTED: '/preschool', PRESCHOOL_PICKUP_PERSON_ADDED: '/preschool', PRESCHOOL_PICKUP_PERSON_CHANGED: '/preschool', PRESCHOOL_HEALTH_PROFILE_UPDATED: '/preschool',
   QURAN_CIRCLE_CREATED: '/quran-circles', QURAN_CIRCLE_UPDATED: '/quran-circles', QURAN_CIRCLE_PUPILS_ASSIGNED: '/quran-circles', OUSTAZ_HALKHAS_UPDATED: '/quran-circles', HIJRI_ADJUSTMENT_CHANGED: '/islamic-life',
   STUDENT_BOARDING_CHANGED: '/boarding', POCKET_MONEY_CANCELLED: '/boarding',
+  APE_ENTRY_RECORDED: '/ape', APE_ENTRY_CANCELLED: '/ape',
 };
 const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances',
   CASHBOOK_ENTRY_CREATED: 'finances', CASHBOOK_ENTRY_UPDATED: 'finances', CASHBOOK_ENTRY_CANCELLED: 'finances', CASHBOOK_CATEGORY_CREATED: 'finances', CASHBOOK_CATEGORY_UPDATED: 'finances' };

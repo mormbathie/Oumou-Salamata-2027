@@ -52,6 +52,7 @@ export const Layout: React.FC = () => {
     { to: '/karate', label: t('Monthly karate payments'), icon: navigationVisuals['/karate'].icon, roles: ['ADMIN','DIRECTEUR','COMPTABLE'] },
     { to: '/refunds', label: t('Départs et remboursements'), icon: navigationVisuals['/refunds'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE'] },
     { to: '/discounts', label: t('Réductions et cas sociaux'), icon: navigationVisuals['/discounts'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE'] },
+    { to: '/ape', feature: 'ape', label: t('Caisse de l’APE'), icon: navigationVisuals['/ape'].icon, roles: ['ASSOCIATION_PARENTS', 'ADMIN', 'DIRECTEUR'] },
     { to: '/cashbook', label: t('Dépenses et autres mouvements'), icon: navigationVisuals['/cashbook'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE'] },
     { to: '/finance-control', label: 'Contrôle financier', icon: navigationVisuals['/finance-control'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE'] },
     { to: '/registration-report', label: t('Synthèse des inscriptions'), icon: navigationVisuals['/registration-report'].icon, roles: ['ADMIN','DIRECTEUR','COMPTABLE'] },
@@ -84,8 +85,8 @@ export const Layout: React.FC = () => {
 
   const groups = navigationCategories.map(category => ({ ...category, items: category.routes.map(route => navItems.find(item => item.to === route)).filter((item): item is typeof navItems[number] => Boolean(item)) })).filter(category => category.items.length);
 
-  const mobileShortNames: Record<string, string> = { '/': 'Accueil', '/parent-portal': 'Mes enfants', '/students': 'Élèves', '/finances': 'Paiements', '/attendance/scan': 'Scanner', '/attendance': 'Présences', '/grades': 'Notes', '/profile': 'Profil', '/teacher-badge': 'Badger', '/quran-memorization': 'Hifz', '/quran': 'Coran', '/islamic-life': 'Prières', '/boarding': 'Internat' };
-  const mobilePriority = activeRole === 'PARENT' ? ['/parent-portal', '/students', '/profile'] : activeRole === 'ENSEIGNANT' ? ['/teacher-badge', '/students', '/grades', '/profile'] : activeRole === 'CONTROLEUR_PRESENCE' ? ['/attendance/scan', '/attendance', '/profile'] : activeRole === 'SURVEILLANT_INTERNAT' ? ['/boarding', '/islamic-life', '/profile'] : activeRole === 'OUSTAZ' ? ['/quran-memorization', '/quran', '/islamic-life', '/profile'] : ['/', '/students', '/finances', '/attendance/scan', '/attendance', '/profile'];
+  const mobileShortNames: Record<string, string> = { '/': 'Accueil', '/parent-portal': 'Mes enfants', '/students': 'Élèves', '/finances': 'Paiements', '/attendance/scan': 'Scanner', '/attendance': 'Présences', '/grades': 'Notes', '/profile': 'Profil', '/teacher-badge': 'Badger', '/quran-memorization': 'Hifz', '/quran': 'Coran', '/islamic-life': 'Prières', '/boarding': 'Internat', '/ape': 'APE' };
+  const mobilePriority = activeRole === 'PARENT' ? ['/parent-portal', '/students', '/profile'] : activeRole === 'ENSEIGNANT' ? ['/teacher-badge', '/students', '/grades', '/profile'] : activeRole === 'CONTROLEUR_PRESENCE' ? ['/attendance/scan', '/attendance', '/profile'] : activeRole === 'ASSOCIATION_PARENTS' ? ['/ape', '/profile'] : activeRole === 'SURVEILLANT_INTERNAT' ? ['/boarding', '/islamic-life', '/profile'] : activeRole === 'OUSTAZ' ? ['/quran-memorization', '/quran', '/islamic-life', '/profile'] : ['/', '/students', '/finances', '/attendance/scan', '/attendance', '/profile'];
   const mobileTabs = mobilePriority
     .map(to => navItems.find(item => item.to === to)).filter((item): item is typeof navItems[number] => Boolean(item)).slice(0, 4);
   const currentPage = navItems.find(item => item.to === pathname);

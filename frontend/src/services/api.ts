@@ -269,6 +269,13 @@ export const quranCirclesApi = {
   oustaz: () => api.get('/quran-circles/oustaz').then((r) => r.data as { id: string; name: string; username: string; circleIds: string[] }[]),
   assignOustaz: (userId: string, circleIds: string[]) => api.put(`/quran-circles/oustaz/${userId}`, { circleIds }).then((r) => r.data),
 };
+export const apeApi = {
+  summary: (academicYearId?: string) => api.get('/ape', { params: { academicYearId } }).then((r) => r.data),
+  createEntry: (data: { direction: 'IN' | 'OUT'; label: string; amount: number; date: string; paymentMethod: string; note?: string }) => api.post('/ape/entries', data).then((r) => r.data),
+  cancelEntry: (id: string, reason: string) => api.post(`/ape/entries/${id}/cancel`, { reason }).then((r) => r.data),
+  export: (academicYearId?: string) => api.get('/ape/export', { params: { academicYearId }, responseType: 'blob' }).then((r) => r.data as Blob),
+};
+
 export const boardingApi = {
   overview: () => api.get('/boarding/overview').then((r) => r.data),
   boarders: (search?: string) => api.get('/boarding/boarders', { params: { search } }).then((r) => r.data),

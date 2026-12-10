@@ -11673,5 +11673,110 @@
     "fr": "— Lit libre —",
     "en": "— Free bed —",
     "ar": "— سرير شاغر —"
+  },
+  "Achat, prestation…": {
+    "fr": "Achat, prestation…",
+    "en": "Purchase, service…",
+    "ar": "شراء، خدمة…"
+  },
+  "Caisse de l’APE": {
+    "fr": "Caisse de l’APE",
+    "en": "PTA cash book",
+    "ar": "صندوق جمعية أولياء التلاميذ"
+  },
+  "Dépense enregistrée.": {
+    "fr": "Dépense enregistrée.",
+    "en": "Expense recorded.",
+    "ar": "تم تسجيل المصروف."
+  },
+  "Entrée enregistrée.": {
+    "fr": "Entrée enregistrée.",
+    "en": "Income recorded.",
+    "ar": "تم تسجيل المدخول."
+  },
+  "Excel": {
+    "fr": "Excel",
+    "en": "Excel",
+    "ar": "إكسل"
+  },
+  "Export impossible. Réessayez.": {
+    "fr": "Export impossible. Réessayez.",
+    "en": "Export failed. Try again.",
+    "ar": "تعذر التصدير. أعد المحاولة."
+  },
+  "Filtrer": {
+    "fr": "Filtrer",
+    "en": "Filter",
+    "ar": "تصفية"
+  },
+  "Impossible de charger la caisse de l’APE.": {
+    "fr": "Impossible de charger la caisse de l’APE.",
+    "en": "Unable to load the PTA cash book.",
+    "ar": "تعذر تحميل صندوق جمعية أولياء التلاميذ."
+  },
+  "Journal de la caisse": {
+    "fr": "Journal de la caisse",
+    "en": "Cash book",
+    "ar": "سجل الصندوق"
+  },
+  "L’argent de l’association des parents d’élèves est tenu à part : il n’entre ni dans les paiements, ni dans la caisse, ni dans les clôtures de l’école. La ligne APE reste sur les factures de l’école ; son reversement à l’APE se saisit ici comme une entrée.": {
+    "fr": "L’argent de l’association des parents d’élèves est tenu à part : il n’entre ni dans les paiements, ni dans la caisse, ni dans les clôtures de l’école. La ligne APE reste sur les factures de l’école ; son reversement à l’APE se saisit ici comme une entrée.",
+    "en": "The parents' association money is kept separately: it is never part of the school's payments, cash desk or closings. The PTA line stays on the school invoices; the school's transfer of it to the PTA is recorded here as income.",
+    "ar": "تُمسك أموال جمعية أولياء التلاميذ على حدة: لا تدخل في مدفوعات المدرسة ولا في صندوقها ولا في إقفالاته. يبقى بند الجمعية في فواتير المدرسة، ويُسجَّل تحويله إلى الجمعية هنا كمدخول."
+  },
+  "Mode": {
+    "fr": "Mode",
+    "en": "Method",
+    "ar": "الطريقة"
+  },
+  "Montant (F CFA)": {
+    "fr": "Montant (F CFA)",
+    "en": "Amount (CFA F)",
+    "ar": "المبلغ (فرنك إفريقي)"
+  },
+  "Motif de l’annulation de {0} (5 caractères au moins) :": {
+    "fr": "Motif de l’annulation de {0} (5 caractères au moins) :",
+    "en": "Reason for cancelling {0} (at least 5 characters):",
+    "ar": "سبب إلغاء {0} (5 أحرف على الأقل):"
+  },
+  "Note (facultatif)": {
+    "fr": "Note (facultatif)",
+    "en": "Note (optional)",
+    "ar": "ملاحظة (اختيارية)"
+  },
+  "Nouvelle opération": {
+    "fr": "Nouvelle opération",
+    "en": "New transaction",
+    "ar": "عملية جديدة"
+  },
+  "Reversement de la ligne APE des factures par l’école": {
+    "fr": "Reversement de la ligne APE des factures par l’école",
+    "en": "Transfer by the school of the PTA line of the invoices",
+    "ar": "تحويل المدرسة لبند الجمعية من الفواتير"
+  },
+  "Reversement de la ligne APE par l’école, don…": {
+    "fr": "Reversement de la ligne APE par l’école, don…",
+    "en": "Transfer of the PTA line by the school, donation…",
+    "ar": "تحويل المدرسة لبند الجمعية، تبرع…"
+  },
+  "Saisi par": {
+    "fr": "Saisi par",
+    "en": "Recorded by",
+    "ar": "سجّله"
+  },
+  "Solde de la caisse": {
+    "fr": "Solde de la caisse",
+    "en": "Cash balance",
+    "ar": "رصيد الصندوق"
+  },
+  "Toutes les opérations": {
+    "fr": "Toutes les opérations",
+    "en": "All transactions",
+    "ar": "كل العمليات"
+  },
+  "Une erreur se corrige par une annulation motivée : la ligne reste visible, barrée, et ne compte plus dans le solde.": {
+    "fr": "Une erreur se corrige par une annulation motivée : la ligne reste visible, barrée, et ne compte plus dans le solde.",
+    "en": "A mistake is corrected by a cancellation with a reason: the line stays visible, crossed out, and no longer counts in the balance.",
+    "ar": "يُصحَّح الخطأ بإلغاء مُعلَّل: يبقى السطر ظاهرًا مشطوبًا ولا يُحتسب في الرصيد."
   }
 }
