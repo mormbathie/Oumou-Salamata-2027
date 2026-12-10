@@ -213,6 +213,17 @@ export const classListsApi = {
   export: (params: ClassListParams) => api.get('/class-lists/export', { params, responseType: 'blob' }).then((r) => r.data as Blob),
 };
 
+export type ReceiptStamp = { stamp: string | null; signature: string | null; signerName: string; signerTitle: string };
+export type ReceiptCheck = { valid: false } | { valid: true; cancelled: boolean; receiptNumber: string; paymentDate: string; amount: number; paymentMethod: string; purpose: string; invoiceNumber: string; schoolYear: string | null; student: string };
+
+/** Parent copy of a receipt: verification code, stamp and signature; public check of a QR code. */
+export const receiptsApi = {
+  seal: (paymentId: string) => api.get(`/receipts/seal/${encodeURIComponent(paymentId)}`).then(r => r.data as ReceiptStamp & { code: string; path: string }),
+  verify: (code: string) => api.get(`/receipts/verify/${encodeURIComponent(code)}`).then(r => r.data as ReceiptCheck),
+  stamp: () => api.get('/receipts/stamp').then(r => r.data as ReceiptStamp),
+  saveStamp: (body: ReceiptStamp) => api.put('/receipts/stamp', body).then(r => r.data as ReceiptStamp),
+};
+
 export const financesApi = {
   overview: (params?: any) => api.get('/finances/overview', { params }).then(r=>r.data),
   autoStatus: () => api.get('/finances/tuition/auto-status').then(r=>r.data),

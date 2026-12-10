@@ -10,6 +10,7 @@ import { AcademicTransitionPage } from './pages/AcademicTransitionPage';
 import { FinanceControlPage } from './pages/FinanceControlPage';
 import { ActivityPaymentsPage } from './pages/ActivityPaymentsPage';
 import { SchoolInformationPage } from './pages/SchoolInformationPage';
+import { ReceiptVerificationPage } from './pages/ReceiptVerificationPage';
 import { t } from "./i18n/index";
 import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -72,6 +73,7 @@ export const App: React.FC = () => (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/verifier/:code" element={<ReceiptVerificationPage />} />
         <Route path="/" element={<RequireAuth><FeaturesProvider><FeeProvider><Layout /></FeeProvider></FeaturesProvider></RequireAuth>}>
           <Route index element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DashboardPage /></RequireRoles>} />
           <Route path="students" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT']}><StudentsPage /></RequireRoles>} />

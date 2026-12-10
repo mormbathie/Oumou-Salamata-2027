@@ -33,11 +33,12 @@ const ADMIN_LABELS: Record<string, string> = {
   ACADEMIC_YEAR_PREPARED: 'Nouvelle année scolaire préparée', ACADEMIC_YEAR_REENROLLED: 'Réinscriptions de l’année enregistrées', ACADEMIC_YEAR_ACTIVATED: 'Année scolaire activée',
   STAFF_DOOR_CONFIGURED: 'Badge de la porte du personnel modifié', SUPPLY_ARTICLE_CREATE: 'Article de fournitures créé', SUPPLY_ARTICLE_UPDATE: 'Article de fournitures modifié',
   INVOICE_PERIOD_CONFIRMED: 'Mois d’une facture confirmé', CLASS_TEACHERS_CHANGED: 'Professeurs d’une classe modifiés',
+  RECEIPT_STAMP_SAVED: 'Cachet et signature des reçus modifiés',
 };
 const ADMIN_LINKS: Record<string, string> = {
   FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
   ACADEMIC_YEAR_ACTIVATED: '/academic-transition', STAFF_DOOR_CONFIGURED: '/staff-attendance', SUPPLY_ARTICLE_CREATE: '/supplies', SUPPLY_ARTICLE_UPDATE: '/supplies',
-  INVOICE_PERIOD_CONFIRMED: '/finances', CLASS_TEACHERS_CHANGED: '/classes',
+  INVOICE_PERIOD_CONFIRMED: '/finances', CLASS_TEACHERS_CHANGED: '/classes', RECEIPT_STAMP_SAVED: '/school-information',
 };
 const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances' };
 // Account and sign-in matters: the administrators only.

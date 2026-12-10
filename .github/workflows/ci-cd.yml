@@ -91,6 +91,7 @@ jobs:
           node test/chat.cjs
           node test/whatsapp.cjs
           node test/family-billing.cjs
+          node test/receipts.cjs
           TEST_DATABASE_URL="$DATABASE_URL" node test/additive-financial-patch.cjs
       - name: Verify deployment rollback scenarios
         working-directory: .

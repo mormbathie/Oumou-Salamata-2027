@@ -3,8 +3,11 @@ import { t } from '../i18n';
 import { SchoolHeader } from '../components/SchoolHeader';
 import { publishedFee, programs, money, itemLabels, optionPrices, transportFees, classPrices, feeYear, supportsFullDay } from '../config/school';
 import { printSchoolInformation, schoolNotes } from '../utils/schoolDocuments';
+import { ReceiptStampSettings } from '../components/ReceiptStampSettings';
+import { useAuth } from '../auth/AuthContext';
 export function SchoolInformationPage() {
   const {data}=useFeeSettings();
+  const { hasRole } = useAuth();
   return <div className="mx-auto max-w-6xl space-y-6">
     <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8"><SchoolHeader title={t('School information and fees')} year={feeYear}/><div className="mt-5 flex justify-end"><button onClick={printSchoolInformation} className="rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">{t('Print school information')}</button></div></div>
     <section className="overflow-hidden rounded-2xl border bg-white"><h2 className="p-4 font-bold">Tarifs par classe — {feeYear}</h2><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-emerald-50"><tr>{['Classe','Inscription','Réinscription','Mensualité','Inscription journée continue','Mensualité journée continue'].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>{classPrices.map(c=><tr key={c.id} className="border-t"><th className="p-3">{c.name}</th>{['registrationFee','reRegistrationFee','monthlyTuition','fullDayRegistrationFee','fullDayMonthlyTuition'].map(k=><td key={k} className="whitespace-nowrap p-3">{k.startsWith('fullDay')&&!supportsFullDay(c)?'—':money(c[k])}</td>)}</tr>)}</tbody></table></div></section>
@@ -12,5 +15,6 @@ export function SchoolInformationPage() {
     <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-3"><div><h3 className="font-bold">{t('Transport zone')}</h3><p className="mt-2 text-sm text-slate-600">{[1,2,3].map(z=><span key={z} className="block">{t('Zone')} {z} : {money(transportFees[z])}/{t('month')}</span>)}</p></div><div><h3 className="font-bold">{t('Karate')}</h3><p className="mt-2 text-sm text-slate-600">{t('Kimono')} : {money(optionPrices.kimono)}<br/>{money(optionPrices.karateMonthly)}/{t('month')}<br/>Supplément à l’inscription : {money(optionPrices.karateRegistration)}</p></div><div><h3 className="font-bold">{t('Evening classes')}</h3><p className="mt-2 text-sm text-slate-600">{money(optionPrices.eveningMonthly)}/{t('month')}</p></div></section>
     {data.articles.length>0&&<section className="rounded-2xl border bg-white p-5"><h3 className="font-bold">Fournitures — prix unitaires</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{data.articles.filter((a:any)=>a.active).map((a:any)=><p key={a.id} className="flex justify-between gap-3 text-sm"><span>{a.name}</span><b>{money(a.price)}</b></p>)}</div></section>}
     <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5"><h3 className="font-bold text-emerald-950">{t('Important information')}</h3><ul className="mt-3 space-y-2 text-sm text-emerald-900">{schoolNotes().map(note=><li key={note}>• {t(note)}</li>)}<li>• {t('Two diapers are required for children aged two.')}</li></ul></section>
+    {hasRole(['ADMIN', 'DIRECTEUR']) && <ReceiptStampSettings />}
   </div>;
 }

@@ -66,3 +66,14 @@ test('PDF version does not open the print dialog, still splits an overloaded cop
  assert.doesNotMatch(pdf,/window\.print\(\)/);assert.match(printed,/schoolFit\(\);window\.focus\(\);window\.print\(\)/);assert.match(pdf,/\.two-pages \.copy\{height:auto/);
  assert.equal(print.financialPdfName(invoice,payment),'Aissatou-Ba-REC-2026-0012.pdf');assert.equal(print.financialPdfName(invoice),'Aissatou-Ba-FAC-QA.pdf');
 });
+test('parent copy: one copy with its QR code, and a stamp only when the school uploaded one',()=>{
+ const invoice={invoiceNumber:'FAC-QA',type:'TUITION',billingMonth:'2026-10',academicYear:{name:'2026-2027'},title:'Scolarité',amount:15000,paidAmount:15000,balance:0,status:'PAID',student:{firstName:'Awa',lastName:'Diop'}};
+ const payment={id:'p1',paymentNumber:'REC-QA',paymentDate:'2026-11-08T10:00:00Z',paymentMethod:'CASH',amount:15000};
+ const seal={qr:'data:image/png;base64,QR',url:'https://assakina-school.com/verifier/p1.code',stamp:null,signature:null,signerName:'',signerTitle:'La Direction'};
+ const bare=print.financialPrintHtml(invoice,payment,undefined,false,seal);
+ assert.equal(bare.match(/<article/g).length,1);assert.match(bare,/data:image\/png;base64,QR/);assert.match(bare,/parent-receipt/);
+ assert.doesNotMatch(bare,/class="stamp"|class="marks"/);assert.doesNotMatch(bare,/Exemplaire comptabilité/);
+ const stamped=print.financialPrintHtml(invoice,payment,undefined,false,{...seal,stamp:'data:image/png;base64,STAMP'});
+ assert.match(stamped,/class="stamp" src="data:image\/png;base64,STAMP"/);
+ assert.equal(print.financialPrintHtml(invoice,payment).match(/<article/g).length,2);
+});

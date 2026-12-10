@@ -1,7 +1,9 @@
 import { t } from '../i18n';
-import { downloadFinancialPdf, printFinancialDocument } from './financialPrint';
+import { printFinancialDocument } from './financialPrint';
+import { downloadParentReceipt } from './parentReceipt';
 type ReceiptRecord = {
   payment: {
+    id?: string;
     cancelledAt?: string | null;
     paymentNumber: string;
     paymentDate: string | Date;
@@ -37,7 +39,5 @@ export const printPaymentReceipt = (receipt: ReceiptRecord) => {
   printFinancialDocument(receipt.invoice, receipt.payment);
 };
 
-export const downloadPaymentReceipt = (receipt: ReceiptRecord) => {
-  if (receipt.payment.cancelledAt || receipt.invoice.cancelledAt) { window.alert(t('Cette écriture est annulée. Elle ne peut plus servir de justificatif de paiement.')); return Promise.resolve(); }
-  return downloadFinancialPdf(receipt.invoice, receipt.payment).catch(() => window.alert(t('Le PDF n’a pas pu être créé.')));
-};
+/** Printing gives the two paper copies; the PDF is the parent's copy with its QR code (and the school's stamp). */
+export const downloadPaymentReceipt = (receipt: ReceiptRecord) => downloadParentReceipt(receipt);

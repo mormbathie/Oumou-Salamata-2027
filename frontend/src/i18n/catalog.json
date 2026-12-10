@@ -8393,5 +8393,175 @@
     "fr": "Le PDF n’a pas pu être créé.",
     "en": "The PDF could not be created.",
     "ar": "تعذّر إنشاء ملف PDF."
+  },
+  "Ajouter une photo": {
+    "fr": "Ajouter une photo",
+    "en": "Add a photo",
+    "ar": "إضافة صورة"
+  },
+  "Annulée": {
+    "fr": "Annulée",
+    "en": "Cancelled",
+    "ar": "ملغاة"
+  },
+  "Aucun cachet enregistré : les reçus n’en portent pas.": {
+    "fr": "Aucun cachet enregistré : les reçus n’en portent pas.",
+    "en": "No stamp saved: receipts carry none.",
+    "ar": "لا يوجد ختم مسجّل: لا تحمل الوصولات أي ختم."
+  },
+  "Cachet de l’école": {
+    "fr": "Cachet de l’école",
+    "en": "School stamp",
+    "ar": "ختم المدرسة"
+  },
+  "Cachet et signature des reçus parents": {
+    "fr": "Cachet et signature des reçus parents",
+    "en": "Stamp and signature on parents’ receipts",
+    "ar": "ختم وتوقيع وصولات أولياء الأمور"
+  },
+  "Ce code ne correspond à aucun reçu délivré par l’école. Le document a peut-être été modifié. Contactez l’école : {0}.": {
+    "fr": "Ce code ne correspond à aucun reçu délivré par l’école. Le document a peut-être été modifié. Contactez l’école : {0}.",
+    "en": "This code matches no receipt issued by the school. The document may have been altered. Contact the school: {0}.",
+    "ar": "هذا الرمز لا يطابق أي وصل صادر عن المدرسة. ربما تم تعديل الوثيقة. اتصل بالمدرسة: {0}."
+  },
+  "Ce paiement a été annulé par l’école : ce reçu ne vaut plus justificatif.": {
+    "fr": "Ce paiement a été annulé par l’école : ce reçu ne vaut plus justificatif.",
+    "en": "This payment was cancelled by the school: this receipt is no longer valid proof.",
+    "ar": "ألغت المدرسة هذا الدفع: لم يعد هذا الوصل إثباتًا صالحًا."
+  },
+  "Ce paiement est bien enregistré par l’école.": {
+    "fr": "Ce paiement est bien enregistré par l’école.",
+    "en": "This payment is recorded by the school.",
+    "ar": "هذا الدفع مسجّل فعلًا لدى المدرسة."
+  },
+  "Cette écriture est annulée. Elle ne peut plus servir de justificatif de paiement.": {
+    "fr": "Cette écriture est annulée. Elle ne peut plus servir de justificatif de paiement.",
+    "en": "This entry is cancelled. It can no longer be used as proof of payment.",
+    "ar": "هذا القيد ملغى. لم يعد صالحًا كإثبات للدفع."
+  },
+  "Changer": {
+    "fr": "Changer",
+    "en": "Change",
+    "ar": "تغيير"
+  },
+  "Comparez ces informations avec le reçu présenté. En cas de différence, contactez l’école.": {
+    "fr": "Comparez ces informations avec le reçu présenté. En cas de différence, contactez l’école.",
+    "en": "Compare this information with the receipt shown. If anything differs, contact the school.",
+    "ar": "قارن هذه المعلومات بالوصل المقدَّم. في حال وجود اختلاف، اتصل بالمدرسة."
+  },
+  "Conseil : apposez le cachet (et signez) sur une feuille blanche, prenez une photo bien nette au-dessus, puis recadrez au plus près. Le fond blanc est retiré automatiquement.": {
+    "fr": "Conseil : apposez le cachet (et signez) sur une feuille blanche, prenez une photo bien nette au-dessus, puis recadrez au plus près. Le fond blanc est retiré automatiquement.",
+    "en": "Tip: stamp (and sign) a blank white sheet, take a sharp photo from above, then crop tightly. The white background is removed automatically.",
+    "ar": "نصيحة: ضع الختم (ووقّع) على ورقة بيضاء، والتقط صورة واضحة من الأعلى، ثم قصّها بدقة. تُزال الخلفية البيضاء تلقائيًا."
+  },
+  "Enregistré : les prochains reçus téléchargés porteront ce cachet et cette signature.": {
+    "fr": "Enregistré : les prochains reçus téléchargés porteront ce cachet et cette signature.",
+    "en": "Saved: the next downloaded receipts will carry this stamp and signature.",
+    "ar": "تم الحفظ: ستحمل الوصولات المنزَّلة لاحقًا هذا الختم وهذا التوقيع."
+  },
+  "Image illisible.": {
+    "fr": "Image illisible.",
+    "en": "Unreadable image.",
+    "ar": "صورة غير مقروءة."
+  },
+  "Image trop lourde : recadrez-la au plus près du cachet.": {
+    "fr": "Image trop lourde : recadrez-la au plus près du cachet.",
+    "en": "Image too large: crop it closer to the stamp.",
+    "ar": "الصورة كبيرة جدًا: قصّها أقرب إلى الختم."
+  },
+  "Le reçu n’a pas pu être préparé. Réessayez dans un instant.": {
+    "fr": "Le reçu n’a pas pu être préparé. Réessayez dans un instant.",
+    "en": "The receipt could not be prepared. Try again in a moment.",
+    "ar": "تعذّر تحضير الوصل. أعد المحاولة بعد قليل."
+  },
+  "Les reçus téléchargés en PDF portent un QR code de vérification. Le cachet et la signature n’y figurent que s’ils sont enregistrés ici : aucun cachet n’est dessiné à leur place.": {
+    "fr": "Les reçus téléchargés en PDF portent un QR code de vérification. Le cachet et la signature n’y figurent que s’ils sont enregistrés ici : aucun cachet n’est dessiné à leur place.",
+    "en": "Receipts downloaded as PDF carry a verification QR code. The stamp and signature appear only if they are saved here: no stamp is drawn in their place.",
+    "ar": "تحمل الوصولات المنزَّلة بصيغة PDF رمز QR للتحقق. لا يظهر الختم والتوقيع إلا إذا سُجّلا هنا: لا يُرسم أي ختم بدلًا منهما."
+  },
+  "Nom du signataire (facultatif)": {
+    "fr": "Nom du signataire (facultatif)",
+    "en": "Signer’s name (optional)",
+    "ar": "اسم الموقّع (اختياري)"
+  },
+  "Pas de signature : seul le titre ci-dessous est écrit.": {
+    "fr": "Pas de signature : seul le titre ci-dessous est écrit.",
+    "en": "No signature: only the title below is written.",
+    "ar": "لا يوجد توقيع: يُكتب العنوان أدناه فقط."
+  },
+  "Reçu annulé": {
+    "fr": "Reçu annulé",
+    "en": "Receipt cancelled",
+    "ar": "وصل ملغى"
+  },
+  "Reçu authentique": {
+    "fr": "Reçu authentique",
+    "en": "Authentic receipt",
+    "ar": "وصل أصلي"
+  },
+  "Reçu délivré par l’application de l’école, avec son cachet. Son authenticité se vérifie avec le QR code.": {
+    "fr": "Reçu délivré par l’application de l’école, avec son cachet. Son authenticité se vérifie avec le QR code.",
+    "en": "Receipt issued by the school’s application, with its stamp. Its authenticity can be checked with the QR code.",
+    "ar": "وصل صادر عن تطبيق المدرسة مع ختمها. يمكن التحقق من صحته عبر رمز QR."
+  },
+  "Reçu délivré par l’application de l’école. Son authenticité se vérifie avec le QR code.": {
+    "fr": "Reçu délivré par l’application de l’école. Son authenticité se vérifie avec le QR code.",
+    "en": "Receipt issued by the school’s application. Its authenticity can be checked with the QR code.",
+    "ar": "وصل صادر عن تطبيق المدرسة. يمكن التحقق من صحته عبر رمز QR."
+  },
+  "Reçu non reconnu": {
+    "fr": "Reçu non reconnu",
+    "en": "Receipt not recognised",
+    "ar": "وصل غير معترف به"
+  },
+  "Reçu n°": {
+    "fr": "Reçu n°",
+    "en": "Receipt no.",
+    "ar": "رقم الوصل"
+  },
+  "Scannez le QR code : la page de l’école confirme le paiement.": {
+    "fr": "Scannez le QR code : la page de l’école confirme le paiement.",
+    "en": "Scan the QR code: the school’s page confirms the payment.",
+    "ar": "امسح رمز QR: تؤكد صفحة المدرسة الدفع."
+  },
+  "Titre sous la signature": {
+    "fr": "Titre sous la signature",
+    "en": "Title under the signature",
+    "ar": "العنوان تحت التوقيع"
+  },
+  "Télécharger le reçu {0} (PDF)": {
+    "fr": "Télécharger le reçu {0} (PDF)",
+    "en": "Download receipt {0} (PDF)",
+    "ar": "تنزيل الوصل {0} (PDF)"
+  },
+  "Vérification d’un reçu": {
+    "fr": "Vérification d’un reçu",
+    "en": "Receipt check",
+    "ar": "التحقق من وصل"
+  },
+  "Vérification impossible pour le moment. Réessayez dans un instant.": {
+    "fr": "Vérification impossible pour le moment. Réessayez dans un instant.",
+    "en": "The check is not possible right now. Try again in a moment.",
+    "ar": "التحقق غير ممكن حاليًا. أعد المحاولة بعد قليل."
+  },
+  "Vérifier ce reçu": {
+    "fr": "Vérifier ce reçu",
+    "en": "Check this receipt",
+    "ar": "تحقق من هذا الوصل"
+  },
+  "Accès refusé.": {
+    "fr": "Accès refusé.",
+    "en": "Access denied.",
+    "ar": "تم رفض الوصول."
+  },
+  "Ce reçu ne concerne pas vos enfants.": {
+    "fr": "Ce reçu ne concerne pas vos enfants.",
+    "en": "This receipt does not concern your children.",
+    "ar": "هذا الوصل لا يخص أطفالك."
+  },
+  "Ce paiement est annulé : il ne peut plus servir de justificatif.": {
+    "fr": "Ce paiement est annulé : il ne peut plus servir de justificatif.",
+    "en": "This payment is cancelled: it can no longer be used as proof.",
+    "ar": "هذا الدفع ملغى: لم يعد صالحًا كإثبات."
   }
 }
