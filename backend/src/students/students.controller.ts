@@ -56,7 +56,9 @@ export class StudentsController {
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
   @ApiOperation({ summary: 'Inscrire un nouvel élève (avec affectation de classe et génération de facture)' })
   async create(@Body() body: any, @CurrentUser() actor: any) {
-    return this.studentsService.create(body, actor);
+    // The enrollment date of a pupil already at school is set by the data import only, never from the registration desk.
+    const { enrollmentDate: _importOnly, ...input } = body || {};
+    return this.studentsService.create(input, actor);
   }
 
   @Put(':id')

@@ -76,6 +76,15 @@ export class TuitionBillingService {
   }
   return {academicYearId:year.id,academicYear:year.name,classroomId:enrollment.classroomId,classroom:enrollment.classroom.name,create,skipped,blocked};
  }
+ /** The monthly billing's decision for one pupil and one month (same rules: tariff, discount, July, enrollment date). */
+ async studentMonthPlan(tx:Prisma.TransactionClient,studentId:string,month:string){
+  const enrollment=await tx.enrollment.findFirst({where:{studentId,status:'REGISTERED',academicYear:{isCurrent:true}},include:{classroom:true,academicYear:true}});
+  if(!enrollment)throw new BadRequestException('L’élève n’est pas inscrit pour l’année en cours.');
+  const plan=await this.plan(tx,{classroomId:enrollment.classroomId,academicYearId:enrollment.academicYearId,month});
+  const row=plan.rows.find(r=>r.studentId===studentId);
+  if(!row)throw new BadRequestException('L’élève n’apparaît pas dans la facturation de sa classe pour ce mois.');
+  return {academicYearId:enrollment.academicYearId,classroom:enrollment.classroom.name,line:{month,label:plan.monthLabel,reason:row.reason,amount:row.amount,grossAmount:row.grossAmount,discountAmount:row.discountAmount,discountId:row.discountId}};
+ }
  /** Creates one monthly invoice exactly as the monthly billing does (same title, due date on the 10th and discount fields). */
  async createMonthInvoice(tx:Prisma.TransactionClient,plan:{academicYearId:string;classroom:string},studentId:string,line:{month:string;amount:number;grossAmount:number;discountAmount:number;discountId:string|null},author:{id:string;name:string;role:string}){
   return tx.invoice.create({data:{

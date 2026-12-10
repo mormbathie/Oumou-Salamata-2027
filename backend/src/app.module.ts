@@ -14,6 +14,7 @@ import { ParentsModule } from './parents/parents.module';
 import { StudentsModule } from './students/students.module';
 import { ReceiptsModule } from './receipts/receipts.module';
 import { CashbookModule } from './cashbook/cashbook.module';
+import { ExternalImportModule } from './external-import/external-import.module';
 import { FinancesModule } from './finances/finances.module';
 import { GradesModule } from './grades/grades.module';
 import { AttendanceModule } from './attendance/attendance.module';
@@ -46,6 +47,7 @@ import { AppService } from './app.service';
     FinancesModule,
     ReceiptsModule,
     CashbookModule,
+    ExternalImportModule,
     GradesModule,
     AttendanceModule,
     DashboardModule,

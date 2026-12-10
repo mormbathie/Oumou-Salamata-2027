@@ -8953,5 +8953,555 @@
     "fr": "{0} opération(s)",
     "en": "{0} entry(ies)",
     "ar": "{0} عملية"
+  },
+  "500 premières lignes affichées sur {0}.": {
+    "fr": "500 premières lignes affichées sur {0}.",
+    "en": "First 500 rows shown out of {0}.",
+    "ar": "عرض أول 500 سطر من أصل {0}."
+  },
+  "Appréciation": {
+    "fr": "Appréciation",
+    "en": "Comment",
+    "ar": "الملاحظة"
+  },
+  "Aucun e-mail n’est envoyé : à la fin, vous obtenez la liste des identifiants et mots de passe provisoires à remettre à chacun (changement obligatoire à la première connexion).": {
+    "fr": "Aucun e-mail n’est envoyé : à la fin, vous obtenez la liste des identifiants et mots de passe provisoires à remettre à chacun (changement obligatoire à la première connexion).",
+    "en": "No e-mail is sent: at the end you get the list of usernames and temporary passwords to hand out (each must be changed at first sign-in).",
+    "ar": "لا يُرسل أي بريد إلكتروني: في النهاية تحصل على قائمة أسماء المستخدمين وكلمات المرور المؤقتة لتسليمها (يجب تغييرها عند أول دخول)."
+  },
+  "Aucune ligne.": {
+    "fr": "Aucune ligne.",
+    "en": "No rows.",
+    "ar": "لا توجد أسطر."
+  },
+  "Autre fichier": {
+    "fr": "Autre fichier",
+    "en": "Another file",
+    "ar": "ملف آخر"
+  },
+  "Choisir le fichier Excel ou CSV": {
+    "fr": "Choisir le fichier Excel ou CSV",
+    "en": "Choose the Excel or CSV file",
+    "ar": "اختر ملف Excel أو CSV"
+  },
+  "Classe": {
+    "fr": "Classe",
+    "en": "Class",
+    "ar": "القسم"
+  },
+  "Classe (enseignant titulaire)": {
+    "fr": "Classe (enseignant titulaire)",
+    "en": "Class (main teacher)",
+    "ar": "القسم (المعلم الرئيسي)"
+  },
+  "Colonnes comprises pour « {0} »": {
+    "fr": "Colonnes comprises pour « {0} »",
+    "en": "Columns understood for “{0}”",
+    "ar": "الأعمدة المفهومة لـ «{0}»"
+  },
+  "Contenu": {
+    "fr": "Contenu",
+    "en": "Content",
+    "ar": "المحتوى"
+  },
+  "Créer leur facture d’inscription avec les tarifs de l’école (laissez décoché si l’inscription a déjà été payée ailleurs : importez plutôt les paiements)": {
+    "fr": "Créer leur facture d’inscription avec les tarifs de l’école (laissez décoché si l’inscription a déjà été payée ailleurs : importez plutôt les paiements)",
+    "en": "Create their registration invoice with the school's fees (leave unticked if registration was already paid elsewhere: import the payments instead)",
+    "ar": "إنشاء فاتورة التسجيل بتعريفات المدرسة (اتركه غير محدد إذا دُفع التسجيل في مكان آخر: استورد المدفوعات بدلاً من ذلك)"
+  },
+  "Date de naissance": {
+    "fr": "Date de naissance",
+    "en": "Date of birth",
+    "ar": "تاريخ الميلاد"
+  },
+  "Date du paiement": {
+    "fr": "Date du paiement",
+    "en": "Payment date",
+    "ar": "تاريخ الدفع"
+  },
+  "Date d’inscription cette année": {
+    "fr": "Date d’inscription cette année",
+    "en": "Enrolment date this year",
+    "ar": "تاريخ التسجيل هذا العام"
+  },
+  "Déjà présente": {
+    "fr": "Déjà présente",
+    "en": "Already there",
+    "ar": "موجود مسبقاً"
+  },
+  "Déjà présentes": {
+    "fr": "Déjà présentes",
+    "en": "Already there",
+    "ar": "موجودة مسبقاً"
+  },
+  "Enseignant, comptable, directeur, contrôleur de présence.": {
+    "fr": "Enseignant, comptable, directeur, contrôleur de présence.",
+    "en": "Teacher, accountant, director, attendance controller.",
+    "ar": "معلم، محاسب، مدير، مراقب الحضور."
+  },
+  "Espèces, Wave, Orange Money, virement, chèque.": {
+    "fr": "Espèces, Wave, Orange Money, virement, chèque.",
+    "en": "Cash, Wave, Orange Money, transfer, cheque.",
+    "ar": "نقداً، Wave، Orange Money، تحويل، شيك."
+  },
+  "Ex. :": {
+    "fr": "Ex. :",
+    "en": "E.g.:",
+    "ar": "مثال:"
+  },
+  "Excel (.xlsx) ou CSV, 3 000 lignes au plus. Un ancien fichier .xls doit être réenregistré en .xlsx. Seule la première feuille est lue.": {
+    "fr": "Excel (.xlsx) ou CSV, 3 000 lignes au plus. Un ancien fichier .xls doit être réenregistré en .xlsx. Seule la première feuille est lue.",
+    "en": "Excel (.xlsx) or CSV, 3,000 rows at most. An old .xls file must be saved again as .xlsx. Only the first sheet is read.",
+    "ar": "Excel (.xlsx) أو CSV، 3000 سطر كحد أقصى. يجب إعادة حفظ ملف .xls القديم بصيغة .xlsx. تُقرأ الورقة الأولى فقط."
+  },
+  "Fichier": {
+    "fr": "Fichier",
+    "en": "File",
+    "ar": "الملف"
+  },
+  "Fonction ou rôle": {
+    "fr": "Fonction ou rôle",
+    "en": "Job or role",
+    "ar": "الوظيفة أو الدور"
+  },
+  "Identifiant": {
+    "fr": "Identifiant",
+    "en": "Username",
+    "ar": "اسم المستخدم"
+  },
+  "Identifiants à remettre au personnel": {
+    "fr": "Identifiants à remettre au personnel",
+    "en": "Sign-in details to hand out to staff",
+    "ar": "بيانات الدخول لتسليمها للموظفين"
+  },
+  "Import en cours… (ne fermez pas la page)": {
+    "fr": "Import en cours… (ne fermez pas la page)",
+    "en": "Importing… (do not close the page)",
+    "ar": "جارٍ الاستيراد… (لا تغلق الصفحة)"
+  },
+  "Import impossible.": {
+    "fr": "Import impossible.",
+    "en": "Import failed.",
+    "ar": "تعذّر الاستيراد."
+  },
+  "Importer depuis un autre fichier": {
+    "fr": "Importer depuis un autre fichier",
+    "en": "Import from another file",
+    "ar": "الاستيراد من ملف آخر"
+  },
+  "Importer un autre fichier": {
+    "fr": "Importer un autre fichier",
+    "en": "Import another file",
+    "ar": "استيراد ملف آخر"
+  },
+  "Importer {0} ligne(s)": {
+    "fr": "Importer {0} ligne(s)",
+    "en": "Import {0} row(s)",
+    "ar": "استيراد {0} سطر"
+  },
+  "Importer {0} ligne(s) ? Les lignes à corriger et celles déjà présentes ne seront pas touchées.": {
+    "fr": "Importer {0} ligne(s) ? Les lignes à corriger et celles déjà présentes ne seront pas touchées.",
+    "en": "Import {0} row(s)? Rows to fix and rows already there will not be touched.",
+    "ar": "استيراد {0} سطر؟ لن تُمسّ الأسطر التي تحتاج تصحيحاً ولا الموجودة مسبقاً."
+  },
+  "Importée": {
+    "fr": "Importée",
+    "en": "Imported",
+    "ar": "تم الاستيراد"
+  },
+  "Inscription, réinscription, mensualité, scolarité… Vide : selon le mois, sinon les plus anciennes factures.": {
+    "fr": "Inscription, réinscription, mensualité, scolarité… Vide : selon le mois, sinon les plus anciennes factures.",
+    "en": "Registration, re-registration, monthly fee, tuition… Empty: by the month, otherwise the oldest invoices.",
+    "ar": "تسجيل، إعادة تسجيل، قسط شهري، رسوم دراسية… فارغ: حسب الشهر، وإلا أقدم الفواتير."
+  },
+  "Le nom d’une classe de l’année en cours (CI, CP A…).": {
+    "fr": "Le nom d’une classe de l’année en cours (CI, CP A…).",
+    "en": "The name of a class of the current year (CI, CP A…).",
+    "ar": "اسم قسم من السنة الحالية (CI، CP A…)."
+  },
+  "Le serveur met trop de temps à répondre : importez le fichier en plusieurs parties.": {
+    "fr": "Le serveur met trop de temps à répondre : importez le fichier en plusieurs parties.",
+    "en": "The server is taking too long: import the file in several parts.",
+    "ar": "الخادم يستغرق وقتاً طويلاً: استورد الملف على عدة أجزاء."
+  },
+  "Lecture du fichier impossible.": {
+    "fr": "Lecture du fichier impossible.",
+    "en": "Unable to read the file.",
+    "ar": "تعذّرت قراءة الملف."
+  },
+  "Lecture du fichier…": {
+    "fr": "Lecture du fichier…",
+    "en": "Reading the file…",
+    "ar": "جارٍ قراءة الملف…"
+  },
+  "Les lignes à corriger seront laissées de côté. Vous pouvez les corriger dans votre fichier puis le réimporter : les lignes déjà importées seront reconnues et ignorées.": {
+    "fr": "Les lignes à corriger seront laissées de côté. Vous pouvez les corriger dans votre fichier puis le réimporter : les lignes déjà importées seront reconnues et ignorées.",
+    "en": "Rows to fix will be left aside. You can fix them in your file and import it again: rows already imported will be recognised and skipped.",
+    "ar": "ستُترك الأسطر التي تحتاج تصحيحاً جانباً. يمكنك تصحيحها في ملفك ثم إعادة استيراده: ستُعرف الأسطر المستوردة مسبقاً وتُتجاهل."
+  },
+  "Les titres de votre fichier n’ont pas besoin d’être identiques : vous choisirez la correspondance à l’étape suivante.": {
+    "fr": "Les titres de votre fichier n’ont pas besoin d’être identiques : vous choisirez la correspondance à l’étape suivante.",
+    "en": "Your file's headings do not need to match: you will choose the matching at the next step.",
+    "ar": "لا يلزم أن تكون عناوين ملفك متطابقة: ستختار المطابقة في الخطوة التالية."
+  },
+  "Lieu de naissance": {
+    "fr": "Lieu de naissance",
+    "en": "Place of birth",
+    "ar": "مكان الميلاد"
+  },
+  "Ligne": {
+    "fr": "Ligne",
+    "en": "Row",
+    "ar": "السطر"
+  },
+  "Ligne {0} :": {
+    "fr": "Ligne {0} :",
+    "en": "Row {0}:",
+    "ar": "السطر {0}:"
+  },
+  "Lignes": {
+    "fr": "Lignes",
+    "en": "Rows",
+    "ar": "الأسطر"
+  },
+  "Lignes non importées": {
+    "fr": "Lignes non importées",
+    "en": "Rows not imported",
+    "ar": "أسطر لم تُستورد"
+  },
+  "Listes Excel, ancien logiciel, cahier recopié… Chaque ligne est vérifiée avant l’import ; rien n’est importé deux fois.": {
+    "fr": "Listes Excel, ancien logiciel, cahier recopié… Chaque ligne est vérifiée avant l’import ; rien n’est importé deux fois.",
+    "en": "Excel lists, old software, a copied notebook… Each row is checked before import; nothing is imported twice.",
+    "ar": "قوائم Excel، برنامج قديم، دفتر منسوخ… يُفحص كل سطر قبل الاستيراد؛ لا يُستورد أي شيء مرتين."
+  },
+  "M / F, Garçon / Fille…": {
+    "fr": "M / F, Garçon / Fille…",
+    "en": "M / F, Boy / Girl…",
+    "ar": "ذ / أ، ولد / بنت…"
+  },
+  "Matière": {
+    "fr": "Matière",
+    "en": "Subject",
+    "ar": "المادة"
+  },
+  "Matricule de l’application (OS-2026-0001).": {
+    "fr": "Matricule de l’application (OS-2026-0001).",
+    "en": "The app's student number (OS-2026-0001).",
+    "ar": "الرقم التسلسلي في التطبيق (OS-2026-0001)."
+  },
+  "Matricule de l’élève": {
+    "fr": "Matricule de l’élève",
+    "en": "Student number",
+    "ar": "الرقم التسلسلي للتلميذ"
+  },
+  "Mode de paiement": {
+    "fr": "Mode de paiement",
+    "en": "Payment method",
+    "ar": "طريقة الدفع"
+  },
+  "Modifier les colonnes": {
+    "fr": "Modifier les colonnes",
+    "en": "Change the columns",
+    "ar": "تعديل الأعمدة"
+  },
+  "Mois payé": {
+    "fr": "Mois payé",
+    "en": "Month paid",
+    "ar": "الشهر المدفوع"
+  },
+  "Montant": {
+    "fr": "Montant",
+    "en": "Amount",
+    "ar": "المبلغ"
+  },
+  "Mot de passe provisoire": {
+    "fr": "Mot de passe provisoire",
+    "en": "Temporary password",
+    "ar": "كلمة مرور مؤقتة"
+  },
+  "Nature (inscription ou mensualité)": {
+    "fr": "Nature (inscription ou mensualité)",
+    "en": "Kind (registration or monthly fee)",
+    "ar": "النوع (تسجيل أو قسط شهري)"
+  },
+  "Nom": {
+    "fr": "Nom",
+    "en": "Last name",
+    "ar": "اللقب"
+  },
+  "Nom de l’élève": {
+    "fr": "Nom de l’élève",
+    "en": "Student's last name",
+    "ar": "لقب التلميذ"
+  },
+  "Note": {
+    "fr": "Note",
+    "en": "Grade",
+    "ar": "العلامة"
+  },
+  "Note sur (10, 20…)": {
+    "fr": "Note sur (10, 20…)",
+    "en": "Out of (10, 20…)",
+    "ar": "العلامة من (10، 20…)"
+  },
+  "Notez ou imprimez cette liste maintenant : les mots de passe ne seront plus affichés. Chacun devra changer le sien à la première connexion.": {
+    "fr": "Notez ou imprimez cette liste maintenant : les mots de passe ne seront plus affichés. Chacun devra changer le sien à la première connexion.",
+    "en": "Write down or print this list now: the passwords will not be shown again. Everyone must change theirs at first sign-in.",
+    "ar": "دوّن هذه القائمة أو اطبعها الآن: لن تُعرض كلمات المرور مجدداً. يجب على كل شخص تغيير كلمته عند أول دخول."
+  },
+  "Octobre, 10/2026, 2026-10…": {
+    "fr": "Octobre, 10/2026, 2026-10…",
+    "en": "October, 10/2026, 2026-10…",
+    "ar": "أكتوبر، 10/2026، 2026-10…"
+  },
+  "Ou séparés dans les deux colonnes suivantes.": {
+    "fr": "Ou séparés dans les deux colonnes suivantes.",
+    "en": "Or split in the next two columns.",
+    "ar": "أو مفصولين في العمودين التاليين."
+  },
+  "Paiements déjà reçus": {
+    "fr": "Paiements déjà reçus",
+    "en": "Payments already received",
+    "ar": "المدفوعات المستلمة مسبقاً"
+  },
+  "Parent : e-mail": {
+    "fr": "Parent : e-mail",
+    "en": "Parent: e-mail",
+    "ar": "وليّ الأمر: البريد الإلكتروني"
+  },
+  "Parent : lien (Père, Mère, Tuteur)": {
+    "fr": "Parent : lien (Père, Mère, Tuteur)",
+    "en": "Parent: relation (Father, Mother, Guardian)",
+    "ar": "وليّ الأمر: الصلة (أب، أم، وصي)"
+  },
+  "Parent : nom": {
+    "fr": "Parent : nom",
+    "en": "Parent: last name",
+    "ar": "وليّ الأمر: اللقب"
+  },
+  "Parent : profession": {
+    "fr": "Parent : profession",
+    "en": "Parent: occupation",
+    "ar": "وليّ الأمر: المهنة"
+  },
+  "Parent : prénom": {
+    "fr": "Parent : prénom",
+    "en": "Parent: first name",
+    "ar": "وليّ الأمر: الاسم"
+  },
+  "Parent : prénom et nom": {
+    "fr": "Parent : prénom et nom",
+    "en": "Parent: first and last name",
+    "ar": "وليّ الأمر: الاسم واللقب"
+  },
+  "Parent : téléphone": {
+    "fr": "Parent : téléphone",
+    "en": "Parent: phone",
+    "ar": "وليّ الأمر: الهاتف"
+  },
+  "Personnel (comptes)": {
+    "fr": "Personnel (comptes)",
+    "en": "Staff (accounts)",
+    "ar": "الموظفون (الحسابات)"
+  },
+  "Prénom": {
+    "fr": "Prénom",
+    "en": "First name",
+    "ar": "الاسم"
+  },
+  "Prénom de l’élève": {
+    "fr": "Prénom de l’élève",
+    "en": "Student's first name",
+    "ar": "اسم التلميذ"
+  },
+  "Prénom et nom ensemble": {
+    "fr": "Prénom et nom ensemble",
+    "en": "First and last name together",
+    "ar": "الاسم واللقب معاً"
+  },
+  "Prête": {
+    "fr": "Prête",
+    "en": "Ready",
+    "ar": "جاهز"
+  },
+  "Prêtes": {
+    "fr": "Prêtes",
+    "en": "Ready",
+    "ar": "جاهزة"
+  },
+  "Que voulez-vous importer ?": {
+    "fr": "Que voulez-vous importer ?",
+    "en": "What do you want to import?",
+    "ar": "ماذا تريد أن تستورد؟"
+  },
+  "Reprendre des données tenues ailleurs": {
+    "fr": "Reprendre des données tenues ailleurs",
+    "en": "Bring in data kept elsewhere",
+    "ar": "استرجاع بيانات محفوظة في مكان آخر"
+  },
+  "Référence ou n° de reçu": {
+    "fr": "Référence ou n° de reçu",
+    "en": "Reference or receipt no.",
+    "ar": "المرجع أو رقم الإيصال"
+  },
+  "Résultat": {
+    "fr": "Résultat",
+    "en": "Result",
+    "ar": "النتيجة"
+  },
+  "Sert à facturer les mois déjà écoulés (un mois avant l’inscription n’est jamais facturé). Vide : aujourd’hui.": {
+    "fr": "Sert à facturer les mois déjà écoulés (un mois avant l’inscription n’est jamais facturé). Vide : aujourd’hui.",
+    "en": "Used to bill months already passed (a month before enrolment is never billed). Empty: today.",
+    "ar": "يُستخدم لفوترة الأشهر الماضية (لا يُفوتر أي شهر قبل التسجيل). فارغ: اليوم."
+  },
+  "Seulement si la classe n’a pas encore de titulaire.": {
+    "fr": "Seulement si la classe n’a pas encore de titulaire.",
+    "en": "Only if the class has no main teacher yet.",
+    "ar": "فقط إذا لم يكن للقسم معلم رئيسي بعد."
+  },
+  "Si une seule colonne contient « Prénom Nom » : le dernier mot est pris comme nom.": {
+    "fr": "Si une seule colonne contient « Prénom Nom » : le dernier mot est pris comme nom.",
+    "en": "If one column holds “First Last”: the last word is taken as the last name.",
+    "ar": "إذا احتوى عمود واحد على «الاسم اللقب»: تؤخذ الكلمة الأخيرة لقباً."
+  },
+  "Trimestre": {
+    "fr": "Trimestre",
+    "en": "Term",
+    "ar": "الثلاثي"
+  },
+  "Type (devoir, composition…)": {
+    "fr": "Type (devoir, composition…)",
+    "en": "Type (homework, exam…)",
+    "ar": "النوع (فرض، اختبار…)"
+  },
+  "Télécharger (CSV)": {
+    "fr": "Télécharger (CSV)",
+    "en": "Download (CSV)",
+    "ar": "تنزيل (CSV)"
+  },
+  "Télécharger un modèle vide": {
+    "fr": "Télécharger un modèle vide",
+    "en": "Download an empty template",
+    "ar": "تنزيل نموذج فارغ"
+  },
+  "Téléphone": {
+    "fr": "Téléphone",
+    "en": "Phone",
+    "ar": "الهاتف"
+  },
+  "Une ligne par membre du personnel. Un compte est créé avec un mot de passe provisoire à changer à la première connexion ; la liste des mots de passe s’affiche une seule fois à la fin.": {
+    "fr": "Une ligne par membre du personnel. Un compte est créé avec un mot de passe provisoire à changer à la première connexion ; la liste des mots de passe s’affiche une seule fois à la fin.",
+    "en": "One row per staff member. An account is created with a temporary password to change at first sign-in; the list of passwords is shown only once at the end.",
+    "ar": "سطر لكل موظف. يُنشأ حساب بكلمة مرور مؤقتة تُغيَّر عند أول دخول؛ تُعرض قائمة كلمات المرور مرة واحدة فقط في النهاية."
+  },
+  "Une ligne par note. L’élève est retrouvé par son matricule ou son nom ; la matière par son nom ou son code ; la classe est celle de l’élève cette année.": {
+    "fr": "Une ligne par note. L’élève est retrouvé par son matricule ou son nom ; la matière par son nom ou son code ; la classe est celle de l’élève cette année.",
+    "en": "One row per grade. The student is found by number or name; the subject by name or code; the class is the student's class this year.",
+    "ar": "سطر لكل علامة. يُعثر على التلميذ برقمه أو اسمه؛ والمادة باسمها أو رمزها؛ والقسم هو قسم التلميذ هذا العام."
+  },
+  "Une ligne par paiement. L’élève est retrouvé par son matricule ou par son nom exact. Le paiement va sur la facture du mois indiqué (créée avec les tarifs et réductions de l’école si elle manque), sur l’inscription, ou sur les plus anciennes factures impayées. Une journée de caisse clôturée n’est jamais modifiée.": {
+    "fr": "Une ligne par paiement. L’élève est retrouvé par son matricule ou par son nom exact. Le paiement va sur la facture du mois indiqué (créée avec les tarifs et réductions de l’école si elle manque), sur l’inscription, ou sur les plus anciennes factures impayées. Une journée de caisse clôturée n’est jamais modifiée.",
+    "en": "One row per payment. The student is found by number or exact name. The payment goes to the given month's invoice (created with the school's fees and discounts if missing), to the registration, or to the oldest unpaid invoices. A closed cash day is never changed.",
+    "ar": "سطر لكل دفعة. يُعثر على التلميذ برقمه أو باسمه الدقيق. تُسجَّل الدفعة على فاتورة الشهر المحدد (تُنشأ بتعريفات المدرسة وتخفيضاتها إن لم توجد)، أو على التسجيل، أو على أقدم الفواتير غير المدفوعة. لا يُعدَّل أبداً يوم صندوق مغلق."
+  },
+  "Une ligne par élève, avec son parent. Les parents déjà connus sont retrouvés par leur téléphone. Chaque élève reçoit un matricule de l’école (OS-…), comme une inscription à l’écran.": {
+    "fr": "Une ligne par élève, avec son parent. Les parents déjà connus sont retrouvés par leur téléphone. Chaque élève reçoit un matricule de l’école (OS-…), comme une inscription à l’écran.",
+    "en": "One row per student, with their parent. Known parents are found by phone. Each student gets a school number (OS-…), like a registration on screen.",
+    "ar": "سطر لكل تلميذ مع وليّ أمره. يُعثر على أولياء الأمور المعروفين برقم الهاتف. يحصل كل تلميذ على رقم المدرسة (OS-…) كما في التسجيل على الشاشة."
+  },
+  "Utilisé si le matricule est absent.": {
+    "fr": "Utilisé si le matricule est absent.",
+    "en": "Used if the student number is missing.",
+    "ar": "يُستخدم إذا كان الرقم التسلسلي غائباً."
+  },
+  "Vérification": {
+    "fr": "Vérification",
+    "en": "Check",
+    "ar": "التحقق"
+  },
+  "Vérification impossible.": {
+    "fr": "Vérification impossible.",
+    "en": "Check failed.",
+    "ar": "تعذّر التحقق."
+  },
+  "Vérification…": {
+    "fr": "Vérification…",
+    "en": "Checking…",
+    "ar": "جارٍ التحقق…"
+  },
+  "Vérifier les lignes": {
+    "fr": "Vérifier les lignes",
+    "en": "Check the rows",
+    "ar": "تحقق من الأسطر"
+  },
+  "déjà présente(s)": {
+    "fr": "déjà présente(s)",
+    "en": "already there",
+    "ar": "موجودة مسبقاً"
+  },
+  "importée(s)": {
+    "fr": "importée(s)",
+    "en": "imported",
+    "ar": "مستوردة"
+  },
+  "le matricule ou le nom de l’élève": {
+    "fr": "le matricule ou le nom de l’élève",
+    "en": "the student's number or name",
+    "ar": "رقم التلميذ أو اسمه"
+  },
+  "non importée(s)": {
+    "fr": "non importée(s)",
+    "en": "not imported",
+    "ar": "غير مستوردة"
+  },
+  "{0} ligne(s), titres en ligne {1}. Pour chaque information, choisissez la colonne de votre fichier (les correspondances évidentes sont déjà faites).": {
+    "fr": "{0} ligne(s), titres en ligne {1}. Pour chaque information, choisissez la colonne de votre fichier (les correspondances évidentes sont déjà faites).",
+    "en": "{0} row(s), headings on row {1}. For each item, choose the column of your file (obvious matches are already done).",
+    "ar": "{0} سطر، العناوين في السطر {1}. لكل معلومة، اختر العمود من ملفك (المطابقات الواضحة جاهزة)."
+  },
+  "À choisir : {0}.": {
+    "fr": "À choisir : {0}.",
+    "en": "To choose: {0}.",
+    "ar": "يجب اختيار: {0}."
+  },
+  "À corriger": {
+    "fr": "À corriger",
+    "en": "To fix",
+    "ar": "للتصحيح"
+  },
+  "Élève : nom": {
+    "fr": "Élève : nom",
+    "en": "Student: last name",
+    "ar": "التلميذ: اللقب"
+  },
+  "Élève : prénom": {
+    "fr": "Élève : prénom",
+    "en": "Student: first name",
+    "ar": "التلميذ: الاسم"
+  },
+  "Élève : prénom et nom": {
+    "fr": "Élève : prénom et nom",
+    "en": "Student: first and last name",
+    "ar": "التلميذ: الاسم واللقب"
+  },
+  "Élèves et parents": {
+    "fr": "Élèves et parents",
+    "en": "Students and parents",
+    "ar": "التلاميذ وأولياء الأمور"
+  },
+  "Étapes": {
+    "fr": "Étapes",
+    "en": "Steps",
+    "ar": "المراحل"
+  },
+  "État": {
+    "fr": "État",
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  "— Pas dans mon fichier —": {
+    "fr": "— Pas dans mon fichier —",
+    "en": "— Not in my file —",
+    "ar": "— غير موجود في ملفي —"
   }
 }

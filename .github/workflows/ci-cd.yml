@@ -93,6 +93,7 @@ jobs:
           node test/family-billing.cjs
           node test/receipts.cjs
           node test/cashbook.cjs
+          node test/external-import.cjs
           TEST_DATABASE_URL="$DATABASE_URL" node test/additive-financial-patch.cjs
       - name: Verify deployment rollback scenarios
         working-directory: .

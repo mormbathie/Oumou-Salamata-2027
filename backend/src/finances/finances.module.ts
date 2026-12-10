@@ -21,6 +21,6 @@ import { FamilyBillingService } from './family-billing.service';
   imports: [AuthModule],
   controllers: [DiscountsController, SuppliesController, RefundsController, FinancesController, FamilyBillingController, FinanceControlController],
   providers: [TuitionAutoScheduler, DiscountsService, TuitionBillingService,SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService, FamilyBillingService],
-  exports: [FinancesService],
+  exports: [FinancesService, TuitionBillingService],
 })
 export class FinancesModule {}

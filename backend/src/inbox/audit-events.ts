@@ -54,7 +54,8 @@ const SECURITY: Record<string, string> = {
 // Requests notify their own recipients when they are made, answered or withdrawn.
 /** Payments recorded together: announced once by their audit, never one by one. */
 export const GROUPED_PAYMENT_ACTIONS = ['PAYMENT_BATCH_SETTLED', 'FAMILY_PAYMENT_SETTLED', 'TUITION_YEAR_PAID'];
-const SILENT = new Set(['TUITION_AUTO_STARTED', 'REQUEST_CREATED', 'REQUEST_DECIDED', 'REQUEST_CANCELLED']);
+// EXTERNAL_IMPORT is announced by the import itself, once, with its counts.
+const SILENT = new Set(['EXTERNAL_IMPORT', 'TUITION_AUTO_STARTED', 'REQUEST_CREATED', 'REQUEST_DECIDED', 'REQUEST_CANCELLED']);
 
 /** Turns a recorded business action into the notification of the accounts it concerns. */
 export async function auditEvent(db: Db, audit: Audit): Promise<InboxEvent | null> {

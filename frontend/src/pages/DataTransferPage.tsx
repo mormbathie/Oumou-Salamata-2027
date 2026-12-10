@@ -3,6 +3,7 @@ import { school } from '../config/school';
 import { t, modelLabel } from "../i18n/index";
 import { useEffect, useState } from 'react';
 import { dataTransferApi } from '../services/api';
+import { ExternalImport } from '../components/ExternalImport';
 
 const messageFrom = (error: any) => error.response?.data?.message || error.message || t("Unable to complete the operation.");
 
@@ -71,5 +72,6 @@ export const DataTransferPage = () => {
       </div>
     </section>
     <section className="rounded-2xl bg-white p-5 shadow-sm"><h3 className="font-bold">{t("Import")}</h3><p className="mt-1 text-sm text-slate-500">{t("Import adds missing records. It keeps existing records and stops if a relationship is invalid. User accounts and document files are managed separately.")}</p><input id="data-import-file" type="file" accept=".xlsx,.csv" disabled={busy} onChange={(e) => { setFile(e.target.files?.[0] || null); setPreview(null); }} className="sr-only" /><div className="mt-4 flex flex-wrap items-center gap-3"><label htmlFor="data-import-file" className="cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm">{t("Choose a file")}</label><span className="text-sm text-slate-500">{file?.name || t("No file selected")}</span></div>{file?.name.toLowerCase().endsWith('.csv')&&<label className="mt-4 block text-sm">{t('Table du fichier CSV')}<select disabled={busy} value={model} onChange={e=>{setModel(e.target.value);setPreview(null);}} className="mt-1 w-full rounded-lg border p-3">{models.map(name=><option key={name} value={name}>{modelLabel(name)}</option>)}</select></label>}<p className="mt-3 text-xs text-slate-500">{t('Pour un ZIP CSV, décompressez les fichiers et importez chaque table séparément. Les registres de consultation ne sont pas importables.')}</p><div className="mt-3 flex flex-wrap gap-3"><button disabled={busy || !file} onClick={inspect} className="rounded-lg border border-emerald-600 px-4 py-3 font-semibold text-emerald-700 disabled:opacity-50">{t("Preview")}</button>{preview?.totalRows > 0 && <button disabled={busy} onClick={execute} className="rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white">{t("Import missing rows")}</button>}</div>{preview && <div className="mt-4 rounded-lg bg-slate-50 p-3 text-sm"><p className="font-semibold">{preview.totalRows} {t("rows to review")}</p><ul className="mt-2 space-y-1">{preview.tables.map((table: any) => <li key={table.model}>{modelLabel(table.model)} : {table.rows}</li>)}</ul>{preview.ignoredTables?.length>0&&<p className="mt-3 text-amber-800">{t('Feuilles de consultation ignorées :')} {preview.ignoredTables.map((name:string)=>t(exportModels.find(m=>m.name===name)?.label||name)).join(', ')}</p>}</div>}</section>
+    <ExternalImport />
   </div>;
 };

@@ -234,6 +234,8 @@ export class StudentsService {
     healthNotes?: string;
     schoolItemsProvided?: string;
     duplicateOverrideReason?: string;
+    /** Import of pupils already at school: the day they were registered this year (default: now). */
+    enrollmentDate?: string;
   }, actor: ActingUser) {
     const author = actorStamp(actor);
     const options = schoolOptions(data as any);
@@ -305,6 +307,7 @@ export class StudentsService {
             classroomId: data.classroomId,
             academicYearId,
             status: 'REGISTERED',
+            ...(data.enrollmentDate ? { enrollmentDate: new Date(data.enrollmentDate) } : {}),
             registeredById: author.id,
             registeredByName: author.name,
             registeredByRole: author.role,

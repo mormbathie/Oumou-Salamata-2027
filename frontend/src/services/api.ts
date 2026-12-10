@@ -233,6 +233,19 @@ export type CashQuery = { from?: string; to?: string; categoryId?: string; direc
 type CashEntryInput = { categoryId: string; amount: number; date: string; label?: string; paymentMethod: string; values: Record<string, string> };
 
 /** Expenses and other money in or out (a register apart from family payments and cash closings). */
+// Data kept elsewhere (Excel lists, another software): checked line by line, imported through the school's own rules.
+export type ImportKindInfo = { kind: string; label: string; description: string; fields: Array<{ key: string; label: string; required?: boolean; hint?: string }> };
+export type ImportFile = { headers: string[]; rows: string[][]; firstLine: number; suggestions: Record<string, Record<string, number | null>> };
+export type ImportCheck = { rows: Array<{ line: number; status: 'ok' | 'skip' | 'error'; messages: string[]; summary: string }>; counts: { total: number; ok: number; skip: number; error: number } };
+export type ImportRun = { done: number; skipped: number; failed: number; results: Array<{ line: number; status: 'done' | 'skip' | 'error'; message: string }>; extra: Array<{ name: string; username: string; phone?: string; password: string }> };
+type ImportBody = { rows: Record<string, string>[]; firstLine: number; options?: { createInvoices?: boolean } };
+export const externalImportApi = {
+  kinds: () => api.get('/external-import/kinds').then(r => r.data as ImportKindInfo[]),
+  read: (file: File) => { const form = new FormData(); form.append('file', file); return api.post('/external-import/read', form).then(r => r.data as ImportFile); },
+  check: (kind: string, body: ImportBody) => api.post(`/external-import/${kind}/check`, body, { timeout: 300000 }).then(r => r.data as ImportCheck),
+  run: (kind: string, body: ImportBody) => api.post(`/external-import/${kind}/run`, body, { timeout: 900000 }).then(r => r.data as ImportRun),
+};
+
 export const cashbookApi = {
   categories: () => api.get<CashCategory[]>('/cashbook/categories').then((r) => r.data),
   createCategory: (data: Partial<CashCategory>) => api.post<CashCategory>('/cashbook/categories', data).then((r) => r.data),
