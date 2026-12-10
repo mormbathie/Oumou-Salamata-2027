@@ -8193,5 +8193,195 @@
     "fr": "Cette facture est déjà entièrement payée. Actualisez la liste pour voir son reçu.",
     "en": "This invoice is already fully paid. Refresh the list to see its receipt.",
     "ar": "هذه الفاتورة مدفوعة بالكامل مسبقًا. حدّث القائمة لرؤية وصلها."
+  },
+  "Aucun enfant inscrit pour ce parent.": {
+    "fr": "Aucun enfant inscrit pour ce parent.",
+    "en": "No child enrolled for this parent.",
+    "ar": "لا يوجد طفل مسجّل لهذا الولي."
+  },
+  "Aucune facture impayée.": {
+    "fr": "Aucune facture impayée.",
+    "en": "No unpaid invoice.",
+    "ar": "لا توجد فاتورة غير مدفوعة."
+  },
+  "Connexion perdue. Vérifiez la liste avant de recommencer : le paiement a peut-être été enregistré.": {
+    "fr": "Connexion perdue. Vérifiez la liste avant de recommencer : le paiement a peut-être été enregistré.",
+    "en": "Connection lost. Check the list before trying again: the payment may have been recorded.",
+    "ar": "انقطع الاتصال. تحقّق من القائمة قبل إعادة المحاولة: ربما سُجّل الدفع."
+  },
+  "Déjà facturé et non payé": {
+    "fr": "Déjà facturé et non payé",
+    "en": "Already invoiced and unpaid",
+    "ar": "مفوتر مسبقًا وغير مدفوع"
+  },
+  "Encaisser la sélection": {
+    "fr": "Encaisser la sélection",
+    "en": "Collect the selection",
+    "ar": "تحصيل المحدَّد"
+  },
+  "Encaisser {0}": {
+    "fr": "Encaisser {0}",
+    "en": "Collect {0}",
+    "ar": "تحصيل {0}"
+  },
+  "Encaisser {0} pour {1} facture(s) de la famille ?": {
+    "fr": "Encaisser {0} pour {1} facture(s) de la famille ?",
+    "en": "Collect {0} for {1} family invoice(s)?",
+    "ar": "تحصيل {0} مقابل {1} فاتورة للعائلة؟"
+  },
+  "FACTURE FAMILLE": {
+    "fr": "FACTURE FAMILLE",
+    "en": "FAMILY INVOICE",
+    "ar": "فاتورة العائلة"
+  },
+  "Facture famille": {
+    "fr": "Facture famille",
+    "en": "Family invoice",
+    "ar": "فاتورة العائلة"
+  },
+  "Imprimer la facture famille": {
+    "fr": "Imprimer la facture famille",
+    "en": "Print the family invoice",
+    "ar": "طباعة فاتورة العائلة"
+  },
+  "Imprimer le reçu groupé": {
+    "fr": "Imprimer le reçu groupé",
+    "en": "Print the grouped receipt",
+    "ar": "طباعة الوصل المجمّع"
+  },
+  "J’ai vérifié les mois et le total avec le parent. Les mensualités listées seront créées puis encaissées, avec un seul reçu.": {
+    "fr": "J’ai vérifié les mois et le total avec le parent. Les mensualités listées seront créées puis encaissées, avec un seul reçu.",
+    "en": "I checked the months and the total with the parent. The listed monthly fees will be created and then collected, with a single receipt.",
+    "ar": "تحقّقت من الأشهر والمجموع مع الولي. ستُنشأ الأقساط الشهرية المذكورة ثم تُحصَّل بوصل واحد."
+  },
+  "Mensualités créées maintenant (tarif et réductions de l’école)": {
+    "fr": "Mensualités créées maintenant (tarif et réductions de l’école)",
+    "en": "Monthly fees created now (school tariff and discounts)",
+    "ar": "أقساط شهرية تُنشأ الآن (تعريفة المدرسة وتخفيضاتها)"
+  },
+  "Non facturés": {
+    "fr": "Non facturés",
+    "en": "Not invoiced",
+    "ar": "غير مفوترة"
+  },
+  "Paiement enregistré : {0} · reçu {1}": {
+    "fr": "Paiement enregistré : {0} · reçu {1}",
+    "en": "Payment recorded: {0} · receipt {1}",
+    "ar": "تم تسجيل الدفع: {0} · وصل {1}"
+  },
+  "Payer toute l’année": {
+    "fr": "Payer toute l’année",
+    "en": "Pay the whole year",
+    "ar": "دفع السنة كاملة"
+  },
+  "REÇU DE PAIEMENT GROUPÉ": {
+    "fr": "REÇU DE PAIEMENT GROUPÉ",
+    "en": "GROUPED PAYMENT RECEIPT",
+    "ar": "وصل دفع مجمّع"
+  },
+  "Référence (Wave, chèque…)": {
+    "fr": "Référence (Wave, chèque…)",
+    "en": "Reference (Wave, cheque…)",
+    "ar": "المرجع (Wave، شيك…)"
+  },
+  "Scolarité {0}": {
+    "fr": "Scolarité {0}",
+    "en": "Tuition {0}",
+    "ar": "الرسوم الدراسية {0}"
+  },
+  "Scolarité {0} → {1} ({2} mois)": {
+    "fr": "Scolarité {0} → {1} ({2} mois)",
+    "en": "Tuition {0} → {1} ({2} months)",
+    "ar": "الرسوم الدراسية {0} ← {1} ({2} أشهر)"
+  },
+  "Sélection : {0} facture(s)": {
+    "fr": "Sélection : {0} facture(s)",
+    "en": "Selection: {0} invoice(s)",
+    "ar": "المحدَّد: {0} فاتورة"
+  },
+  "Total à encaisser : {0}": {
+    "fr": "Total à encaisser : {0}",
+    "en": "Total to collect: {0}",
+    "ar": "المجموع المطلوب تحصيله: {0}"
+  },
+  "Total à payer": {
+    "fr": "Total à payer",
+    "en": "Total to pay",
+    "ar": "المجموع المستحق"
+  },
+  "Toute l’année pour {0} {1}": {
+    "fr": "Toute l’année pour {0} {1}",
+    "en": "Whole year for {0} {1}",
+    "ar": "السنة كاملة لـ {0} {1}"
+  },
+  "reste à payer {0}": {
+    "fr": "reste à payer {0}",
+    "en": "balance due {0}",
+    "ar": "المتبقي {0}"
+  },
+  "réduction": {
+    "fr": "réduction",
+    "en": "discount",
+    "ar": "تخفيض"
+  },
+  "À vérifier dans Finances avant de payer l’année :": {
+    "fr": "À vérifier dans Finances avant de payer l’année :",
+    "en": "To check in Finances before paying the year:",
+    "ar": "يجب التحقق منه في المالية قبل دفع السنة:"
+  },
+  "Mode de paiement invalide.": {
+    "fr": "Mode de paiement invalide.",
+    "en": "Invalid payment method.",
+    "ar": "طريقة دفع غير صالحة."
+  },
+  "Parent introuvable.": {
+    "fr": "Parent introuvable.",
+    "en": "Parent not found.",
+    "ar": "الولي غير موجود."
+  },
+  "Élève introuvable.": {
+    "fr": "Élève introuvable.",
+    "en": "Student not found.",
+    "ar": "التلميذ غير موجود."
+  },
+  "Cet élève a quitté l’établissement.": {
+    "fr": "Cet élève a quitté l’établissement.",
+    "en": "This student has left the school.",
+    "ar": "غادر هذا التلميذ المؤسسة."
+  },
+  "Affichez d’abord l’aperçu du paiement de l’année.": {
+    "fr": "Affichez d’abord l’aperçu du paiement de l’année.",
+    "en": "First display the preview of the year payment.",
+    "ar": "اعرض أولًا معاينة دفع السنة."
+  },
+  "Les factures de l’élève ont changé depuis l’aperçu. Affichez à nouveau l’aperçu avant d’encaisser.": {
+    "fr": "Les factures de l’élève ont changé depuis l’aperçu. Affichez à nouveau l’aperçu avant d’encaisser.",
+    "en": "The student’s invoices changed since the preview. Display the preview again before collecting.",
+    "ar": "تغيّرت فواتير التلميذ منذ المعاينة. اعرض المعاينة مجددًا قبل التحصيل."
+  },
+  "Toute l’année est déjà réglée.": {
+    "fr": "Toute l’année est déjà réglée.",
+    "en": "The whole year is already paid.",
+    "ar": "السنة كاملة مدفوعة مسبقًا."
+  },
+  "Sélection de factures invalide.": {
+    "fr": "Sélection de factures invalide.",
+    "en": "Invalid invoice selection.",
+    "ar": "اختيار فواتير غير صالح."
+  },
+  "Une facture n’appartient pas à un enfant de cette famille.": {
+    "fr": "Une facture n’appartient pas à un enfant de cette famille.",
+    "en": "An invoice does not belong to a child of this family.",
+    "ar": "فاتورة لا تخص طفلًا من هذه العائلة."
+  },
+  "Reçu introuvable.": {
+    "fr": "Reçu introuvable.",
+    "en": "Receipt not found.",
+    "ar": "الوصل غير موجود."
+  },
+  "Reçu introuvable ou annulé.": {
+    "fr": "Reçu introuvable ou annulé.",
+    "en": "Receipt not found or cancelled.",
+    "ar": "الوصل غير موجود أو ملغى."
   }
 }

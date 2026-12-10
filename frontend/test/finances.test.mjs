@@ -43,3 +43,19 @@ test('mandatory password update remains accessible before school prices load',()
  mustChangePassword=false;
  assert.ok(server.renderToStaticMarkup(React.createElement(FeeProvider,null,child)).includes('Chargement des tarifs'));
 });
+const groupedI18n={...i18n,t:(key,values=[])=>(catalog[key]?.fr||key).replace(/\{(\d+)\}/g,(_,i)=>String(values[Number(i)]??''))};
+const grouped=load('../src/utils/groupedPrint.ts',{'./billing':billing,'../i18n':groupedI18n,'../config/school':{school}});
+test('grouped receipt merges consecutive months per pupil and keeps the school header',()=>{
+ const awa={firstName:'Awa',lastName:'Diop',matricule:'AS-1',classroom:'CE1'},moussa={firstName:'Moussa',lastName:'Diop',matricule:'AS-2',classroom:'CI'};
+ const lines=[...['2026-10','2026-11','2026-12'].map(m=>({amount:10000,title:'x',type:'TUITION',billingMonth:m,student:awa})),
+  {amount:10000,title:'x',type:'TUITION',billingMonth:'2027-02',student:awa},
+  {amount:15000,title:'Scolarité octobre 2026 - CI',type:'TUITION',billingMonth:'2026-10',student:moussa},
+  {amount:3000,title:'Fournitures',type:'OTHER',billingMonth:null,student:moussa}];
+ const rows=grouped.compactLines(lines);
+ assert.deepEqual(JSON.parse(JSON.stringify(rows.map(r=>[r.pupil,r.label,r.amount]))),[
+  ['Awa Diop','Scolarité octobre 2026 → décembre 2026 (3 mois)',30000],['Awa Diop','Scolarité février 2027',10000],
+  ['Moussa Diop','Scolarité octobre 2026',15000],['Moussa Diop','Fournitures',3000]]);
+ const html=grouped.groupedDocumentHtml({kind:'receipt',reference:'RG-QA',date:'2026-11-08T10:00:00Z',academicYear:'2026-2027',payer:{firstName:'Fatou',lastName:'Diop',phone:'770000000'},paymentMethod:'WAVE',lines,total:68000});
+ assert.match(html,new RegExp(school.name));assert.match(html,/REÇU DE PAIEMENT GROUPÉ/);assert.match(html,/RG-QA/);assert.match(html,/68 000 FCFA/);
+ assert.equal(html.match(/<article/g).length,2);assert.doesNotMatch(html,/Oumouna/i);
+});

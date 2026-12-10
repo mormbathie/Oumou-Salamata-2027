@@ -11,11 +11,14 @@ import {
   GraduationCap,
   X,
   Plus,
-  MessageCircle
+  MessageCircle,
+  Receipt
 } from 'lucide-react';
 import { parentsApi } from '../services/api';
 import { useFeatures } from '../auth/FeaturesContext';
 import { translateMessage } from '../i18n/index';
+import { useAuth } from '../auth/AuthContext';
+import { FamilyBillingModal } from '../components/FamilyBillingModal';
 
 /** The parent's WhatsApp number (when it differs from the phone) and their refusal of WhatsApp messages. */
 const ParentWhatsApp: React.FC<{ parent: any; onSaved: () => void }> = ({ parent, onSaved }) => {
@@ -60,6 +63,9 @@ export const ParentsPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [familyParentId, setFamilyParentId] = useState<string | null>(null);
+  const { hasRole } = useAuth();
+  const canCollect = hasRole(['ADMIN', 'DIRECTEUR', 'COMPTABLE']);
 
   const [formData, setFormData] = useState({
     firstName: '',
@@ -232,6 +238,11 @@ export const ParentsPage: React.FC = () => {
                   </div>
                 </div>
               </div>
+              {canCollect && (p.students?.length || 0) > 0 && (
+                <button type="button" onClick={() => setFamilyParentId(p.id)} className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+                  <Receipt className="w-3.5 h-3.5" />{t('Facture famille')}
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -348,6 +359,7 @@ export const ParentsPage: React.FC = () => {
           </div>
         </div>
       )}
+      {familyParentId && <FamilyBillingModal parentId={familyParentId} onClose={() => { setFamilyParentId(null); void loadParents(); }} />}
     </div>
   );
 };

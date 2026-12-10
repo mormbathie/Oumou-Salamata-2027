@@ -231,6 +231,11 @@ export const financesApi = {
   correctionHistory: (id: string) => api.get(`/finance-control/invoices/${id}/corrections`).then(r => r.data),
   settleBatch: (data: any) => api.post('/finances/payments/settle-batch', data).then((r) => r.data),
   recordPayment: (data: any) => api.post('/finances/payments', data).then((r) => r.data),
+  family: (parentId: string) => api.get(`/finances/families/${parentId}`).then((r) => r.data),
+  payFamily: (parentId: string, data: any) => api.post(`/finances/families/${parentId}/pay`, data).then((r) => r.data),
+  yearPreview: (studentId: string) => api.get(`/finances/students/${studentId}/pay-year`).then((r) => r.data),
+  payYear: (studentId: string, data: any) => api.post(`/finances/students/${studentId}/pay-year`, data).then((r) => r.data),
+  batchReceipt: (batchId: string) => api.get(`/finances/receipts/batch/${batchId}`).then((r) => r.data),
 };
 
 export const gradesApi = {
