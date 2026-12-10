@@ -9613,5 +9613,35 @@
     "fr": "Zoom",
     "en": "Zoom",
     "ar": "تكبير"
+  },
+  "Rechercher un module": {
+    "fr": "Rechercher un module",
+    "en": "Search a module",
+    "ar": "البحث عن وحدة"
+  },
+  "Rechercher un module (Ctrl+K)": {
+    "fr": "Rechercher un module (Ctrl+K)",
+    "en": "Search a module (Ctrl+K)",
+    "ar": "البحث عن وحدة (Ctrl+K)"
+  },
+  "Rechercher un module…": {
+    "fr": "Rechercher un module…",
+    "en": "Search a module…",
+    "ar": "البحث عن وحدة…"
+  },
+  "Aller à… (élèves, factures, présences…)": {
+    "fr": "Aller à… (élèves, factures, présences…)",
+    "en": "Go to… (students, invoices, attendance…)",
+    "ar": "انتقل إلى… (التلاميذ، الفواتير، الحضور…)"
+  },
+  "Échap": {
+    "fr": "Échap",
+    "en": "Esc",
+    "ar": "Esc"
+  },
+  "Aucun module ne correspond.": {
+    "fr": "Aucun module ne correspond.",
+    "en": "No matching module.",
+    "ar": "لا توجد وحدة مطابقة."
   }
 }

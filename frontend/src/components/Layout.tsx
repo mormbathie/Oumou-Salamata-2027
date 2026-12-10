@@ -5,7 +5,8 @@ import { school } from '../config/school';
 import { t } from "../i18n/index";
 import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, Shield, Menu, X } from 'lucide-react';
+import { LogOut, Shield, Menu, Search, X } from 'lucide-react';
+import { CommandPalette } from './CommandPalette';
 import { useAuth } from '../auth/AuthContext';
 import { useFeatures } from '../auth/FeaturesContext';
 import { LanguageSelector } from './LanguageSelector';
@@ -31,6 +32,7 @@ export const Layout: React.FC = () => {
     return !value;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   // The phone's "back" button closes the open window or menu before leaving the page.
   useEffect(() => installBackButton(), []);
   useEffect(() => registerBackCloser('mobile-menu', () => setMobileMenuOpen(false)), []);
@@ -85,7 +87,11 @@ export const Layout: React.FC = () => {
     if (window.matchMedia('(max-width: 767px)').matches) content.current?.scrollTo({ top: 0 });
   }, [pathname]);
   useEffect(() => {
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileMenuOpen(false); };
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+      // Ctrl+K (⌘K on a Mac): go to any module by typing a few letters.
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setPaletteOpen(open => !open); }
+    };
     window.addEventListener('keydown', close); return () => window.removeEventListener('keydown', close);
   }, []);
 
@@ -119,8 +125,9 @@ export const Layout: React.FC = () => {
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="sticky top-0 z-20 hidden md:flex min-h-14 items-center justify-between border-b border-slate-200 bg-white px-3 shadow-xs sm:h-16 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4"><button onClick={toggleSidebar} aria-controls="desktop-sidebar" aria-expanded={!sidebarCollapsed} title={t(sidebarCollapsed ? 'Développer le menu' : 'Réduire le menu')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" aria-label={t(sidebarCollapsed ? 'Développer le menu' : 'Réduire le menu')}><Menu className="h-5 w-5" /></button><div className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" /><span className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">{t('School year {0}', [yearName])}</span></div><span className="hidden text-slate-300 sm:inline">|</span><span className="hidden text-xs text-slate-500 sm:inline">{t("Dakar, Senegal")}</span></div>
-          <div className="flex shrink-0 items-center gap-2"><NotificationBell /><LanguageSelector /></div><span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-[10px] font-medium text-emerald-800 sm:text-xs">{visibleRole}</span>
+          <div className="flex shrink-0 items-center gap-2"><button type="button" onClick={() => setPaletteOpen(true)} aria-label={t('Rechercher un module')} title={t('Rechercher un module (Ctrl+K)')} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 hover:border-emerald-300 xl:hidden"><Search className="h-4 w-4" /></button><button type="button" onClick={() => setPaletteOpen(true)} className="hidden h-10 w-64 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-500 hover:border-emerald-300 xl:flex"><Search className="h-4 w-4" /><span className="flex-1 text-start">{t('Rechercher un module…')}</span><kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 text-[10px]">Ctrl K</kbd></button><NotificationBell /><LanguageSelector /></div><span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-[10px] font-medium text-emerald-800 sm:text-xs">{visibleRole}</span>
         </header>
+        <CommandPalette items={groups.flatMap(group => group.items.map(item => ({ to: item.to, label: item.label, group: t(group.label), icon: item.icon })))} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
         <header className="mobile-topbar z-20 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 md:hidden">
           <div className="flex min-w-0 items-center gap-2.5"><img src={school.logo} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-emerald-100 object-contain" /><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900">As Sakina</p><p className="truncate text-xs text-slate-500">{mobileMenuOpen ? t('Tous les modules') : currentPage?.label || school.shortName}</p></div></div>
           <div className="flex shrink-0 items-center gap-2"><NotificationBell tone="plain" /><LanguageSelector /><button onClick={() => navigate('/profile')} aria-label={t('My Profile')} className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold uppercase text-emerald-800"><ProfileAvatar fallback={user?.firstName?.[0] || user?.username?.[0] || 'U'} /></button></div>
