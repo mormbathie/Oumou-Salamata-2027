@@ -5,11 +5,13 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { RequireFeature } from '../features/feature.decorator';
 import { StaffAttendanceService } from './staff-attendance.service';
 
 @ApiTags('Pointage des professeurs')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
+@RequireFeature('staffAttendance')
 @Controller('staff-attendance')
 export class StaffAttendanceController {
   constructor(private readonly service: StaffAttendanceService, private readonly door: DoorBadgeService) {}

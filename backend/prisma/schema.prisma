@@ -591,3 +591,11 @@ model ClassroomTeacher {
   @@unique([classroomId, userId])
   @@index([userId])
 }
+
+// Optional module switched on or off by the administrator (key from feature-registry.ts).
+model FeatureFlag {
+  key           String   @id
+  enabled       Boolean
+  updatedByName String?
+  updatedAt     DateTime @updatedAt
+}

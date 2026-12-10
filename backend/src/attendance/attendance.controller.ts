@@ -4,9 +4,11 @@ import { AttendanceService } from './attendance.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { RequireFeature } from '../features/feature.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @ApiTags('Présences & Absences')
+@RequireFeature('attendance')
 @Controller('attendance')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()

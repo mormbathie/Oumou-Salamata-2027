@@ -14,6 +14,7 @@ import { t } from "./i18n/index";
 import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
+import { FeaturesProvider, useFeatures } from './auth/FeaturesContext';
 import { AppLock } from './auth/AppLock';
 import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
@@ -30,6 +31,7 @@ import { PasswordPage } from './pages/PasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StaffAttendancePage } from './pages/StaffAttendancePage';
 import { DataTransferPage } from './pages/DataTransferPage';
+import { FeaturesPage } from './pages/FeaturesPage';
 
 const AttendanceScanPage = lazy(() => import('./pages/AttendanceScanPage').then((module) => ({ default: module.AttendanceScanPage })));
 
@@ -49,6 +51,13 @@ const RequireRoles: React.FC<{ roles: string[]; children: React.ReactNode }> = (
   return <Navigate to={hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : '/'} replace />;
 };
 
+// A module switched off by the administrator: a plain message, never a redirect loop.
+const RequireFeature: React.FC<{ feature: string; children: React.ReactNode }> = ({ feature, children }) => {
+  const { isEnabled } = useFeatures();
+  if (isEnabled(feature)) return <>{children}</>;
+  return <p className="mx-auto mt-10 max-w-lg rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">{t('Cette fonctionnalité est désactivée par l’administrateur.')}</p>;
+};
+
 const HomeByRole: React.FC = () => {
   const { hasRole } = useAuth();
   const destination = hasRole(['CONTROLEUR_PRESENCE']) ? '/attendance/scan' : hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : '/';
@@ -60,7 +69,7 @@ export const App: React.FC = () => (
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<RequireAuth><FeeProvider><Layout /></FeeProvider></RequireAuth>}>
+        <Route path="/" element={<RequireAuth><FeaturesProvider><FeeProvider><Layout /></FeeProvider></FeaturesProvider></RequireAuth>}>
           <Route index element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DashboardPage /></RequireRoles>} />
           <Route path="students" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT']}><StudentsPage /></RequireRoles>} />
           <Route path="parent-portal" element={<RequireRoles roles={['PARENT']}><ParentPortalPage /></RequireRoles>} />
@@ -73,20 +82,21 @@ export const App: React.FC = () => (
           <Route path="discounts" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DiscountsPage /></RequireRoles>} />
           <Route path="finance-control" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinanceControlPage /></RequireRoles>} />
           <Route path="registration-report" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><RegistrationReportPage /></RequireRoles>} />
-          <Route path="teacher-badge" element={<RequireRoles roles={['ENSEIGNANT']}><TeacherBadgePage /></RequireRoles>} />
+          <Route path="teacher-badge" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ENSEIGNANT']}><TeacherBadgePage /></RequireRoles></RequireFeature>} />
           <Route path="finances" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinancesPage /></RequireRoles>} />
-          <Route path="grades" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><GradesPage /></RequireRoles>} />
-          <Route path="attendance" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><AttendancePage /></RequireRoles>} />
-          <Route path="attendance/scan" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t("Chargement du scanner…")}</div>}><AttendanceScanPage /></Suspense></RequireRoles>} />
+          <Route path="grades" element={<RequireFeature feature="grades"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><GradesPage /></RequireRoles></RequireFeature>} />
+          <Route path="attendance" element={<RequireFeature feature="attendance"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><AttendancePage /></RequireRoles></RequireFeature>} />
+          <Route path="attendance/scan" element={<RequireFeature feature="attendance"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t("Chargement du scanner…")}</div>}><AttendanceScanPage /></Suspense></RequireRoles></RequireFeature>} />
           <Route path="classes" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassesPage /></RequireRoles>} />
-          <Route path="class-lists" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassListsPage /></RequireRoles>} />
+          <Route path="class-lists" element={<RequireFeature feature="classLists"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassListsPage /></RequireRoles></RequireFeature>} />
           <Route path="users" element={<RequireRoles roles={['ADMIN']}><UsersPage /></RequireRoles>} />
           <Route path="fee-settings" element={<RequireRoles roles={['ADMIN','DIRECTEUR']}><FeeSettingsPage /></RequireRoles>} />
           <Route path="school-information" element={<SchoolInformationPage />} />
           <Route path="password" element={<PasswordPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="staff-attendance" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><StaffAttendancePage /></RequireRoles>} />
-          <Route path="data-transfer" element={<RequireRoles roles={['ADMIN']}><DataTransferPage /></RequireRoles>} />
+          <Route path="staff-attendance" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><StaffAttendancePage /></RequireRoles></RequireFeature>} />
+          <Route path="features" element={<RequireRoles roles={['ADMIN']}><FeaturesPage /></RequireRoles>} />
+          <Route path="data-transfer" element={<RequireFeature feature="dataTransfer"><RequireRoles roles={['ADMIN']}><DataTransferPage /></RequireRoles></RequireFeature>} />
         </Route>
         <Route path="*" element={<HomeByRole />} />
       </Routes>

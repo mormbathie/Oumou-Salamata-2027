@@ -5,6 +5,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
 import { ClassListsModule } from './class-lists/class-lists.module';
+import { FeaturesModule } from './features/features.module';
 import { ParentsModule } from './parents/parents.module';
 import { StudentsModule } from './students/students.module';
 import { FinancesModule } from './finances/finances.module';
@@ -29,6 +30,7 @@ import { AppService } from './app.service';
     AuthModule,
     ClassesModule,
     ClassListsModule,
+    FeaturesModule,
     ParentsModule,
     StudentsModule,
     FinancesModule,

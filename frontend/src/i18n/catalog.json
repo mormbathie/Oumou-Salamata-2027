@@ -6908,5 +6908,90 @@
     "fr": "Aucune classe ne vous est affectée.",
     "en": "No class is assigned to you.",
     "ar": "لم يُسند إليك أي فصل."
+  },
+  "Modules et fonctionnalités": {
+    "fr": "Modules et fonctionnalités",
+    "en": "Modules and features",
+    "ar": "الوحدات والميزات"
+  },
+  "Activer « {0} » ?": {
+    "fr": "Activer « {0} » ?",
+    "en": "Switch on “{0}”?",
+    "ar": "تفعيل «{0}»؟"
+  },
+  "Désactiver « {0} » ?\n\nIl disparaîtra des menus et des écrans, et le serveur refusera ses opérations. Aucune donnée n’est supprimée : il suffira de le réactiver pour tout retrouver.": {
+    "fr": "Désactiver « {0} » ?\n\nIl disparaîtra des menus et des écrans, et le serveur refusera ses opérations. Aucune donnée n’est supprimée : il suffira de le réactiver pour tout retrouver.",
+    "en": "Switch off “{0}”?\n\nIt will disappear from menus and screens, and the server will refuse its operations. No data is deleted: switch it back on to find everything again.",
+    "ar": "إيقاف «{0}»؟\n\nستختفي من القوائم والشاشات وسيرفض الخادم عملياتها. لن تُحذف أي بيانات: يكفي إعادة تفعيلها لاستعادة كل شيء."
+  },
+  "« {0} » activé.": {
+    "fr": "« {0} » activé.",
+    "en": "“{0}” switched on.",
+    "ar": "تم تفعيل «{0}»."
+  },
+  "« {0} » désactivé.": {
+    "fr": "« {0} » désactivé.",
+    "en": "“{0}” switched off.",
+    "ar": "تم إيقاف «{0}»."
+  },
+  "Activez seulement ce dont l’école a besoin. Un module désactivé disparaît des menus et des écrans, et le serveur refuse ses opérations. Les données sont conservées. Les élèves, parents, classes, utilisateurs et toute la comptabilité (factures, paiements, mensualités automatiques, réductions, fournitures, tarifs) restent toujours actifs.": {
+    "fr": "Activez seulement ce dont l’école a besoin. Un module désactivé disparaît des menus et des écrans, et le serveur refuse ses opérations. Les données sont conservées. Les élèves, parents, classes, utilisateurs et toute la comptabilité (factures, paiements, mensualités automatiques, réductions, fournitures, tarifs) restent toujours actifs.",
+    "en": "Switch on only what the school needs. A switched-off module disappears from menus and screens, and the server refuses its operations. Data is kept. Pupils, parents, classes, users and all accounting (invoices, payments, automatic monthly tuition, discounts, supplies, tariffs) always stay on.",
+    "ar": "فعّل فقط ما تحتاجه المدرسة. تختفي الوحدة الموقوفة من القوائم والشاشات ويرفض الخادم عملياتها. تُحفظ البيانات. يبقى التلاميذ وأولياء الأمور والفصول والمستخدمون وكامل المحاسبة (الفواتير، المدفوعات، الأقساط الشهرية التلقائية، التخفيضات، اللوازم، التعريفات) مفعّلة دائمًا."
+  },
+  "Cette fonctionnalité est désactivée par l’administrateur.": {
+    "fr": "Cette fonctionnalité est désactivée par l’administrateur.",
+    "en": "This feature has been switched off by the administrator.",
+    "ar": "هذه الميزة أوقفها المسؤول."
+  },
+  "Notes et bulletins": {
+    "fr": "Notes et bulletins",
+    "en": "Grades and report cards",
+    "ar": "النقاط والكشوف"
+  },
+  "Saisie des notes et bulletins trimestriels.": {
+    "fr": "Saisie des notes et bulletins trimestriels.",
+    "en": "Grade entry and termly report cards.",
+    "ar": "إدخال النقاط والكشوف الفصلية."
+  },
+  "Listes des élèves par classe, à l’écran, imprimées ou en Excel.": {
+    "fr": "Listes des élèves par classe, à l’écran, imprimées ou en Excel.",
+    "en": "Pupil lists by class, on screen, printed or in Excel.",
+    "ar": "قوائم التلاميذ حسب الفصل، على الشاشة أو مطبوعة أو بصيغة Excel."
+  },
+  "Appel en classe et scan des QR codes des élèves.": {
+    "fr": "Appel en classe et scan des QR codes des élèves.",
+    "en": "Class roll call and pupils' QR code scanning.",
+    "ar": "المناداة في الفصل ومسح رموز QR للتلاميذ."
+  },
+  "Pointage des enseignants": {
+    "fr": "Pointage des enseignants",
+    "en": "Teacher attendance",
+    "ar": "تسجيل حضور المعلمين"
+  },
+  "Badges et pointage des arrivées et départs des enseignants.": {
+    "fr": "Badges et pointage des arrivées et départs des enseignants.",
+    "en": "Badges and check-in/check-out of teachers.",
+    "ar": "شارات وتسجيل وصول ومغادرة المعلمين."
+  },
+  "Import / export Excel": {
+    "fr": "Import / export Excel",
+    "en": "Excel import / export",
+    "ar": "استيراد / تصدير Excel"
+  },
+  "Export complet et import de données au format Excel ou CSV.": {
+    "fr": "Export complet et import de données au format Excel ou CSV.",
+    "en": "Full data export and import in Excel or CSV format.",
+    "ar": "تصدير كامل واستيراد البيانات بصيغة Excel أو CSV."
+  },
+  "Fonctionnalité inconnue.": {
+    "fr": "Fonctionnalité inconnue.",
+    "en": "Unknown feature.",
+    "ar": "ميزة غير معروفة."
+  },
+  "État invalide.": {
+    "fr": "État invalide.",
+    "en": "Invalid state.",
+    "ar": "حالة غير صالحة."
   }
 }

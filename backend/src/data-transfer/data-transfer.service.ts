@@ -1,15 +1,16 @@
-import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional, ServiceUnavailableException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { EXPORT_MARKER, READ_ONLY_MODELS, TABLE_LABELS, ENUM_LABELS, REFERENCES, styledWorkbook, type ExportTable } from './export-design';
 import { PrismaService } from '../prisma/prisma.service';
+import { FeaturesService } from '../features/features.service';
 
 // Parent tables precede dependent tables so an entire workbook can be inserted atomically.
 export const BUSINESS_MODELS = [
   'SupplyArticle', 'AcademicYear', 'Parent', 'Subject', 'Student', 'Classroom', 'ClassroomTeacher', 'Enrollment',
   'Grade', 'ReportCard', 'Invoice', 'Payment', 'Attendance', 'StaffAttendance',
-  'SchoolHoliday', 'SchoolCalendarSettings', 'StudentDocument', 'ParentDocument',
+  'SchoolHoliday', 'SchoolCalendarSettings', 'StudentDocument', 'ParentDocument', 'FeatureFlag',
 ] as const;
 
 export const EXPORT_MODELS = [...BUSINESS_MODELS, ...READ_ONLY_MODELS] as const;
@@ -19,7 +20,7 @@ type SheetRows = { model: BusinessModel; rows: Record<string, unknown>[] };
 
 @Injectable()
 export class DataTransferService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, @Optional() private readonly features?: FeaturesService) {}
 
   private metadata(model: ExportModel) {
     const metadata = Prisma.dmmf.datamodel.models.find((item) => item.name === model);
@@ -110,6 +111,8 @@ export class DataTransferService {
       }
       return counts;
     }, { timeout: 120000 });
+    // Imported module choices apply at once.
+    if (created.some(count => count.model === 'FeatureFlag' && count.created)) await this.features?.reload();
     return { created, ignoredTables, mode: 'insert-only' };
   }
 

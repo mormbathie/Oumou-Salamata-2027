@@ -156,6 +156,13 @@ export const classesApi = {
   updateSubject: (id: string, data: any) => api.put(`/classes/subjects/${id}`, data).then((r) => r.data),
 };
 
+export type FeatureInfo = { key: string; label: string; description: string; category: string; parent?: string; defaultEnabled: boolean; enabled: boolean; effective: boolean };
+export const featuresApi = {
+  states: () => api.get<Record<string, boolean>>('/features').then((r) => r.data),
+  list: () => api.get<FeatureInfo[]>('/features/admin').then((r) => r.data),
+  set: (key: string, enabled: boolean) => api.put<FeatureInfo[]>(`/features/${encodeURIComponent(key)}`, { enabled }).then((r) => r.data),
+};
+
 export type ClassListParams = { classId?: string; sort?: string; gender?: string; columns?: string };
 export const classListsApi = {
   columns: () => api.get<{ columns: { key: string; label: string }[]; defaults: string[] }>('/class-lists/columns').then((r) => r.data),

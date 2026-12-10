@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { staffAttendanceApi, usersApi } from '../services/api';
+import { useFeatures } from '../auth/FeaturesContext';
 import { useAuth } from '../auth/AuthContext';
 
 type Profile = { username: string; firstName: string; lastName: string; email: string; phone: string; emailVerified: boolean };
@@ -12,6 +13,9 @@ type Profile = { username: string; firstName: string; lastName: string; email: s
 export const ProfilePage = () => {
   const { user } = useAuth();
   const isTeacher = Boolean(user?.roles?.includes('ENSEIGNANT'));
+  // The attendance QR code belongs to the teacher attendance module, which the administrator may switch off.
+  const { isEnabled } = useFeatures();
+  const showBadge = isTeacher && isEnabled('staffAttendance');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
   useEffect(() => { void usersApi.twoFactorStatus().then(value => setTwoFactor(value.enabled)).catch(() => setTwoFactor(null)); }, []);
@@ -28,11 +32,11 @@ export const ProfilePage = () => {
 
   useEffect(() => {
     void usersApi.getOwnProfile().then(setProfile).catch((err) => setError(err.response?.data?.message || t("Profile unavailable.")));
-    if (isTeacher) {
+    if (showBadge) {
       void staffAttendanceApi.myCard().then((card) => QRCode.toDataURL(card.code, { width: 240, margin: 2 })).then(setQr).catch(() => {});
       void staffAttendanceApi.myHistory().then(setHistory).catch(() => {});
     }
-  }, [isTeacher]);
+  }, [showBadge]);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -75,7 +79,7 @@ export const ProfilePage = () => {
     </div>
     <LockSettings />
     <AccountDossier isTeacher={isTeacher} />
-    {isTeacher && <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+    {showBadge && <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <h3 className="text-lg font-bold">{t("My attendance")}</h3>
       <p className="mt-1 text-sm text-slate-600">{t("Show this QR code to the attendance officer when you arrive and leave.")}</p>
       {qr && <img src={qr} alt={t("My attendance QR code")} className="mt-4 h-60 w-60 max-w-full" />}
