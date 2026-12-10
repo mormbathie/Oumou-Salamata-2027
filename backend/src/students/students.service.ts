@@ -8,6 +8,10 @@ import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@pris
 import { ActingUser, actorStamp } from '../audit/actor';
 import { createHash, randomUUID } from 'node:crypto';
 import { normalizeEmail } from '../common/email';
+import { isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily } from '../auth/role-scope';
+
+// Roles that see every pupil on their own: a teacher or parent holding one of them is not restricted.
+const ALL_PUPILS = ['ADMIN', 'DIRECTEUR', 'COMPTABLE'];
 
 @Injectable()
 export class StudentsService {
@@ -35,9 +39,9 @@ export class StudentsService {
     }
 
     const roles: string[] = requester?.roles || [];
-    const isManager = roles.includes('ADMIN') || roles.includes('DIRECTEUR');
-    const isTeacher = roles.includes('ENSEIGNANT') && !isManager;
-    if (!isManager && roles.includes('PARENT') && !isTeacher) {
+    const isTeacher = teacherOnly(roles, ALL_PUPILS);
+    const isParent = roles.includes('PARENT') && !isTeacher && !roles.some((role) => ALL_PUPILS.includes(role));
+    if (isParent) {
       if (!requester.email || !requester.emailVerified) throw new ForbiddenException('Vérifiez votre adresse e-mail pour accéder aux dossiers de vos enfants.');
       where.parent = { is: { email: { equals: requester.email, mode: 'insensitive' } } };
     } else if (isTeacher) {
@@ -47,20 +51,21 @@ export class StudentsService {
         select: { id: true },
       });
       const classroomIds = assigned.map((item) => item.id);
-      if (classroomIds.length === 0 || (classId && !classroomIds.includes(classId))) return [];
-      where.enrollments = {
-        some: { classroomId: classId ? classId : { in: classroomIds } },
-      };
+      // A teacher who is also a parent sees the pupils of their classes and their own children.
+      const own = roles.includes('PARENT') && !classId ? ownChildren(requester) : null;
+      if ((classroomIds.length === 0 && !own) || (classId && !classroomIds.includes(classId))) return [];
+      const taught: Prisma.StudentWhereInput = { enrollments: { some: { classroomId: classId ? classId : { in: classroomIds } } } };
+      where.AND = [own ? { OR: [taught, own] } : taught];
     } else if (classId) {
       where.enrollments = { some: { classroomId: classId } };
     }
 
-    return this.prisma.student.findMany({
+    const students = await this.prisma.student.findMany({
       where,
       include: {
         departure: true,
         parent: isTeacher
-          ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true } }
+          ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } }
           : true,
         enrollments: {
           where: { academicYear: { isCurrent: true } },
@@ -80,20 +85,23 @@ export class StudentsService {
       },
       orderBy: { lastName: 'asc' },
     });
+    if (!isTeacher || seesFamilies(roles)) return students;
+    // Teachers do not see the families, except their own children's when they are parents too.
+    return students.map((student) => roles.includes('PARENT') && isOwnChild(student, requester) ? student : withoutFamily(student));
   }
 
   async findOne(id: string, requester: any) {
     const roles: string[] = requester?.roles || [];
     const isManager = roles.includes('ADMIN') || roles.includes('DIRECTEUR');
-    const isTeacher = roles.includes('ENSEIGNANT') && !isManager;
-    const isParent = !isManager && !isTeacher && roles.includes('PARENT');
+    const isTeacher = teacherOnly(roles, ALL_PUPILS);
+    const isParent = roles.includes('PARENT') && !isTeacher && !roles.some((role) => ALL_PUPILS.includes(role));
     if (isParent && (!requester.email || !requester.emailVerified)) throw new ForbiddenException('Vérifiez votre adresse e-mail pour accéder aux dossiers de vos enfants.');
     const student = await this.prisma.student.findUnique({
       where: { id },
       include: {
         departure: true,
         parent: isTeacher
-          ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true } }
+          ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } }
           : { include: { ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}) } },
         ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}),
         enrollments: {
@@ -123,10 +131,11 @@ export class StudentsService {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
 
-    if (!isManager && roles.includes('PARENT') && String((student.parent as any)?.email || '').toLowerCase() !== String(requester.email || '').toLowerCase()) {
+    if (isParent && String((student.parent as any)?.email || '').toLowerCase() !== String(requester.email || '').toLowerCase()) {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
-    if (!isManager && roles.includes('ENSEIGNANT') &&
+    const ownChild = isTeacher && roles.includes('PARENT') && isOwnChild(student as any, requester);
+    if (isTeacher && !ownChild &&
         !student.enrollments.some((item) => item.classroom.teacher?.email === requester.email)) {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
@@ -147,15 +156,12 @@ export class StudentsService {
       late: attendanceGroups.find((group) => group.status === 'LATE')?._count._all || 0,
       excused: attendanceGroups.find((group) => group.status === 'EXCUSED')?._count._all || 0,
     };
-    return { ...student, attendanceSummary, calculatedFees: student.enrollments[0] ? schoolFees(student, await priceClass(this.prisma,student.enrollments[0].classroom)) : null };
+    const visible = isTeacher && !seesFamilies(roles) && !ownChild ? withoutFamily(student) : student;
+    return { ...visible, attendanceSummary, calculatedFees: student.enrollments[0] ? schoolFees(student, await priceClass(this.prisma,student.enrollments[0].classroom)) : null };
   }
 
   async getPhoto(id: string, requester: any) {
     const roles: string[] = requester?.roles || [];
-    const isManager = roles.includes('ADMIN') || roles.includes('DIRECTEUR');
-    const isTeacher = roles.includes('ENSEIGNANT') && !isManager;
-    const scannerOnly = roles.includes('CONTROLEUR_PRESENCE') &&
-      !roles.some((role) => ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT'].includes(role));
 
     const student = await this.prisma.student.findUnique({
       where: { id },
@@ -169,14 +175,11 @@ export class StudentsService {
     });
     if (!student) throw new NotFoundException('Élève introuvable.');
 
-    if (!scannerOnly && !isManager && roles.includes('PARENT') && !isTeacher &&
-        String(student.parent?.email || '').toLowerCase() !== String(requester.email || '').toLowerCase()) {
-      throw new NotFoundException('Élève introuvable.');
-    }
-    if (!scannerOnly && isTeacher &&
-        !student.enrollments.some((item) => item.classroom.teacher?.email === requester.email)) {
-      throw new NotFoundException('Élève introuvable.');
-    }
+    // Union of the account's roles: each role opens the photos it would open on its own.
+    const allowed = roles.some((role) => [...ALL_PUPILS, 'CONTROLEUR_PRESENCE'].includes(role)) ||
+      (roles.includes('ENSEIGNANT') && student.enrollments.some((item) => item.classroom.teacher?.email === requester.email)) ||
+      (roles.includes('PARENT') && Boolean(requester?.email) && String(student.parent?.email || '').toLowerCase() === String(requester.email).toLowerCase());
+    if (!allowed) throw new NotFoundException('Élève introuvable.');
     return this.documents.studentPhoto(id);
   }
 

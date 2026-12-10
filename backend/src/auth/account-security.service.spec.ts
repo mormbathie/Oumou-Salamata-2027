@@ -34,3 +34,27 @@ describe('Account security', () => {
     expect(request).toHaveBeenLastCalledWith(expect.stringContaining('/users/u1/execute-actions-email?'), ['CONFIGURE_TOTP']);
   });
 });
+
+describe('Two-step sign-in', () => {
+  it('asks for the authenticator code only when the single matching account has one', async () => {
+    const service = new AccountSecurityService({ get: () => undefined } as any);
+    const request = jest.spyOn(service as any, 'request').mockImplementation(async (path: any) =>
+      String(path).startsWith('/users?') ? [{ id: 'kc-1', enabled: true }] : [{ type: 'password' }, { type: 'otp' }]);
+    await expect(service.requiresOtp('Awa', '10.0.0.1')).resolves.toBe(true);
+    expect(request).toHaveBeenCalledWith('/users?username=awa&exact=true&max=2');
+    await service.requiresOtp('awa@ecole.sn', '10.0.0.1');
+    expect(request).toHaveBeenCalledWith('/users?email=awa%40ecole.sn&exact=true&max=2');
+  });
+  it('answers no on any doubt, so the usual sign-in error applies', async () => {
+    const service = new AccountSecurityService({ get: () => undefined } as any);
+    jest.spyOn(service as any, 'request').mockRejectedValue(new Error('down'));
+    await expect(service.requiresOtp('awa', '10.0.0.2')).resolves.toBe(false);
+    await expect(service.requiresOtp('', '10.0.0.2')).resolves.toBe(false);
+  });
+  it('sets the 30-day session lifetimes only when they differ', async () => {
+    const service = new AccountSecurityService({ get: () => undefined } as any);
+    const request = jest.spyOn(service as any, 'request').mockResolvedValueOnce({ ssoSessionIdleTimeout: 93600, ssoSessionMaxLifespan: 7776000, clientSessionIdleTimeout: 2592000, clientSessionMaxLifespan: 7776000 }).mockResolvedValue(undefined);
+    await expect(service.ensureSessionLifetimes()).resolves.toBe(true);
+    expect(request).toHaveBeenLastCalledWith('', { ssoSessionIdleTimeout: 2592000 });
+  });
+});

@@ -5,11 +5,12 @@ import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { SchoolMailService } from '../finances/school-mail.service';
 
 @Module({
   imports: [AuthModule, PrismaModule],
   controllers: [UsersController, AccountProfileController],
-  providers: [UsersService, AccountProfileService],
+  providers: [UsersService, AccountProfileService, SchoolMailService],
   exports: [UsersService],
 })
 export class UsersModule {}

@@ -1,5 +1,6 @@
+import { holdsRole, withRole } from '../auth/role-scope';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { AttendanceStatus, Role, Prisma } from '@prisma/client';
+import { AttendanceStatus, Prisma } from '@prisma/client';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActingUser, actorStamp } from '../audit/actor';
@@ -35,7 +36,7 @@ export class StaffAttendanceService {
 
   async myCard(actor: { userId: string }) {
     const user = await this.prisma.user.findUnique({ where: { keycloakId: actor.userId }, include: { staffCard: true } });
-    if (!user || user.role !== Role.ENSEIGNANT) throw new ForbiddenException('Carte réservée aux professeurs.');
+    if (!user || !holdsRole(user, 'ENSEIGNANT')) throw new ForbiddenException('Carte réservée aux professeurs.');
     if (user.staffCard) return { code: `ASSTAFF1:${user.staffCard.token}` };
     const token = randomBytes(24).toString('hex');
     const saved = await this.prisma.staffQrCard.upsert({ where: { teacherId: user.id }, update: {}, create: { teacherId: user.id, token } });
@@ -48,7 +49,7 @@ export class StaffAttendanceService {
     return this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261019)`;
       const card = await tx.staffQrCard.findUnique({ where: { token: code.slice(9) }, include: { teacher: true } });
-      if (!card?.teacher || card.teacher.role !== Role.ENSEIGNANT) throw new NotFoundException('Professeur introuvable.');
+      if (!card?.teacher || !holdsRole(card.teacher, 'ENSEIGNANT')) throw new NotFoundException('Professeur introuvable.');
       return this.recordPunch(tx, card.teacher, actor, action);
     });
   }
@@ -82,7 +83,7 @@ export class StaffAttendanceService {
 
   async myHistory(actor: { userId: string }, start?: string, end?: string) {
     const teacher = await this.prisma.user.findUnique({ where: { keycloakId: actor.userId } });
-    if (!teacher || teacher.role !== Role.ENSEIGNANT) throw new ForbiddenException('Historique réservé aux professeurs.');
+    if (!teacher || !holdsRole(teacher, 'ENSEIGNANT')) throw new ForbiddenException('Historique réservé aux professeurs.');
     const records = await this.prisma.staffAttendance.findMany({
       where: { teacherId: teacher.id, date: { ...(start ? { gte: this.date(start) } : {}), ...(end ? { lte: this.date(end) } : {}) } },
       orderBy: { date: 'desc' }, take: 365,
@@ -93,7 +94,7 @@ export class StaffAttendanceService {
   async list(dateStr?: string) {
     const settings = await this.settings();
     const day = this.date(dateStr || this.localTime(new Date(), settings.timeZone).date);
-    const teachers = await this.prisma.user.findMany({ where: { role: Role.ENSEIGNANT }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] });
+    const teachers = await this.prisma.user.findMany({ where: withRole('ENSEIGNANT'), orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] });
     const records = await this.prisma.staffAttendance.findMany({ where: { date: day } });
     const byTeacher = new Map(records.map((record) => [record.teacherId, record]));
     const isRestDay = this.restDays(settings.restDays).includes(day.getUTCDay());
@@ -107,7 +108,7 @@ export class StaffAttendanceService {
     const day = this.date(dateStr);
     if (dateStr > today) throw new BadRequestException('Impossible de clôturer une date future.');
     await this.assertWorkingDay(day, settings.restDays);
-    const teachers = await this.prisma.user.findMany({ where: { role: Role.ENSEIGNANT }, select: { id: true } });
+    const teachers = await this.prisma.user.findMany({ where: withRole('ENSEIGNANT'), select: { id: true } });
     const result = await this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261019)`;
       return tx.staffAttendance.createMany({ data: teachers.map(teacher => ({ teacherId: teacher.id, date: day, status: AttendanceStatus.ABSENT })), skipDuplicates: true });

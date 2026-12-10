@@ -1,6 +1,9 @@
 import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
+import { isStaff, normalizedPhone, phoneLogin } from './phone';
+
+const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
 
 @Injectable()
 export class AuthService {
@@ -37,7 +40,21 @@ export class AuthService {
     return response.json();
   }
 
-  async directLogin(username: string, password: string, totp?: string) {
+  /**
+   * The Keycloak username behind what was typed: a staff member may type the phone number saved on their
+   * account. The number is used only when exactly one staff account carries it; otherwise the text is kept.
+   */
+  async resolveLogin(raw: unknown) {
+    const typed = String(raw ?? '').trim();
+    const phone = phoneLogin(typed);
+    if (!phone) return typed;
+    const candidates = await this.prisma.user.findMany({ where: { phone: { not: null }, username: { not: null }, keycloakId: { not: null } }, select: { username: true, phone: true, role: true, roles: true } });
+    const matches = candidates.filter(user => isStaff(user) && normalizedPhone(user.phone) === phone);
+    return matches.length === 1 ? matches[0].username! : typed;
+  }
+
+  async directLogin(rawUsername: string, password: string, totp?: string) {
+    const username = await this.resolveLogin(rawUsername);
     try {
       const tokenData = await this.exchangeToken({ grant_type: 'password', username, password, ...(totp ? { totp } : {}) });
 
@@ -75,17 +92,16 @@ export class AuthService {
   }
 
   async getProfile(user: any) {
-    const localUser = await this.prisma.user.findFirst({
-      where: {
-        OR: [
-          { username: user.username },
-          { email: user.email },
-        ],
-      },
-    });
+    // Only defined identifiers: `{ email: undefined }` would match any account.
+    const identifiers = [
+      ...(user.userId ? [{ keycloakId: String(user.userId) }] : []),
+      ...(user.username ? [{ username: String(user.username) }] : []),
+      ...(user.email ? [{ email: String(user.email).toLowerCase() }] : []),
+    ];
+    const localUser = identifiers.length ? await this.prisma.user.findFirst({ where: { OR: identifiers } }) : null;
 
-    const rolePriority = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
-    const appRole = rolePriority.find((role) => (user.roles || []).includes(role));
+    const roles = APP_ROLES.filter((role) => (user.roles || []).includes(role));
+    const appRole = roles[0];
     let syncedUser = localUser;
     if (user.userId && user.email && user.username && appRole) {
       const role = appRole as any;
@@ -96,12 +112,13 @@ export class AuthService {
         firstName: user.firstName || user.username,
         lastName: user.lastName || '',
         role,
+        roles,
       };
       const existing = await this.prisma.user.findFirst({
         where: { OR: [{ keycloakId: user.userId }, { email: localData.email }, { username: user.username }] },
       });
       syncedUser = existing
-        ? await this.prisma.user.update({ where: { id: existing.id }, data: existing.keycloakId === user.userId ? { keycloakId: user.userId, username: user.username, role } : localData })
+        ? await this.prisma.user.update({ where: { id: existing.id }, data: existing.keycloakId === user.userId ? { keycloakId: user.userId, username: user.username, role, roles } : localData })
         : await this.prisma.user.create({ data: localData });
     }
 

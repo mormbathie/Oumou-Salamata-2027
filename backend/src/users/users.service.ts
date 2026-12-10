@@ -5,21 +5,40 @@ import {
   HttpException,
   Injectable,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { Role as LocalRole } from '@prisma/client';
 import { AuthService } from '../auth/auth.service';
+import { normalizedPhone } from '../auth/phone';
+import { ActingUser, actorStamp } from '../audit/actor';
+import { SchoolMailService } from '../finances/school-mail.service';
 
 const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
+const SCHOOL_NAME = 'École Abou Oubayda As Sakina';
+
+/** One or several roles: `roles` (list) or the former single `role`, kept in priority order (the first is the main one). */
+export function requestedRoles(input: { role?: string; roles?: string[] }) {
+  const raw = Array.isArray(input?.roles) ? input.roles : input?.role ? [input.role] : [];
+  const roles = [...new Set(raw.map(role => String(role || '').toUpperCase()))];
+  if (!roles.length || roles.some(role => !APP_ROLES.includes(role))) throw new BadRequestException('Choisissez au moins un rôle valide.');
+  return APP_ROLES.filter(role => roles.includes(role));
+}
+
+/** A real mailbox: reserved names (.invalid, .test, .local, example.com…) never receive e-mails. */
+export function reachableEmail(email?: string | null) {
+  const value = String(email || '').trim().toLowerCase();
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) && !/(\.(invalid|test|local|localhost|example)|@(.+\.)?example\.(com|org|net))$/.test(value) ? value : null;
+}
 
 @Injectable()
 export class UsersService {
   private cachedToken: string | null = null;
   private tokenExpiresAt = 0;
 
-  constructor(private readonly config: ConfigService, private readonly prisma: PrismaService, private readonly auth: AuthService) {}
+  constructor(private readonly config: ConfigService, private readonly prisma: PrismaService, private readonly auth: AuthService, @Optional() private readonly mail?: SchoolMailService) {}
 
   private get keycloakUrl() {
     return (
@@ -122,7 +141,9 @@ export class UsersService {
       }),
     );
     await Promise.all(managedUsers.map((user) => this.syncLocalUser(user)));
-    return managedUsers;
+    const locals = await this.prisma.user.findMany({ where: { keycloakId: { in: managedUsers.map((user) => user.id) } }, select: { keycloakId: true, phone: true } });
+    const phones = new Map(locals.map((local) => [local.keycloakId, local.phone || '']));
+    return managedUsers.map((user) => ({ ...user, phone: phones.get(user.id) || '' }));
   }
 
   async create(input: {
@@ -131,20 +152,20 @@ export class UsersService {
     firstName: string;
     lastName: string;
     password: string;
-    role: string;
+    role?: string;
+    roles?: string[];
+    phone?: string;
   }) {
     const username = input.username?.trim();
     const email = input.email?.trim();
-    const roleName = input.role?.toUpperCase();
     if (!username || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !input.firstName?.trim() || !input.lastName?.trim()) {
       throw new BadRequestException('Le nom d’utilisateur, l’adresse e-mail, le prénom et le nom sont obligatoires.');
     }
     if (!input.password || input.password.length < 8) {
       throw new BadRequestException('Le mot de passe doit contenir au moins 8 caractères.');
     }
-    if (!APP_ROLES.includes(roleName)) {
-      throw new BadRequestException('Le rôle sélectionné est invalide.');
-    }
+    const roleNames = requestedRoles(input);
+    const phone = await this.staffPhone(input.phone);
 
     const created = await this.request('/users', {
       method: 'POST',
@@ -168,15 +189,17 @@ export class UsersService {
         method: 'PUT',
         body: JSON.stringify({ type: 'password', value: input.password, temporary: false }),
       });
-      const role = await this.ensureRealmRole(roleName);
+      const roles = await Promise.all(roleNames.map((name) => this.ensureRealmRole(name)));
       await this.request(`/users/${encodeURIComponent(user.id)}/role-mappings/realm`, {
         method: 'POST',
-        body: JSON.stringify([role]),
+        body: JSON.stringify(roles),
       });
-      const safeUser = this.publicUser(user, [role]);
+      const safeUser = this.publicUser(user, roles);
       await this.syncLocalUser(safeUser);
-      await this.prisma.user.updateMany({ where: { keycloakId: user.id }, data: { mustChangePassword: true } });
-      return safeUser;
+      await this.prisma.user.updateMany({ where: { keycloakId: user.id }, data: { mustChangePassword: true, phone } });
+      // The account exists: a failed e-mail never undoes it (the administrator can send the username again).
+      const usernameSent = await this.sendUsername(user.id, 'created').then(() => true, () => false);
+      return { ...safeUser, phone: phone || '', usernameSent };
     } catch (error) {
       try {
         await this.request(`/users/${encodeURIComponent(user.id)}`, { method: 'DELETE' });
@@ -250,6 +273,7 @@ export class UsersService {
     }
     const duplicate = await this.prisma.user.findFirst({ where: { email, keycloakId: { not: actor.userId } }, select: { id: true } });
     if (duplicate) throw new ConflictException('Cette adresse e-mail est déjà utilisée.');
+    if (phone) await this.assertPhoneFree(phone, actor.userId);
     const current = await this.request(`/users/${encodeURIComponent(actor.userId)}`);
     const emailChanged = current.email?.toLowerCase() !== email;
     await this.request(`/users/${encodeURIComponent(actor.userId)}`, {
@@ -267,42 +291,121 @@ export class UsersService {
     return { sent: true, verified: false };
   }
 
-  async update(id: string, input: { email: string; firstName: string; lastName: string; role: string }, actorId: string) {
+  async update(id: string, input: { email: string; firstName: string; lastName: string; role?: string; roles?: string[]; phone?: string }, actorId: string) {
     const email = input.email?.trim().toLowerCase();
     const firstName = input.firstName?.trim();
     const lastName = input.lastName?.trim();
-    const roleName = input.role?.toUpperCase();
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !firstName || !lastName) {
       throw new BadRequestException('Adresse e-mail, prénom et nom valides sont obligatoires.');
     }
-    if (!APP_ROLES.includes(roleName)) throw new BadRequestException('Rôle invalide.');
-    if (id === actorId && roleName !== 'ADMIN') {
+    const roleNames = requestedRoles(input);
+    if (id === actorId && !roleNames.includes('ADMIN')) {
       throw new ConflictException('Vous ne pouvez pas retirer votre propre rôle administrateur.');
     }
 
+    // Undefined: the phone number is left as it is (older screens do not send it).
+    const phone = input.phone === undefined ? undefined : await this.staffPhone(input.phone, id);
     const user = await this.request(`/users/${encodeURIComponent(id)}`);
     await this.request(`/users/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: JSON.stringify({ id, email, firstName, lastName, emailVerified: user.email?.toLowerCase() === email ? Boolean(user.emailVerified) : false }),
     });
     const mappings: any[] = await this.request(`/users/${encodeURIComponent(id)}/role-mappings/realm`);
-    const oldAppRoles = mappings.filter((role) => APP_ROLES.includes(role.name) && role.name !== roleName);
+    const oldAppRoles = mappings.filter((role) => APP_ROLES.includes(role.name) && !roleNames.includes(role.name));
     if (oldAppRoles.length) {
       await this.request(`/users/${encodeURIComponent(id)}/role-mappings/realm`, {
         method: 'DELETE',
         body: JSON.stringify(oldAppRoles),
       });
     }
-    if (!mappings.some((role) => role.name === roleName)) {
-      const role = await this.ensureRealmRole(roleName);
+    const missing = roleNames.filter((name) => !mappings.some((role) => role.name === name));
+    if (missing.length) {
+      const roles = await Promise.all(missing.map((name) => this.ensureRealmRole(name)));
       await this.request(`/users/${encodeURIComponent(id)}/role-mappings/realm`, {
         method: 'POST',
-        body: JSON.stringify([role]),
+        body: JSON.stringify(roles),
       });
     }
-    const safeUser = this.publicUser({ ...user, email, firstName, lastName }, [{ name: roleName }]);
+    const safeUser = this.publicUser({ ...user, email, firstName, lastName }, roleNames.map((name) => ({ name })));
     await this.syncLocalUser(safeUser);
-    return safeUser;
+    if (phone !== undefined) await this.prisma.user.updateMany({ where: { keycloakId: id }, data: { phone } });
+    return { ...safeUser, ...(phone !== undefined ? { phone: phone || '' } : {}) };
+  }
+
+  /** A staff phone number (optional), refused when another account already signs in with it. */
+  private async staffPhone(value: unknown, keycloakId?: string) {
+    const phone = String(value ?? '').trim();
+    if (!phone) return null;
+    if (phone.length > 30 || !/^[+\d\s().-]+$/.test(phone) || !normalizedPhone(phone)) throw new BadRequestException('Numéro de téléphone invalide. Exemple : 77 123 45 67.');
+    await this.assertPhoneFree(phone, keycloakId);
+    return phone;
+  }
+
+  /** Signing in with a number only works when exactly one account carries it. */
+  private async assertPhoneFree(phone: string, keycloakId?: string) {
+    const number = normalizedPhone(phone);
+    if (!number) return;
+    const others = await this.prisma.user.findMany({ where: { phone: { not: null }, ...(keycloakId ? { NOT: { keycloakId } } : {}) }, select: { phone: true } });
+    if (others.some((other) => normalizedPhone(other.phone) === number)) throw new ConflictException('Ce numéro de téléphone est déjà utilisé par un autre compte.');
+  }
+
+  // ---- Telling each person their username (never a password) ------------------------------------------
+
+  private get appOrigin() {
+    return (this.config.get<string>('CORS_ORIGINS') || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
+  }
+
+  /** Active accounts and the address their username would be sent to (accounts without a real mailbox are listed apart). */
+  async usernameRecipients() {
+    const accounts: any[] = await this.request('/users?max=2000&briefRepresentation=true');
+    return accounts.filter((account) => account.enabled !== false).map((account) => ({
+      id: account.id, username: account.username, email: reachableEmail(account.email),
+      name: `${account.firstName || ''} ${account.lastName || ''}`.trim() || account.username,
+    })).sort((a, b) => Number(Boolean(b.email)) - Number(Boolean(a.email)) || a.name.localeCompare(b.name, 'fr'));
+  }
+
+  /** E-mails a person their username. The message never contains a password. */
+  async sendUsername(id: string, reason: 'reminder' | 'created' = 'reminder', actor?: ActingUser) {
+    if (!this.mail) throw new ServiceUnavailableException('Service e-mail indisponible.');
+    const account = await this.request(`/users/${encodeURIComponent(id)}`);
+    if (!account?.id) throw new NotFoundException('Compte introuvable.');
+    const email = reachableEmail(account.email);
+    if (!email) throw new BadRequestException(`Le compte ${account.username} n’a pas d’adresse e-mail réelle.`);
+    const local = await this.prisma.user.findUnique({ where: { keycloakId: account.id }, select: { phone: true, role: true, roles: true } });
+    const roles = local?.roles?.length ? local.roles : local?.role ? [local.role] : [];
+    const staff = roles.some((role) => role !== 'PARENT');
+    const name = String(account.firstName || '').trim();
+    const lines = [
+      `Bonjour${name ? ' ' + name : ''},`, '',
+      reason === 'created' ? `Votre compte a été créé sur l’application de l’${SCHOOL_NAME}. Voici votre nom d’utilisateur :`
+        : `Voici votre nom d’utilisateur pour vous connecter à l’application de l’${SCHOOL_NAME} :`, '',
+      `    Nom d’utilisateur : ${account.username}`, '',
+      `Adresse de connexion : ${this.appOrigin}/login`,
+    ];
+    if (staff && local?.phone) lines.push(`Vous pouvez aussi vous connecter avec votre numéro de téléphone (${local.phone}).`);
+    lines.push('', reason === 'created'
+      ? 'Votre mot de passe provisoire vous est remis par l’administration ; vous le changerez à la première connexion.'
+      : 'Mot de passe oublié ? Sur la page de connexion, cliquez sur « Mot de passe oublié ».');
+    lines.push('', 'Ce message ne contient jamais de mot de passe. Si vous n’êtes pas concerné(e), ignorez-le.', '', SCHOOL_NAME);
+    await this.mail.send(email, `Votre nom d’utilisateur — ${SCHOOL_NAME}`, lines.join('\n'));
+    if (actor) {
+      const author = actorStamp(actor);
+      await this.prisma.businessAudit.create({ data: { action: 'USERNAME_SENT', entityId: account.id, actorId: author.id, actorName: author.name, actorRole: author.role, details: JSON.stringify({ username: account.username, email }) } });
+    }
+    return { sent: true, email, username: account.username };
+  }
+
+  /** Ends every open session of an account: it must sign in again on all its devices. */
+  async logout(id: string, actor: ActingUser) {
+    const author = actorStamp(actor);
+    if (id === author.id) throw new ConflictException('Utilisez le bouton « Déconnexion » pour fermer votre propre session.');
+    const user = await this.request(`/users/${encodeURIComponent(id)}`);
+    const sessions = await this.request(`/users/${encodeURIComponent(id)}/sessions`).catch(() => []);
+    await this.request(`/users/${encodeURIComponent(id)}/logout`, { method: 'POST' });
+    const count = Array.isArray(sessions) ? sessions.length : 0;
+    await this.prisma.businessAudit.create({ data: { action: 'USER_SESSIONS_REVOKED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role,
+      details: JSON.stringify({ username: user?.username, sessions: count }) } });
+    return { id, username: user?.username, sessions: count };
   }
 
   private async ensureRealmRole(roleName: string) {
@@ -358,9 +461,10 @@ export class UsersService {
 
   async syncLocalUser(user: { id: string; username: string; email: string; firstName: string; lastName: string; roles: string[] }) {
     if (!user.id || !user.email || !user.username) return;
-    const roleName = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE']
-      .find((candidate) => user.roles.includes(candidate)) || 'ENSEIGNANT';
+    const roles = APP_ROLES.filter((candidate) => user.roles.includes(candidate));
+    const roleName = roles[0] || 'ENSEIGNANT';
     const data = {
+      roles,
       keycloakId: user.id,
       username: user.username,
       email: user.email.toLowerCase(),
@@ -378,9 +482,7 @@ export class UsersService {
   }
 
   private publicUser(user: any, roleMappings: any[] = []) {
-    const roles = roleMappings
-      .map((role) => role.name)
-      .filter((role: string) => APP_ROLES.includes(role));
+    const roles = APP_ROLES.filter((role) => roleMappings.some((mapping) => mapping.name === role));
     return {
       id: user.id,
       username: user.username,

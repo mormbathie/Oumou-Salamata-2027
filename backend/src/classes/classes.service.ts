@@ -1,3 +1,4 @@
+import { seesFamilies, teacherOnly, withRole } from '../auth/role-scope';
 import { applyPolicy, priceClass, programId, readPolicy } from '../fee-settings/fee-policy';
 import { PROGRAMS, LEVELS, schoolFees, optionTariffs } from '../school/school-options';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
@@ -11,7 +12,7 @@ export class ClassesService {
   async findAll(requester?: any) {
     const roles: string[] = requester?.roles || [];
     const managesAll = roles.includes('ADMIN') || roles.includes('DIRECTEUR');
-    if (roles.includes('CONTROLEUR_PRESENCE') && !managesAll && !roles.includes('ENSEIGNANT')) {
+    if (roles.includes('CONTROLEUR_PRESENCE') && !managesAll && !roles.includes('COMPTABLE') && !roles.includes('ENSEIGNANT')) {
       return this.prisma.classroom.findMany({
         where: { academicYear: { isCurrent: true } },
         select: {
@@ -24,7 +25,8 @@ export class ClassesService {
         orderBy: { level: 'asc' },
       });
     }
-    if (roles.includes('ENSEIGNANT') && !managesAll) {
+    // The accountant sees every class: an accountant who also teaches is not limited to their classes.
+    if (teacherOnly(roles, ['ADMIN', 'DIRECTEUR', 'COMPTABLE'])) {
       if (!requester.email) return [];
       const assignedClasses = await this.prisma.classroom.findMany({
         where: { academicYear: { isCurrent: true }, teacher: { is: { email: requester.email } } },
@@ -68,9 +70,8 @@ export class ClassesService {
           include: {
             student: {
               include: {
-                parent: isTeacher
-                  ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true } }
-                  : true,
+                // Teachers see their pupils, not the families' names and phone numbers.
+                parent: !isTeacher || seesFamilies(roles),
               },
             },
           },
@@ -96,7 +97,7 @@ export class ClassesService {
       .map((user) => user.email.toLowerCase());
     if (activeTeacherEmails.length === 0) return [];
     return this.prisma.user.findMany({
-      where: { role: 'ENSEIGNANT', email: { in: activeTeacherEmails } },
+      where: { ...withRole('ENSEIGNANT'), email: { in: activeTeacherEmails } },
       select: { id: true, username: true, firstName: true, lastName: true, email: true },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
     });
@@ -200,7 +201,7 @@ export class ClassesService {
     }
     if (data.teacherId !== undefined) {
       if (data.teacherId) {
-        const teacher = await this.prisma.user.findFirst({ where: { id: data.teacherId, role: 'ENSEIGNANT' }, select: { id: true } });
+        const teacher = await this.prisma.user.findFirst({ where: { id: data.teacherId, ...withRole('ENSEIGNANT') }, select: { id: true } });
         if (!teacher) throw new BadRequestException('Enseignant introuvable.');
       }
       update.teacherId = data.teacherId || null;

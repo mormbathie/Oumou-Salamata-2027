@@ -1,8 +1,9 @@
 import { t, roleLabel } from "../i18n/index";
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, Pencil, Plus, RefreshCw, ShieldCheck, ShieldOff, Trash2, UserCog, X } from 'lucide-react';
+import { KeyRound, LogOut, Mail, Pencil, Plus, RefreshCw, ShieldCheck, ShieldOff, Trash2, UserCog, X } from 'lucide-react';
 import { usersApi } from '../services/api';
 import { useAuth } from '../auth/AuthContext';
+import { UsernameMailing } from '../components/UsernameMailing';
 
 interface ManagedUser {
   id: string;
@@ -13,9 +14,10 @@ interface ManagedUser {
   lastName: string;
   enabled: boolean;
   roles: string[];
+  phone?: string;
 }
 
-const emptyForm = { username: '', email: '', firstName: '', lastName: '', password: '', role: 'ENSEIGNANT' };
+const emptyForm = { username: '', email: '', firstName: '', lastName: '', password: '', roles: ['ENSEIGNANT'], phone: '' };
 const roleOptions = [
   { value: 'ADMIN', label: t("Administrateur") },
   { value: 'DIRECTEUR', label: t("Directeur") },
@@ -24,6 +26,24 @@ const roleOptions = [
   { value: 'PARENT', label: 'Parent' },
   { value: 'CONTROLEUR_PRESENCE', label: t("Attendance officer") },
 ];
+
+/** Several roles per account: the account gets the rights of each role it holds. */
+const RoleChecks: React.FC<{ value: string[]; onChange: (roles: string[]) => void; lockAdmin?: boolean }> = ({ value, onChange, lockAdmin }) => (
+  <fieldset className="text-xs font-medium text-slate-700">
+    <legend>{t('Roles *')}</legend>
+    <div className="mt-1 grid grid-cols-1 gap-1.5 rounded-lg border border-slate-200 p-2.5 sm:grid-cols-2">
+      {roleOptions.map((option) => {
+        const locked = lockAdmin && option.value === 'ADMIN';
+        return <label key={option.value} className="flex items-center gap-2 text-sm font-normal">
+          <input type="checkbox" checked={value.includes(option.value)} disabled={locked}
+            onChange={(event) => onChange(event.target.checked ? [...value, option.value] : value.filter((role) => role !== option.value))} />
+          {option.label}
+        </label>;
+      })}
+    </div>
+    <span className="mt-1 block font-normal text-slate-400">{t('A person can hold several roles (for example teacher and parent).')}</span>
+  </fieldset>
+);
 
 function errorMessage(error: any) {
   const message = error?.response?.data?.message;
@@ -42,7 +62,8 @@ export const UsersPage: React.FC = () => {
   const [resetUser, setResetUser] = useState<ManagedUser | null>(null);
   const [resetPassword, setResetPassword] = useState('');
   const [editingUser, setEditingUser] = useState<ManagedUser | null>(null);
-  const [editForm, setEditForm] = useState({ email: '', firstName: '', lastName: '', role: 'ENSEIGNANT' });
+  const [editForm, setEditForm] = useState({ email: '', firstName: '', lastName: '', roles: ['ENSEIGNANT'] as string[], phone: '' });
+  const [mailing, setMailing] = useState<{ only?: string } | null>(null);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -64,10 +85,12 @@ export const UsersPage: React.FC = () => {
     setError('');
     setSuccess('');
     try {
-      await usersApi.create(form);
+      if (!form.roles.length) throw new Error(t('Choose at least one role.'));
+      const created = await usersApi.create(form);
       setModalOpen(false);
       setForm(emptyForm);
-      setSuccess(t("Account created. Ask the user to change the temporary password after signing in."));
+      setSuccess(t("Account created. Ask the user to change the temporary password after signing in.") + ' ' +
+        (created?.usernameSent ? t('The username was sent by e-mail (never the password).') : t('The username could not be sent by e-mail.')));
       await loadUsers();
     } catch (err) {
       setError(errorMessage(err));
@@ -101,6 +124,18 @@ export const UsersPage: React.FC = () => {
     }
   };
 
+  const signOutEverywhere = async (managedUser: ManagedUser) => {
+    if (!window.confirm(t("Sign {0} out of all their devices? They will have to sign in again with their password.", [managedUser.username]))) return;
+    setError('');
+    setSuccess('');
+    try {
+      const result = await usersApi.logout(managedUser.id);
+      setSuccess(t("{0} was signed out of all devices ({1} open session(s) closed).", [managedUser.username, result.sessions]));
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
   const submitReset = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!resetUser) return;
@@ -118,7 +153,8 @@ export const UsersPage: React.FC = () => {
 
   const openEdit = (managedUser: ManagedUser) => {
     setEditingUser(managedUser);
-    setEditForm({ email: managedUser.email, firstName: managedUser.firstName, lastName: managedUser.lastName, role: managedUser.roles.find((role) => roleOptions.some((option) => option.value === role)) || 'ENSEIGNANT' });
+    const roles = managedUser.roles.filter((role) => roleOptions.some((option) => option.value === role));
+    setEditForm({ email: managedUser.email, firstName: managedUser.firstName, lastName: managedUser.lastName, roles: roles.length ? roles : ['ENSEIGNANT'], phone: managedUser.phone || '' });
     setError('');
   };
 
@@ -128,6 +164,7 @@ export const UsersPage: React.FC = () => {
     setSaving(true);
     setError('');
     try {
+      if (!editForm.roles.length) throw new Error(t('Choose at least one role.'));
       await usersApi.update(editingUser.id, editForm);
       setEditingUser(null);
       setSuccess(t("The account {0} was updated.", [editingUser.username]));
@@ -146,6 +183,8 @@ export const UsersPage: React.FC = () => {
         <div className="flex gap-2">
           <button onClick={() => void loadUsers()} disabled={loading} className="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-3 py-2.5 rounded-xl text-sm hover:bg-slate-50 disabled:opacity-50">
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> {t("Refresh")}</button>
+          <button onClick={() => setMailing({})} className="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 px-3 py-2.5 rounded-xl text-sm hover:bg-slate-50">
+            <Mail className="w-4 h-4" /> {t("Send usernames")}</button>
           <button onClick={() => { setError(''); setModalOpen(true); }} className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium">
             <Plus className="w-4 h-4" /> {t("Create a user")}</button>
         </div>
@@ -176,6 +215,7 @@ export const UsersPage: React.FC = () => {
                     <td className="px-5 py-3">
                       <div className="font-semibold text-slate-800">{managedUser.firstName} {managedUser.lastName}</div>
                       <div className="text-xs text-slate-500">{managedUser.username}{isCurrentUser ? t(" · You") : ''}</div>
+                      {managedUser.phone && <div className="text-xs text-slate-500" dir="ltr">{managedUser.phone}</div>}
                     </td>
                     <td className="px-4 py-3 text-slate-600">{managedUser.email || '—'}<span className={`mt-1 block text-[11px] font-medium ${managedUser.emailVerified ? 'text-emerald-700' : 'text-amber-700'}`}>{managedUser.emailVerified ? t("Verified email") : t("Unverified email")}</span></td>
                     <td className="px-4 py-3"><div className="flex flex-wrap gap-1">
@@ -190,6 +230,8 @@ export const UsersPage: React.FC = () => {
                     <td className="px-5 py-3">
                       <div className="flex justify-end gap-2">
                         <button onClick={() => openEdit(managedUser)} title={t("Edit account")} aria-label={t("Edit {0}", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><Pencil className="h-4 w-4" /></button>
+                        <button onClick={() => setMailing({ only: managedUser.id })} title={t("Send the username by e-mail")} aria-label={t("Send the username by e-mail to {0}", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><Mail className="h-4 w-4" /></button>
+                        <button onClick={() => void signOutEverywhere(managedUser)} disabled={isCurrentUser} title={t("Sign out of all devices")} aria-label={t("Sign {0} out of all devices", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-40"><LogOut className="h-4 w-4" /></button>
                         <button onClick={() => { setResetUser(managedUser); setResetPassword(''); }} title={t("Set a temporary password")} aria-label={t("Reset password for {0}", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><KeyRound className="h-4 w-4" /></button>
                         <button onClick={() => void toggleUser(managedUser)} disabled={isCurrentUser && managedUser.enabled}
                           title={managedUser.enabled ? t("Disable") : t("Enable")}
@@ -226,11 +268,14 @@ export const UsersPage: React.FC = () => {
           <label className="block text-sm font-medium text-slate-700">{t("First name")}<input required value={editForm.firstName} onChange={(event) => setEditForm({ ...editForm, firstName: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-3" /></label>
           <label className="block text-sm font-medium text-slate-700">{t("Last name")}<input required value={editForm.lastName} onChange={(event) => setEditForm({ ...editForm, lastName: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-3" /></label>
           <label className="block text-sm font-medium text-slate-700">{t("E-mail")}<input required type="email" value={editForm.email} onChange={(event) => setEditForm({ ...editForm, email: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-3" /></label>
-          <label className="block text-sm font-medium text-slate-700">{t("Role")}<select value={editForm.role} onChange={(event) => setEditForm({ ...editForm, role: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-3">{roleOptions.filter((option) => editingUser.id !== currentUser?.userId || option.value === 'ADMIN').map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label className="block text-sm font-medium text-slate-700">{t("Phone (to sign in with it)")}<input type="tel" inputMode="tel" dir="ltr" placeholder="77 123 45 67" value={editForm.phone} onChange={(event) => setEditForm({ ...editForm, phone: event.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-3" /></label>
+          <RoleChecks value={editForm.roles} onChange={(roles) => setEditForm({ ...editForm, roles })} lockAdmin={editingUser.id === currentUser?.userId} />
           {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           <div className="flex justify-end gap-2"><button type="button" onClick={() => setEditingUser(null)} className="rounded-lg border px-4 py-2 text-sm">{t("Cancel")}</button><button disabled={saving} className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? t("Saving…") : t("Save")}</button></div>
         </form>
       </div>}
+
+      {mailing && <UsernameMailing only={mailing.only} onClose={() => setMailing(null)} />}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
@@ -245,9 +290,10 @@ export const UsersPage: React.FC = () => {
                 <label className="text-xs font-medium text-slate-700">{t("Email address *")}<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" /></label>
                 <label className="text-xs font-medium text-slate-700">{t("First name *")}<input required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" /></label>
                 <label className="text-xs font-medium text-slate-700">{t("Last name *")}<input required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" /></label>
-                <label className="text-xs font-medium text-slate-700">{t("Role *")}<select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm">{roleOptions.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}</select></label>
+                <label className="text-xs font-medium text-slate-700">{t("Phone (to sign in with it)")}<input type="tel" inputMode="tel" dir="ltr" placeholder="77 123 45 67" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" /></label>
                 <label className="text-xs font-medium text-slate-700">{t("Password *")}<div className="relative mt-1"><KeyRound className="absolute left-3 top-3 w-4 h-4 text-slate-400" /><input required minLength={8} type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-sm" /></div><span className="mt-1 block font-normal text-slate-400">{t("At least 8 characters")}</span></label>
               </div>
+              <RoleChecks value={form.roles} onChange={(roles) => setForm({ ...form, roles })} />
               {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{error}</div>}
               <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                 <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm text-slate-600">{t("Cancel")}</button>

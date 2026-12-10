@@ -48,3 +48,36 @@ describe('Second factor at sign-in', () => {
     await expect(service.directLogin('awa', 'test-password', '000000')).rejects.toThrow('code de vérification incorrect');
   });
 });
+
+describe('Staff sign-in with a phone number', () => {
+  const staff = [
+    { username: 'awa', phone: '77 123 45 67', role: 'ENSEIGNANT', roles: ['ENSEIGNANT'] },
+    { username: 'moussa', phone: '+221 78 000 11 22', role: 'COMPTABLE', roles: ['COMPTABLE'] },
+    { username: 'fatou', phone: '78 000 11 22', role: 'DIRECTEUR', roles: ['DIRECTEUR'] },
+    { username: 'parent', phone: '76 555 44 33', role: 'PARENT', roles: ['PARENT'] },
+  ];
+  const service = new AuthService({ get: () => undefined } as any, { user: { findMany: async () => staff } } as any);
+  it('finds the staff account carrying the number, whatever the notation', async () => {
+    await expect(service.resolveLogin('+221771234567')).resolves.toBe('awa');
+    await expect(service.resolveLogin('77-123-45-67')).resolves.toBe('awa');
+  });
+  it('keeps what was typed when the number is shared, unknown or a parent’s', async () => {
+    await expect(service.resolveLogin('78 000 11 22')).resolves.toBe('78 000 11 22');
+    await expect(service.resolveLogin('70 999 99 99')).resolves.toBe('70 999 99 99');
+    await expect(service.resolveLogin('76 555 44 33')).resolves.toBe('76 555 44 33');
+  });
+  it('does not look anything up for a username or an e-mail', async () => {
+    const lookup = new AuthService({ get: () => undefined } as any, {} as any);
+    await expect(lookup.resolveLogin(' awa ')).resolves.toBe('awa');
+    await expect(lookup.resolveLogin('awa@ecole.sn')).resolves.toBe('awa@ecole.sn');
+  });
+});
+
+describe('Profile lookup', () => {
+  it('never matches another account when the token carries no e-mail', async () => {
+    const findFirst = jest.fn().mockResolvedValue(null);
+    const service = new AuthService({ get: () => undefined } as any, { user: { findFirst } } as any);
+    await service.getProfile({ username: 'awa', roles: [] });
+    expect(findFirst).toHaveBeenCalledWith({ where: { OR: [{ username: 'awa' }] } });
+  });
+});

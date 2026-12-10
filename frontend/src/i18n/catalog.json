@@ -6383,5 +6383,390 @@
     "fr": "Page {0} / {1}",
     "en": "Page {0} / {1}",
     "ar": "الصفحة {0} / {1}"
+  },
+  "1 hour without use": {
+    "fr": "1 heure sans utilisation",
+    "en": "1 hour without use",
+    "ar": "ساعة واحدة دون استخدام"
+  },
+  "A person can hold several roles (for example teacher and parent).": {
+    "fr": "Une personne peut avoir plusieurs rôles (par exemple enseignant et parent).",
+    "en": "A person can hold several roles (for example teacher and parent).",
+    "ar": "يمكن للشخص أن يحمل عدة أدوار (مثلًا معلم وولي أمر)."
+  },
+  "Application lock": {
+    "fr": "Verrouillage de l’application",
+    "en": "Application lock",
+    "ar": "قفل التطبيق"
+  },
+  "Application locked": {
+    "fr": "Application verrouillée",
+    "en": "Application locked",
+    "ar": "التطبيق مقفل"
+  },
+  "Change the code": {
+    "fr": "Changer le code",
+    "en": "Change the code",
+    "ar": "تغيير الرمز"
+  },
+  "Check all": {
+    "fr": "Tout cocher",
+    "en": "Check all",
+    "ar": "تحديد الكل"
+  },
+  "Checking…": {
+    "fr": "Vérification…",
+    "en": "Checking…",
+    "ar": "جارٍ التحقق…"
+  },
+  "Choose a new code": {
+    "fr": "Choisissez un nouveau code",
+    "en": "Choose a new code",
+    "ar": "اختر رمزًا جديدًا"
+  },
+  "Choose at least one role.": {
+    "fr": "Choisissez au moins un rôle.",
+    "en": "Choose at least one role.",
+    "ar": "اختر دورًا واحدًا على الأقل."
+  },
+  "Code not changed.": {
+    "fr": "Code non modifié.",
+    "en": "Code not changed.",
+    "ar": "لم يتم تغيير الرمز."
+  },
+  "Code not saved.": {
+    "fr": "Code non enregistré.",
+    "en": "Code not saved.",
+    "ar": "لم يتم حفظ الرمز."
+  },
+  "Confirm": {
+    "fr": "Valider",
+    "en": "Confirm",
+    "ar": "تأكيد"
+  },
+  "Confirm the code": {
+    "fr": "Confirmez le code",
+    "en": "Confirm the code",
+    "ar": "أكّد الرمز"
+  },
+  "Confirmation": {
+    "fr": "Confirmation",
+    "en": "Confirmation",
+    "ar": "التأكيد"
+  },
+  "Create your unlock code": {
+    "fr": "Créez votre code de déverrouillage",
+    "en": "Create your unlock code",
+    "ar": "أنشئ رمز فتح القفل"
+  },
+  "Current code": {
+    "fr": "Code actuel",
+    "en": "Current code",
+    "ar": "الرمز الحالي"
+  },
+  "Each person receives an e-mail with their own username and the sign-in address. No password is ever sent.": {
+    "fr": "Chaque personne reçoit un e-mail avec son propre nom d’utilisateur et l’adresse de connexion. Aucun mot de passe n’est jamais envoyé.",
+    "en": "Each person receives an e-mail with their own username and the sign-in address. No password is ever sent.",
+    "ar": "يتلقى كل شخص بريدًا إلكترونيًا يتضمن اسم المستخدم الخاص به وعنوان تسجيل الدخول. لا تُرسل أي كلمة مرور أبدًا."
+  },
+  "Enter your code to continue.": {
+    "fr": "Saisissez votre code pour continuer.",
+    "en": "Enter your code to continue.",
+    "ar": "أدخل رمزك للمتابعة."
+  },
+  "Enter your phone number. You can then sign in with this number and your password.": {
+    "fr": "Indiquez votre numéro de téléphone. Vous pourrez ensuite vous connecter avec ce numéro et votre mot de passe.",
+    "en": "Enter your phone number. You can then sign in with this number and your password.",
+    "ar": "أدخل رقم هاتفك. يمكنك بعد ذلك تسجيل الدخول بهذا الرقم وكلمة مرورك."
+  },
+  "Failed": {
+    "fr": "Échec",
+    "en": "Failed",
+    "ar": "فشل"
+  },
+  "Finished: {0} e-mail(s) sent, {1} failed.": {
+    "fr": "Terminé : {0} e-mail(s) envoyé(s), {1} en échec.",
+    "en": "Finished: {0} e-mail(s) sent, {1} failed.",
+    "ar": "انتهى: أُرسلت {0} رسالة، وفشلت {1}."
+  },
+  "Forgotten code? Sign in again with the password": {
+    "fr": "Code oublié ? Se reconnecter avec le mot de passe",
+    "en": "Forgotten code? Sign in again with the password",
+    "ar": "نسيت الرمز؟ سجّل الدخول مجددًا بكلمة المرور"
+  },
+  "Incorrect code.": {
+    "fr": "Code incorrect.",
+    "en": "Incorrect code.",
+    "ar": "رمز غير صحيح."
+  },
+  "Lock after": {
+    "fr": "Verrouiller après",
+    "en": "Lock after",
+    "ar": "القفل بعد"
+  },
+  "New code": {
+    "fr": "Nouveau code",
+    "en": "New code",
+    "ar": "رمز جديد"
+  },
+  "New code saved.": {
+    "fr": "Nouveau code enregistré.",
+    "en": "New code saved.",
+    "ar": "تم حفظ الرمز الجديد."
+  },
+  "No Internet connection. Try again as soon as the network is back.": {
+    "fr": "Pas de connexion Internet. Réessayez dès que le réseau revient.",
+    "en": "No Internet connection. Try again as soon as the network is back.",
+    "ar": "لا يوجد اتصال بالإنترنت. أعد المحاولة عند عودة الشبكة."
+  },
+  "Number not saved.": {
+    "fr": "Numéro non enregistré.",
+    "en": "Number not saved.",
+    "ar": "لم يتم حفظ الرقم."
+  },
+  "Open your authenticator app and type the 6-digit code shown for As Sakina.": {
+    "fr": "Ouvrez votre application d’authentification et saisissez le code à 6 chiffres affiché pour As Sakina.",
+    "en": "Open your authenticator app and type the 6-digit code shown for As Sakina.",
+    "ar": "افتح تطبيق المصادقة وأدخل الرمز المكوّن من 6 أرقام الظاهر لـ As Sakina."
+  },
+  "Phone (to sign in with it)": {
+    "fr": "Téléphone (pour se connecter avec)",
+    "en": "Phone (to sign in with it)",
+    "ar": "الهاتف (لتسجيل الدخول به)"
+  },
+  "Phone number": {
+    "fr": "Numéro de téléphone",
+    "en": "Phone number",
+    "ar": "رقم الهاتف"
+  },
+  "Roles *": {
+    "fr": "Rôles *",
+    "en": "Roles *",
+    "ar": "الأدوار *"
+  },
+  "Save the code": {
+    "fr": "Enregistrer le code",
+    "en": "Save the code",
+    "ar": "حفظ الرمز"
+  },
+  "Send each person their username": {
+    "fr": "Envoyer à chacun son nom d’utilisateur",
+    "en": "Send each person their username",
+    "ar": "إرسال اسم المستخدم لكل شخص"
+  },
+  "Send the username by e-mail": {
+    "fr": "Envoyer le nom d’utilisateur par e-mail",
+    "en": "Send the username by e-mail",
+    "ar": "إرسال اسم المستخدم بالبريد الإلكتروني"
+  },
+  "Send the username by e-mail to {0}": {
+    "fr": "Envoyer le nom d’utilisateur par e-mail à {0}",
+    "en": "Send the username by e-mail to {0}",
+    "ar": "إرسال اسم المستخدم بالبريد الإلكتروني إلى {0}"
+  },
+  "Send to {0}": {
+    "fr": "Envoyer à {0}",
+    "en": "Send to {0}",
+    "ar": "إرسال إلى {0}"
+  },
+  "Send to {0} person(s)": {
+    "fr": "Envoyer à {0} personne(s)",
+    "en": "Send to {0} person(s)",
+    "ar": "إرسال إلى {0} شخص"
+  },
+  "Send usernames": {
+    "fr": "Envoyer les identifiants",
+    "en": "Send usernames",
+    "ar": "إرسال أسماء المستخدمين"
+  },
+  "Send {0} person(s) an e-mail with their username?": {
+    "fr": "Envoyer à {0} personne(s) un e-mail avec son nom d’utilisateur ?",
+    "en": "Send {0} person(s) an e-mail with their username?",
+    "ar": "إرسال بريد إلكتروني باسم المستخدم إلى {0} شخص؟"
+  },
+  "Sending impossible.": {
+    "fr": "Envoi impossible.",
+    "en": "Sending impossible.",
+    "ar": "تعذّر الإرسال."
+  },
+  "Sending: {0} / {1}… Keep this window open.": {
+    "fr": "Envoi en cours : {0} / {1}… Gardez cette fenêtre ouverte.",
+    "en": "Sending: {0} / {1}… Keep this window open.",
+    "ar": "جارٍ الإرسال: {0} / {1}… أبقِ هذه النافذة مفتوحة."
+  },
+  "Sent": {
+    "fr": "Envoyé",
+    "en": "Sent",
+    "ar": "أُرسل"
+  },
+  "Setting for this device only. After 30 days without use, the session closes and the password is asked again.": {
+    "fr": "Réglage propre à cet appareil. Sans utilisation pendant 30 jours, la session se ferme et le mot de passe est redemandé.",
+    "en": "Setting for this device only. After 30 days without use, the session closes and the password is asked again.",
+    "ar": "إعداد خاص بهذا الجهاز. بعد 30 يومًا دون استخدام تُغلق الجلسة وتُطلب كلمة المرور من جديد."
+  },
+  "Sign out of all devices": {
+    "fr": "Déconnecter de tous les appareils",
+    "en": "Sign out of all devices",
+    "ar": "تسجيل الخروج من جميع الأجهزة"
+  },
+  "Sign {0} out of all devices": {
+    "fr": "Déconnecter {0} de tous les appareils",
+    "en": "Sign {0} out of all devices",
+    "ar": "تسجيل خروج {0} من جميع الأجهزة"
+  },
+  "Sign {0} out of all their devices? They will have to sign in again with their password.": {
+    "fr": "Déconnecter {0} de tous ses appareils ? La personne devra se reconnecter avec son mot de passe.",
+    "en": "Sign {0} out of all their devices? They will have to sign in again with their password.",
+    "ar": "تسجيل خروج {0} من جميع أجهزته؟ سيتعين عليه تسجيل الدخول من جديد بكلمة المرور."
+  },
+  "The two codes are not identical.": {
+    "fr": "Les deux codes ne sont pas identiques.",
+    "en": "The two codes are not identical.",
+    "ar": "الرمزان غير متطابقين."
+  },
+  "The two new codes are not identical.": {
+    "fr": "Les deux nouveaux codes ne sont pas identiques.",
+    "en": "The two new codes are not identical.",
+    "ar": "الرمزان الجديدان غير متطابقين."
+  },
+  "The username could not be sent by e-mail.": {
+    "fr": "Le nom d’utilisateur n’a pas pu être envoyé par e-mail.",
+    "en": "The username could not be sent by e-mail.",
+    "ar": "تعذّر إرسال اسم المستخدم بالبريد الإلكتروني."
+  },
+  "The username was sent by e-mail (never the password).": {
+    "fr": "Le nom d’utilisateur a été envoyé par e-mail (jamais le mot de passe).",
+    "en": "The username was sent by e-mail (never the password).",
+    "ar": "أُرسل اسم المستخدم بالبريد الإلكتروني (وليس كلمة المرور أبدًا)."
+  },
+  "Uncheck all": {
+    "fr": "Tout décocher",
+    "en": "Uncheck all",
+    "ar": "إلغاء تحديد الكل"
+  },
+  "Unlock": {
+    "fr": "Déverrouiller",
+    "en": "Unlock",
+    "ar": "فتح القفل"
+  },
+  "Unlock code": {
+    "fr": "Code de déverrouillage",
+    "en": "Unlock code",
+    "ar": "رمز فتح القفل"
+  },
+  "Use another account": {
+    "fr": "Utiliser un autre compte",
+    "en": "Use another account",
+    "ar": "استخدام حساب آخر"
+  },
+  "Username or phone number": {
+    "fr": "Nom d’utilisateur ou numéro de téléphone",
+    "en": "Username or phone number",
+    "ar": "اسم المستخدم أو رقم الهاتف"
+  },
+  "Verification code": {
+    "fr": "Code de vérification",
+    "en": "Verification code",
+    "ar": "رمز التحقق"
+  },
+  "When the application is not used for a few minutes, it locks itself. This 4 to 6 digit code reopens it without typing your password again.": {
+    "fr": "Quand l’application n’est pas utilisée pendant quelques minutes, elle se verrouille. Ce code de 4 à 6 chiffres la rouvre sans retaper votre mot de passe.",
+    "en": "When the application is not used for a few minutes, it locks itself. This 4 to 6 digit code reopens it without typing your password again.",
+    "ar": "عندما لا يُستخدم التطبيق لبضع دقائق يُقفل تلقائيًا. هذا الرمز المكوّن من 4 إلى 6 أرقام يعيد فتحه دون إعادة كتابة كلمة المرور."
+  },
+  "Your phone number": {
+    "fr": "Votre numéro de téléphone",
+    "en": "Your phone number",
+    "ar": "رقم هاتفك"
+  },
+  "Your username or 77 123 45 67": {
+    "fr": "Votre identifiant ou 77 123 45 67",
+    "en": "Your username or 77 123 45 67",
+    "ar": "اسم المستخدم أو 77 123 45 67"
+  },
+  "{0} account(s) with an e-mail address": {
+    "fr": "{0} compte(s) avec une adresse e-mail",
+    "en": "{0} account(s) with an e-mail address",
+    "ar": "{0} حساب لديه عنوان بريد إلكتروني"
+  },
+  "{0} account(s) without an e-mail address: tell them another way": {
+    "fr": "{0} compte(s) sans adresse e-mail : à prévenir autrement (WhatsApp, en main propre)",
+    "en": "{0} account(s) without an e-mail address: tell them another way",
+    "ar": "{0} حساب دون عنوان بريد إلكتروني: يجب إبلاغهم بطريقة أخرى"
+  },
+  "{0} min without use": {
+    "fr": "{0} min sans utilisation",
+    "en": "{0} min without use",
+    "ar": "{0} دقيقة دون استخدام"
+  },
+  "{0} was signed out of all devices ({1} open session(s) closed).": {
+    "fr": "{0} a été déconnecté(e) de tous ses appareils ({1} session(s) ouverte(s) fermée(s)).",
+    "en": "{0} was signed out of all devices ({1} open session(s) closed).",
+    "ar": "تم تسجيل خروج {0} من جميع الأجهزة (أُغلقت {1} جلسة مفتوحة)."
+  },
+  "{0}, enter your code to continue.": {
+    "fr": "{0}, saisissez votre code pour continuer.",
+    "en": "{0}, enter your code to continue.",
+    "ar": "{0}، أدخل رمزك للمتابعة."
+  },
+  "The code must have 4 to 6 digits.": {
+    "fr": "Le code doit contenir 4 à 6 chiffres.",
+    "en": "The code must have 4 to 6 digits.",
+    "ar": "يجب أن يتكون الرمز من 4 إلى 6 أرقام."
+  },
+  "This code is too easy to guess (identical or consecutive digits).": {
+    "fr": "Ce code est trop facile à deviner (chiffres identiques ou qui se suivent).",
+    "en": "This code is too easy to guess (identical or consecutive digits).",
+    "ar": "هذا الرمز سهل التخمين جدًا (أرقام متطابقة أو متتالية)."
+  },
+  "Enter your current code, or sign in again with your password to choose a new one.": {
+    "fr": "Saisissez votre code actuel, ou reconnectez-vous avec votre mot de passe pour en choisir un nouveau.",
+    "en": "Enter your current code, or sign in again with your password to choose a new one.",
+    "ar": "أدخل رمزك الحالي، أو سجّل الدخول مجددًا بكلمة المرور لاختيار رمز جديد."
+  },
+  "Too many incorrect codes. Sign in again with your password.": {
+    "fr": "Trop de codes incorrects. Reconnectez-vous avec votre mot de passe.",
+    "en": "Too many incorrect codes. Sign in again with your password.",
+    "ar": "عدد كبير من الرموز الخاطئة. سجّل الدخول مجددًا بكلمة المرور."
+  },
+  "Invalid number. Example: 77 123 45 67.": {
+    "fr": "Numéro invalide. Exemple : 77 123 45 67.",
+    "en": "Invalid number. Example: 77 123 45 67.",
+    "ar": "رقم غير صالح. مثال: 77 123 45 67."
+  },
+  "This number is already used by another account. Contact the administration.": {
+    "fr": "Ce numéro est déjà utilisé par un autre compte. Contactez l’administration.",
+    "en": "This number is already used by another account. Contact the administration.",
+    "ar": "هذا الرقم مستخدم من حساب آخر. تواصل مع الإدارة."
+  },
+  "This phone number is already used by another account.": {
+    "fr": "Ce numéro de téléphone est déjà utilisé par un autre compte.",
+    "en": "This phone number is already used by another account.",
+    "ar": "رقم الهاتف هذا مستخدم من حساب آخر."
+  },
+  "Invalid phone number. Example: 77 123 45 67.": {
+    "fr": "Numéro de téléphone invalide. Exemple : 77 123 45 67.",
+    "en": "Invalid phone number. Example: 77 123 45 67.",
+    "ar": "رقم هاتف غير صالح. مثال: 77 123 45 67."
+  },
+  "Choose at least one valid role.": {
+    "fr": "Choisissez au moins un rôle valide.",
+    "en": "Choose at least one valid role.",
+    "ar": "اختر دورًا صالحًا واحدًا على الأقل."
+  },
+  "Use the “Sign out” button to close your own session.": {
+    "fr": "Utilisez le bouton « Déconnexion » pour fermer votre propre session.",
+    "en": "Use the “Sign out” button to close your own session.",
+    "ar": "استخدم زر «تسجيل الخروج» لإغلاق جلستك."
+  },
+  "E-mail service unavailable.": {
+    "fr": "Service e-mail indisponible.",
+    "en": "E-mail service unavailable.",
+    "ar": "خدمة البريد الإلكتروني غير متاحة."
+  },
+  "Account not found in the application. Sign in again.": {
+    "fr": "Compte introuvable dans l’application. Reconnectez-vous.",
+    "en": "Account not found in the application. Sign in again.",
+    "ar": "الحساب غير موجود في التطبيق. سجّل الدخول مجددًا."
   }
 }

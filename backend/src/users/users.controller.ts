@@ -25,6 +25,21 @@ export class UsersController {
     return this.usersService.create(body);
   }
 
+  @Get('username-recipients')
+  usernameRecipients() {
+    return this.usersService.usernameRecipients();
+  }
+
+  @Post(':id/send-username')
+  sendUsername(@Param('id') id: string, @CurrentUser() actor: any) {
+    return this.usersService.sendUsername(id, 'reminder', actor);
+  }
+
+  @Post(':id/logout')
+  logout(@Param('id') id: string, @CurrentUser() actor: any) {
+    return this.usersService.logout(id, actor);
+  }
+
   @Post('me/password')
   @Roles()
   changeOwnPassword(@CurrentUser() actor: any, @Body() body: { currentPassword: string; newPassword: string; totp?: string }) {
@@ -63,7 +78,7 @@ export class UsersController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() body: { email: string; firstName: string; lastName: string; role: string }, @CurrentUser() actor: any) {
+  update(@Param('id') id: string, @Body() body: { email: string; firstName: string; lastName: string; role?: string; roles?: string[]; phone?: string }, @CurrentUser() actor: any) {
     return this.usersService.update(id, body, actor.userId);
   }
 

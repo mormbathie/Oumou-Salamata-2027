@@ -73,8 +73,20 @@ model AccountProfile {
   updatedAt DateTime @updatedAt
 }
 
+// Unlock code of an account (application lock after a few minutes without use). Only a scrypt hash is kept.
+model AccountPin {
+  id         String    @id @default(uuid())
+  keycloakId String    @unique
+  user       User      @relation(fields: [keycloakId], references: [keycloakId], onDelete: Cascade)
+  hash       String
+  failures   Int       @default(0)
+  signedInAt DateTime?
+  updatedAt  DateTime  @updatedAt
+}
+
 model User {
   profile AccountProfile?
+  pin     AccountPin?
   id          String   @id @default(uuid())
   keycloakId  String?  @unique
   email       String   @unique
@@ -82,6 +94,8 @@ model User {
   firstName   String
   lastName    String
   role        Role     @default(ENSEIGNANT)
+  // Every application role of the account (Keycloak stays the reference); `role` is the main one.
+  roles       String[] @default([])
   phone       String?
   mustChangePassword Boolean @default(false)
   createdAt   DateTime @default(now())

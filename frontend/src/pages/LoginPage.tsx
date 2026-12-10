@@ -14,6 +14,8 @@ export const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [totp, setTotp] = useState('');
+  // Second step, only for an account with an authenticator app: the code is asked after the password.
+  const [needsCode, setNeedsCode] = useState(false);
   const [recovery, setRecovery] = useState(false);
   const [email, setEmail] = useState('');
   const [notice, setNotice] = useState('');
@@ -29,9 +31,11 @@ export const LoginPage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      await directLogin(username, password, totp);
+      await directLogin(username, password, needsCode ? totp : undefined);
       navigate(returnTo || (user?.roles?.includes('PARENT') ? '/students' : '/'), { replace: true });
     } catch (err: any) {
+      if (err.code === 'TOTP_REQUIRED') { setNeedsCode(true); setTotp(''); return; }
+      if (needsCode) setTotp('');
       setError(err.code === 'PASSWORD_UPDATE_REQUIRED'
         ? t('Your temporary password must be changed. Please contact an administrator.')
         : err.message || t('Sign-in failed.'));
@@ -73,11 +77,22 @@ export const LoginPage: React.FC = () => {
             <label className="block text-sm">{t('Email address')}<input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-1 w-full rounded-xl border p-3" /></label>
             <button disabled={loading} className="w-full rounded-xl bg-emerald-600 p-3 font-bold text-white">{t('Send reset link')}</button>
             <p className="text-xs text-slate-500">{t('The link expires after 15 minutes. Check your spam folder too.')}</p>
+          </form> : needsCode ? <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+            <h2 className="text-base font-bold text-slate-800">{t('Verification code')}</h2>
+            <p className="text-slate-600">{t('Open your authenticator app and type the 6-digit code shown for As Sakina.')}</p>
+            <input aria-label={t('Verification code')} value={totp} onChange={e => setTotp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" autoFocus
+              required pattern="[0-9]{6}" maxLength={6} dir="ltr" className="w-full rounded-xl border border-slate-200 p-3 text-center text-2xl tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" disabled={loading || totp.length !== 6}
+              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center space-x-2 shadow-lg shadow-emerald-700/25 transition disabled:opacity-50">
+              <KeyRound className="w-4 h-4" />
+              <span>{loading ? t('Signing in…') : t('Confirm')}</span>
+            </button>
+            <button type="button" onClick={() => { setNeedsCode(false); setTotp(''); setPassword(''); setError(''); }} className="w-full text-sm text-slate-500 underline">{t('Use another account')}</button>
           </form> : <form onSubmit={handleSubmit} className="space-y-4 text-sm">
             <div>
-              <label htmlFor="username" className="font-semibold text-slate-700 block mb-1">{t('Username')}</label>
-              <input id="username" type="text" autoComplete="username" required value={username}
-                onChange={(event) => setUsername(event.target.value)} placeholder={t('Your username')}
+              <label htmlFor="username" className="font-semibold text-slate-700 block mb-1">{t('Username or phone number')}</label>
+              <input id="username" type="text" autoComplete="username" autoCapitalize="none" required value={username}
+                onChange={(event) => setUsername(event.target.value)} placeholder={t('Your username or 77 123 45 67')}
                 className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800" />
             </div>
             <div>
@@ -86,14 +101,13 @@ export const LoginPage: React.FC = () => {
                 onChange={(event) => setPassword(event.target.value)} placeholder={t('Your password')}
                 className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none text-slate-800" />
             </div>
-            <label className="block font-semibold text-slate-700">{t('Authenticator code (if enabled)')}<input value={totp} onChange={e => setTotp(e.target.value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} className="mt-1 w-full rounded-xl border p-3" /></label>
             <button type="submit" disabled={loading || initializing}
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold flex items-center justify-center space-x-2 shadow-lg shadow-emerald-700/25 transition disabled:opacity-50">
               <KeyRound className="w-4 h-4" />
               <span>{loading ? t('Signing in…') : t('Sign in')}</span>
             </button>
           </form>}
-          <button type="button" onClick={() => { setRecovery(!recovery); setError(''); setNotice(''); }} className="mt-4 text-sm font-semibold text-emerald-700">{recovery ? t('Back to sign in') : t('Forgot password?')}</button>
+          <button type="button" onClick={() => { setRecovery(!recovery); setNeedsCode(false); setError(''); setNotice(''); }} className="mt-4 text-sm font-semibold text-emerald-700">{recovery ? t('Back to sign in') : t('Forgot password?')}</button>
           <p className="mt-4 rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-slate-600">
             {t('First sign-in: change your temporary password in your profile after signing in.')}
           </p>

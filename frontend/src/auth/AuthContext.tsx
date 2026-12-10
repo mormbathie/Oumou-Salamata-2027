@@ -1,6 +1,7 @@
 import { t, translateMessage } from "../i18n/index";
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { clearSession, refreshAccessToken, tokenExpiresSoon } from './session';
+import { startUnlockedSession } from './appLock';
 
 export interface AuthUser {
   userId?: string;
@@ -120,7 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      if (body.code === 'PASSWORD_UPDATE_REQUIRED') {
+      if (body.code === 'PASSWORD_UPDATE_REQUIRED' || body.code === 'TOTP_REQUIRED') {
         throw Object.assign(new Error(body.message), { code: body.code });
       }
       const message = Array.isArray(body.message) ? body.message.join(', ') : body.message;
@@ -143,6 +144,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('token', data.access_token);
     localStorage.setItem('user', JSON.stringify(profile));
     localStorage.removeItem('dev_role');
+    startUnlockedSession();
     setToken(data.access_token);
     setUser(profile);
     setAuthenticated(true);

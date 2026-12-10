@@ -40,7 +40,10 @@ export const StudentsPage: React.FC = () => {
   const admin = roles.includes('ADMIN');
   const manager = roles.includes('ADMIN') || roles.includes('DIRECTEUR');
   const canRegister = manager || roles.includes('COMPTABLE');
-  const canSeeFinances = manager || (!roles.includes('ENSEIGNANT') && (roles.includes('COMPTABLE') || roles.includes('PARENT')));
+  const canSeeFinances = manager || roles.includes('COMPTABLE') || (!roles.includes('ENSEIGNANT') && roles.includes('PARENT'));
+  // Families' names and phone numbers are for the administration (admin, director, accountant) only.
+  const familiesVisible = !roles.includes('ENSEIGNANT') || roles.some((role) => ['ADMIN', 'DIRECTEUR', 'COMPTABLE'].includes(role));
+  const columns = 5 + (canSeeFinances ? 1 : 0) + (familiesVisible ? 1 : 0);
   const parentPortal = roles.includes('PARENT') && !roles.some((role) => ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT'].includes(role));
 
   const [deletion, setDeletion] = useState<any>(null);
@@ -386,7 +389,7 @@ export const StudentsPage: React.FC = () => {
           const balance = student.invoices?.reduce((sum: number, inv: any) => sum + inv.balance, 0) || 0;
           return <article key={student.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
             <div className="flex items-start gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 font-bold text-emerald-800">{student.firstName?.[0]}{student.lastName?.[0]}</div><div className="min-w-0 flex-1"><h3 className="break-words text-sm font-bold text-slate-900"><span className="mr-1.5 text-xs font-semibold text-slate-400">{firstIndex + index + 1}.</span>{student.firstName} {student.lastName}{student.departure && <span className="ml-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{t("A quitté l’établissement")}</span>}</h3><p className="mt-1 break-all font-mono text-xs text-emerald-700">{student.matricule}</p><p className="mt-1 text-xs text-slate-500">{classroom?.name || t('Unassigned')} · {t(student.gender === 'MALE' ? 'Boy' : 'Girl')}</p></div></div>
-            <div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">{t('Parent / guardian')}</p><p className="mt-1 text-sm font-medium text-slate-800">{student.parent ? `${student.parent.firstName} ${student.parent.lastName}` : t('Not provided')}</p>{student.parent?.phone && <a href={`tel:${student.parent.phone.replace(/[^+0-9]/g, '')}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-700">{student.parent.phone}</a>}</div>
+            {(familiesVisible || student.parent) && <div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">{t('Parent / guardian')}</p><p className="mt-1 text-sm font-medium text-slate-800">{student.parent ? `${student.parent.firstName} ${student.parent.lastName}` : t('Not provided')}</p>{student.parent?.phone && <a href={`tel:${student.parent.phone.replace(/[^+0-9]/g, '')}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-emerald-700">{student.parent.phone}</a>}</div>}
             <div className="mt-3 flex items-center justify-between gap-2">{canSeeFinances ? <span className={`rounded-full px-2.5 py-1.5 text-xs font-medium ${balance > 0 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>{balance > 0 ? `${t('Solde global :')} ${balance.toLocaleString()} ${t('F')}` : t('Paid up')}</span> : <span />}<button onClick={() => void handleOpenDetails(student.id)} className="flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white"><Eye className="h-4 w-4" />{t('Dossier')}</button></div>{canSeeFinances&&<StudentPaymentStatus invoices={student.invoices}/>}
           </article>;
         })}
@@ -396,11 +399,11 @@ export const StudentsPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[800px] text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 font-semibold uppercase tracking-wider text-slate-600"><tr>
-              <th className="w-12 py-3.5 pl-5 pr-1 text-right">{t("N°")}</th><th className="px-4 py-3.5">{t("Student ID & name")}</th><th className="px-4 py-3.5">{t("Class")}</th><th className="px-4 py-3.5">{t("Gender")}</th><th className="px-4 py-3.5">{t("Parent / guardian")}</th>{canSeeFinances && <th className="px-4 py-3.5">{t("Financial status")}</th>}<th className="px-5 py-3.5 text-right">{t("Actions")}</th>
+              <th className="w-12 py-3.5 pl-5 pr-1 text-right">{t("N°")}</th><th className="px-4 py-3.5">{t("Student ID & name")}</th><th className="px-4 py-3.5">{t("Class")}</th><th className="px-4 py-3.5">{t("Gender")}</th>{familiesVisible && <th className="px-4 py-3.5">{t("Parent / guardian")}</th>}{canSeeFinances && <th className="px-4 py-3.5">{t("Financial status")}</th>}<th className="px-5 py-3.5 text-right">{t("Actions")}</th>
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={canSeeFinances ? 7 : 6} className="p-8 text-center text-slate-400">{t("Loading records…")}</td></tr>
-                : students.length === 0 ? <tr><td colSpan={canSeeFinances ? 7 : 6} className="p-8 text-center text-slate-400">{t("No students found.")}</td></tr>
+              {loading ? <tr><td colSpan={columns} className="p-8 text-center text-slate-400">{t("Loading records…")}</td></tr>
+                : students.length === 0 ? <tr><td colSpan={columns} className="p-8 text-center text-slate-400">{t("No students found.")}</td></tr>
                   : pageStudents.map((student, index) => {
                     const classroom = student.enrollments?.[0]?.classroom;
                     const balance = student.invoices?.reduce((total: number, invoice: any) => total + invoice.balance, 0) || 0;
@@ -409,7 +412,7 @@ export const StudentsPage: React.FC = () => {
                       <td className="px-4 py-3.5"><div className="flex items-center gap-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">{student.firstName?.[0]}{student.lastName?.[0]}</div><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-800">{student.firstName} {student.lastName}{student.departure && <span className="ml-2 rounded bg-amber-50 px-2 py-1 text-xs text-amber-800">{t("A quitté l’établissement")}</span>}</p><span className="inline-block rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[11px] text-emerald-700">{student.matricule}</span></div></div></td>
                       <td className="px-4 py-3.5"><span className="rounded-md bg-slate-100 px-2.5 py-1 font-semibold text-slate-700">{classroom?.name || t("Unassigned")}</span></td>
                       <td className="px-4 py-3.5 text-slate-600">{student.gender === 'MALE' ? t("Boy") : t("Girl")}</td>
-                      <td className="px-4 py-3.5">{student.parent ? <><p className="font-medium text-slate-700">{student.parent.firstName} {student.parent.lastName}</p><p className="text-[11px] text-slate-400">{student.parent.phone}</p></> : <span className="italic text-slate-400">{t("Not provided")}</span>}</td>
+                      {familiesVisible && <td className="px-4 py-3.5">{student.parent ? <><p className="font-medium text-slate-700">{student.parent.firstName} {student.parent.lastName}</p><p className="text-[11px] text-slate-400">{student.parent.phone}</p></> : <span className="italic text-slate-400">{t("Not provided")}</span>}</td>}
                       {canSeeFinances && <td className="px-4 py-3.5">{balance === 0 ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800"><CheckCircle2 className="h-3 w-3" />{t("Paid up")}</span> : <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-800"><AlertTriangle className="h-3 w-3" />{t("Solde global :")}{balance.toLocaleString()} {t("F")}</span>}<StudentPaymentStatus invoices={student.invoices}/></td>}
                       <td className="px-5 py-3.5 text-right"><button onClick={() => void handleOpenDetails(student.id)} className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200"><Eye className="h-3.5 w-3.5" /><span>{t("Dossier")}</span></button></td>
                     </tr>;

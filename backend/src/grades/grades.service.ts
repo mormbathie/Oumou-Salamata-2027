@@ -1,3 +1,4 @@
+import { seesFamilies } from '../auth/role-scope';
 import { ForbiddenException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Term } from '@prisma/client';
@@ -320,7 +321,7 @@ export class GradesService {
       where: { studentId, classroomId, term, academicYearId: yrId },
       include: {
         student: {
-          include: { parent: (await this.assignedClassIds(requester)) ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true } } : true },
+          include: { parent: !(await this.assignedClassIds(requester)) || seesFamilies(requester?.roles) }, // teachers do not see the family
         },
         classroom: {
           include: { teacher: true },

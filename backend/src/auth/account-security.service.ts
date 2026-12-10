@@ -1,6 +1,13 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+export const SESSION_LIFETIMES = {
+  ssoSessionIdleTimeout: 30 * 24 * 3600,
+  ssoSessionMaxLifespan: 90 * 24 * 3600,
+  clientSessionIdleTimeout: 30 * 24 * 3600,
+  clientSessionMaxLifespan: 90 * 24 * 3600,
+};
+
 @Injectable()
 export class AccountSecurityService {
   private readonly logger = new Logger(AccountSecurityService.name);
@@ -24,6 +31,18 @@ export class AccountSecurityService {
     });
     if (!response.ok) throw new ServiceUnavailableException('Impossible de réaliser cette opération.');
     return response.status === 204 ? undefined : response.json();
+  }
+
+  /**
+   * Sessions kept 30 days without use and 90 days at most (in between, the application locks itself and
+   * asks for the unlock code). Applied to the existing realm only when its values differ.
+   */
+  async ensureSessionLifetimes() {
+    const realm = await this.request('');
+    const changes = Object.fromEntries(Object.entries(SESSION_LIFETIMES).filter(([key, value]) => realm?.[key] !== value));
+    if (!Object.keys(changes).length) return false;
+    await this.request('', changes);
+    return true;
   }
 
   async smtpSettings(): Promise<Record<string, string>> {
@@ -60,6 +79,24 @@ export class AccountSecurityService {
       this.logger.warn('Password recovery request could not be processed.');
     }
     return reply;
+  }
+
+  /**
+   * Whether the account behind a sign-in identifier has an authenticator app, so the sign-in page asks
+   * for its code as a second step. Throttled per address; on any doubt answers false and the usual
+   * sign-in error applies.
+   */
+  async requiresOtp(identifier: string, ip: string) {
+    const value = String(identifier || '').trim().toLowerCase();
+    if (!value || value.length > 254 || !this.throttle('otp-check:' + ip, 40)) return false;
+    try {
+      const query = value.includes('@') ? `email=${encodeURIComponent(value)}` : `username=${encodeURIComponent(value)}`;
+      const users = await this.request(`/users?${query}&exact=true&max=2`);
+      const user = Array.isArray(users) && users.length === 1 && users[0].enabled ? users[0] : null;
+      return user ? (await this.status(user.id)).enabled : false;
+    } catch {
+      return false;
+    }
   }
 
   async status(id: string) {
