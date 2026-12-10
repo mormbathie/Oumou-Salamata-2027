@@ -14,11 +14,13 @@ import { FinanceControlService } from './finance-control.service';
 import { Module } from '@nestjs/common';
 import { FinancesService } from './finances.service';
 import { FinancesController } from './finances.controller';
+import { FamilyBillingController } from './family-billing.controller';
+import { FamilyBillingService } from './family-billing.service';
 
 @Module({
   imports: [AuthModule],
-  controllers: [DiscountsController, SuppliesController, RefundsController, FinancesController, FinanceControlController],
-  providers: [TuitionAutoScheduler, DiscountsService, TuitionBillingService,SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService],
+  controllers: [DiscountsController, SuppliesController, RefundsController, FinancesController, FamilyBillingController, FinanceControlController],
+  providers: [TuitionAutoScheduler, DiscountsService, TuitionBillingService,SuppliesService, RefundsService, RegistrationReportService, FinancesService, FinanceControlService, SchoolMailService, FamilyBillingService],
   exports: [FinancesService],
 })
 export class FinancesModule {}

@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, Logger, OnModuleDestroy, OnModuleInit,
 import { PushService } from './push.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { INBOX_CATEGORIES, InboxCategory, InboxEvent, inboxEvents } from './inbox-events';
-import { auditEvent, money } from './audit-events';
+import { auditEvent, money, GROUPED_PAYMENT_ACTIONS } from './audit-events';
 
 const ADMINISTRATION = ['ADMIN', 'DIRECTEUR'];
 const CURSOR_KEY = 'inbox.cursor';
@@ -173,7 +173,7 @@ export class InboxService implements OnModuleInit, OnModuleDestroy {
       // Payments recorded together are announced once, by their batch.
       const batched = new Set<string>();
       for (const row of audits) {
-        if (row.action !== 'PAYMENT_BATCH_SETTLED') continue;
+        if (!GROUPED_PAYMENT_ACTIONS.includes(row.action)) continue;
         try { (JSON.parse(row.details).payments || []).forEach((payment: { paymentId?: string }) => payment.paymentId && batched.add(payment.paymentId)); } catch { /* unreadable details: payments announced one by one */ }
       }
       events.push(...await this.paymentEvents(since, batched));

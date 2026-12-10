@@ -47,6 +47,8 @@ const SECURITY: Record<string, string> = {
 };
 // Announced otherwise (payments are grouped by the reader), or internal steps without interest.
 // Requests notify their own recipients when they are made, answered or withdrawn.
+/** Payments recorded together: announced once by their audit, never one by one. */
+export const GROUPED_PAYMENT_ACTIONS = ['PAYMENT_BATCH_SETTLED', 'FAMILY_PAYMENT_SETTLED', 'TUITION_YEAR_PAID'];
 const SILENT = new Set(['TUITION_AUTO_STARTED', 'REQUEST_CREATED', 'REQUEST_DECIDED', 'REQUEST_CANCELLED']);
 
 /** Turns a recorded business action into the notification of the accounts it concerns. */
@@ -72,7 +74,9 @@ export async function auditEvent(db: Db, audit: Audit): Promise<InboxEvent | nul
       const student = await pupil(db, audit.entityId);
       return { ...base, category: 'eleves', title: 'Départ d’un élève', body: `${student?.name || 'Élève'}${details.departedOn ? ` le ${String(details.departedOn).slice(0, 10)}` : ''}${by}.${why}`, link: '/refunds', userIds: await teachers(db, student?.classroomId) };
     }
-    case 'PAYMENT_BATCH_SETTLED': {
+    case 'PAYMENT_BATCH_SETTLED':
+    case 'FAMILY_PAYMENT_SETTLED':
+    case 'TUITION_YEAR_PAID': {
       const payments: { invoiceId: string; paymentNumber: string; amount: number }[] = Array.isArray(details.payments) ? details.payments : [];
       const invoices = await Promise.all(payments.map(row => invoicePupil(db, row.invoiceId)));
       const pupils = [...new Set(invoices.map(invoice => invoice?.pupil?.name).filter(Boolean))];

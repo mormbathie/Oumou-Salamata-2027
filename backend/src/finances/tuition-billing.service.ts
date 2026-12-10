@@ -50,6 +50,41 @@ export class TuitionBillingService {
   const approvalToken=createHash('sha256').update(JSON.stringify({classroomId:classroom.id,year:year.id,month:data.month,dueDate:data.dueDate,tariff:[priced.feeRevision,priced.feeTariff,classroom.registrationFee,classroom.monthlyTuition],fingerprints})).digest('hex');
   return {academicYearId:year.id,academicYear:year.name,classroomId:classroom.id,classroom:classroom.name,month:data.month,monthLabel:monthLabel(data.month),rows,counts,discountTotal:rows.filter(r=>r.reason==='CREATE').reduce((sum,r)=>sum+r.discountAmount,0),total:rows.filter(r=>r.reason==='CREATE').reduce((sum,r)=>sum+r.amount,0),approvalToken};
  }
+ /**
+  * The months still to bill for one pupil this school year, from `fromMonth` to the end of the year, decided by
+  * the same monthly plan as the automatic billing (amounts, discounts, the month included in the registration,
+  * exemptions). `create`: months to invoice now; `skipped`: nothing to bill (included, already invoiced, exempt…);
+  * `blocked`: months needing the office's review first, which stop a whole-year payment.
+  */
+ async studentYearPlan(tx:Prisma.TransactionClient,studentId:string,fromMonth:string){
+  const enrollment=await tx.enrollment.findFirst({where:{studentId,status:'REGISTERED',academicYear:{isCurrent:true}},include:{classroom:true,academicYear:true}});
+  if(!enrollment)throw new BadRequestException('L’élève n’est pas inscrit pour l’année en cours.');
+  const year=enrollment.academicYear;
+  const first=[fromMonth,year.startDate.toISOString().slice(0,7),enrollment.enrollmentDate.toISOString().slice(0,7)].sort().at(-1)!;
+  const last=year.endDate.toISOString().slice(0,7);
+  const months:string[]=[];
+  for(let [y,m]=first.split('-').map(Number),guard=0;guard<24;guard++){const key=`${y}-${String(m).padStart(2,'0')}`;if(key>last)break;months.push(key);m++;if(m>12){m=1;y++;}}
+  const create:any[]=[],skipped:any[]=[],blocked:any[]=[];
+  for(const month of months){
+   const plan=await this.plan(tx,{classroomId:enrollment.classroomId,academicYearId:year.id,month});
+   const row=plan.rows.find(r=>r.studentId===studentId);
+   if(!row)continue;
+   const line={month,label:plan.monthLabel,reason:row.reason,amount:row.amount,grossAmount:row.grossAmount,discountAmount:row.discountAmount,discountId:row.discountId};
+   if(row.reason==='CREATE')create.push(line);
+   else if(['DUPLICATE_REVIEW','UNKNOWN_BILLING_MONTH','UNKNOWN_INCLUDED_MONTH','INVALID_TARIFF'].includes(row.reason))blocked.push(line);
+   else skipped.push(line);
+  }
+  return {academicYearId:year.id,academicYear:year.name,classroomId:enrollment.classroomId,classroom:enrollment.classroom.name,create,skipped,blocked};
+ }
+ /** Creates one monthly invoice exactly as the monthly billing does (same title, due date on the 10th and discount fields). */
+ async createMonthInvoice(tx:Prisma.TransactionClient,plan:{academicYearId:string;classroom:string},studentId:string,line:{month:string;amount:number;grossAmount:number;discountAmount:number;discountId:string|null},author:{id:string;name:string;role:string}){
+  return tx.invoice.create({data:{
+   studentId,academicYearId:plan.academicYearId,billingMonth:line.month,type:'TUITION',category:'TUITION',
+   invoiceNumber:`FAC-${new Date().getUTCFullYear()}-${randomUUID().toUpperCase()}`,title:`Scolarité ${monthLabel(line.month)} - ${plan.classroom}`,
+   amount:line.amount,paidAmount:0,balance:line.amount,...(line.discountAmount?{grossAmount:line.grossAmount,discountAmount:line.discountAmount,discountId:line.discountId}:{}),dueDate:new Date(`${line.month}-10T00:00:00Z`),status:'UNPAID',
+   createdById:author.id,createdByName:author.name,createdByRole:author.role,
+  }});
+ }
  async preview(data:TuitionBatch){
   return this.prisma.$transaction(async tx=>{await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');return this.plan(tx,data);},{isolationLevel:'RepeatableRead'});
  }
