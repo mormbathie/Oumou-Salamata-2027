@@ -12,6 +12,7 @@ import { LanguageSelector } from './LanguageSelector';
 import { NotificationBell } from './NotificationBell';
 import { ChatWidget } from './ChatWidget';
 import { LiveProvider } from '../live/LiveContext';
+import { installBackButton, registerBackCloser } from '../live/backButton';
 import { roleLabel } from '../i18n';
 
 const roleNames = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
@@ -30,6 +31,9 @@ export const Layout: React.FC = () => {
     return !value;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // The phone's "back" button closes the open window or menu before leaving the page.
+  useEffect(() => installBackButton(), []);
+  useEffect(() => registerBackCloser('mobile-menu', () => setMobileMenuOpen(false)), []);
   const [yearName, setYearName] = useState(school.year.replace('/', ' - '));
   useEffect(() => { let active = true; const loadYear = () => { api.get('/classes/current-year').then(r => { if (active && r.data?.name) setYearName(r.data.name); }).catch(() => {}); }; loadYear(); window.addEventListener('academic-year-changed', loadYear); return () => { active = false; window.removeEventListener('academic-year-changed', loadYear); }; }, []);
   const activeRole = user?.roles?.find((role) => roleNames.includes(role.toUpperCase()))?.toUpperCase();
@@ -122,7 +126,7 @@ export const Layout: React.FC = () => {
           <div className="flex shrink-0 items-center gap-2"><NotificationBell tone="plain" /><LanguageSelector /><button onClick={() => navigate('/profile')} aria-label={t('My Profile')} className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold uppercase text-emerald-800"><ProfileAvatar fallback={user?.firstName?.[0] || user?.username?.[0] || 'U'} /></button></div>
         </header>
         <main ref={content} className="mobile-content hide-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto bg-slate-100/60 p-4 sm:p-6"><Outlet /></main>
-        {mobileMenuOpen && <section aria-label={t('Tous les modules')} className="mobile-modules absolute inset-x-0 z-40 overflow-y-auto bg-slate-50 p-4 md:hidden">
+        {mobileMenuOpen && <section data-back-layer="mobile-menu" aria-label={t('Tous les modules')} className="mobile-modules absolute inset-x-0 z-40 overflow-y-auto bg-slate-50 p-4 md:hidden">
           <div className="mb-5 flex items-center justify-between"><div><h2 className="text-xl font-bold text-slate-900">{t('Tous les modules')}</h2><p className="text-sm text-slate-500">{visibleRole} · {yearName}</p></div><button onClick={() => setMobileMenuOpen(false)} aria-label={t('Close menu')} className="rounded-xl border bg-white p-3"><X className="h-5 w-5" /></button></div>
           <nav aria-label={t('Tous les modules')} className="space-y-6">{groups.map(group=><section key={group.id} aria-labelledby={`mobile-category-${group.id}`}><h3 id={`mobile-category-${group.id}`} className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">{t(group.label)}</h3><div className="grid grid-cols-2 gap-3">{group.items.map(item=>{const Icon=item.icon; const visual=navigationVisuals[item.to as keyof typeof navigationVisuals]; return <NavLink key={item.to} to={item.to} end={item.to==='/'} onClick={()=>setMobileMenuOpen(false)} className={({isActive})=>`flex min-h-28 flex-col items-start justify-center gap-3 rounded-2xl border p-4 text-sm font-semibold ${isActive?'border-emerald-600 bg-emerald-50 text-emerald-900':'border-slate-200 bg-white text-slate-700'}`}><span className={`flex h-11 w-11 items-center justify-center rounded-xl border ${visual.light}`}><Icon className="h-6 w-6" strokeWidth={1.8}/></span><span>{item.label}</span></NavLink>;})}</div></section>)}</nav>
           <button onClick={handleLogout} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white text-sm font-semibold text-rose-700"><LogOut className="h-5 w-5" />{t('Sign out')}</button>

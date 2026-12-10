@@ -31,6 +31,7 @@ jobs:
       - run: npm ci
       - run: npm run test:pwa
       - run: npm run test:finances
+      - run: npm run test:back-button
       - run: npm run build
 
   backend:

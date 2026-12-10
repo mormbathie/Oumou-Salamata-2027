@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:pwa": "node test/pwa.test.mjs",
-    "test:finances": "node --test test/finances.test.mjs"
+    "test:finances": "node --test test/finances.test.mjs",
+    "test:back-button": "node --test test/back-button.test.mjs"
   },
   "dependencies": {
     "@zxing/browser": "0.1.5",

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MessageCircleMore, X } from 'lucide-react';
 import { useLive } from '../live/LiveContext';
+import { registerBackCloser } from '../live/backButton';
 import { ChatPanel } from '../pages/MessagesPage';
 import { t } from '../i18n/index';
 
@@ -11,6 +12,7 @@ export function ChatWidget() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => { if (pathname === '/messages') setOpen(false); }, [pathname]);
+  useEffect(() => (open ? registerBackCloser('chat-widget', () => setOpen(false)) : undefined), [open]);
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
@@ -21,7 +23,7 @@ export function ChatWidget() {
   if (pathname === '/messages') return null;
   const label = messages ? t('Messagerie : {0} conversation(s) non lue(s)', [messages]) : t('Messagerie');
   return <>
-    {open && <div role="region" aria-label={t('Messagerie')} className="fixed inset-x-2 bottom-[5.5rem] top-16 z-40 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/25 sm:inset-x-auto sm:end-5 sm:top-auto sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[380px] lg:bottom-24">
+    {open && <div data-back-layer="chat-widget" role="region" aria-label={t('Messagerie')} className="fixed inset-x-2 bottom-[5.5rem] top-16 z-40 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-black/25 sm:inset-x-auto sm:end-5 sm:top-auto sm:h-[min(600px,calc(100dvh-8rem))] sm:w-[380px] lg:bottom-24">
       <ChatPanel widget onClose={() => setOpen(false)} />
     </div>}
     <button type="button" onClick={() => setOpen(value => !value)} aria-label={open ? t('Fermer la messagerie') : label} title={open ? t('Fermer la messagerie') : label} aria-expanded={open}

@@ -4,6 +4,7 @@ import { ArrowLeft, Check, CheckCheck, LifeBuoy, LogOut, Maximize2, MessageSquar
 import { Link } from 'react-router-dom';
 import { chatApi, type ChatConversation, type ChatMessage, type Contact } from '../services/api';
 import { useLive } from '../live/LiveContext';
+import { registerBackCloser } from '../live/backButton';
 import { useAuth } from '../auth/AuthContext';
 import { locale, t, translateMessage } from '../i18n/index';
 
@@ -113,6 +114,8 @@ export function ChatPanel({ widget = false, onClose }: { widget?: boolean; onClo
 
   useEffect(() => { const query = window.matchMedia('(max-width: 1023px)'); const change = () => setWide(!query.matches); query.addEventListener('change', change); return () => query.removeEventListener('change', change); }, []);
   const open = useCallback((id: string) => { if (widget) setWidgetId(id); else setParams(id ? { c: id } : {}, { replace: !id }); setPanel(''); setError(''); }, [setParams, widget]);
+  // On a phone, "back" returns from a conversation to the list.
+  useEffect(() => (activeId && narrow ? registerBackCloser(widget ? 'chat-widget-thread' : 'chat-thread', () => open('')) : undefined), [activeId, narrow, open, widget]);
 
   const loadList = useCallback(async () => {
     try {
@@ -236,7 +239,7 @@ export function ChatPanel({ widget = false, onClose }: { widget?: boolean; onClo
     </ul>
   </section>;
 
-  const thread = <section aria-label={active ? t('Conversation : {0}', [shownTitle(active.title)]) : t('Conversation')} className={`min-h-0 min-w-0 flex-col bg-slate-50 ${activeId || !narrow ? 'flex' : 'hidden'}`}>
+  const thread = <section aria-label={active ? t('Conversation : {0}', [shownTitle(active.title)]) : t('Conversation')} data-back-layer={activeId && narrow ? (widget ? 'chat-widget-thread' : 'chat-thread') : undefined} className={`min-h-0 min-w-0 flex-col bg-slate-50 ${activeId || !narrow ? 'flex' : 'hidden'}`}>
     {!activeId ? <div className="m-auto max-w-sm p-8 text-center text-sm text-slate-500"><MessagesSquare className="mx-auto mb-3 h-10 w-10 text-emerald-600/60" />{t('Choisissez une conversation, ou commencez-en une : un message à une personne, un groupe, ou le support pour une question sur l’application.')}</div> : <>
       <header className={`flex items-center border-b border-slate-200 bg-white py-2.5 ${widget ? 'gap-1.5 px-2' : 'gap-3 px-3'}`}>
         {narrow && <button type="button" onClick={() => open('')} aria-label={t('Retour')} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"><ArrowLeft className="h-5 w-5" /></button>}

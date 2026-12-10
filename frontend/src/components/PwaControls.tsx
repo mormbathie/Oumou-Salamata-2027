@@ -56,9 +56,15 @@ export function PwaControls() {
     catch { setHelp(true); }
     finally { setPrompt(null); setInstalling(false); }
   };
+  // Always reloads once confirmed: the new version activates first if it is still waiting; if another tab
+  // already activated it, or the browser never confirms the switch, the page is reloaded anyway.
   const update = () => {
-    if (!waiting?.waiting || !window.confirm(t('Terminez vos opérations et enregistrez vos formulaires avant de mettre à jour. Recharger maintenant ?'))) return;
-    reloadRequested.current = true; waiting.waiting.postMessage({ type: 'SKIP_WAITING' });
+    if (!window.confirm(t('Terminez vos opérations et enregistrez vos formulaires avant de mettre à jour. Recharger maintenant ?'))) return;
+    reloadRequested.current = true;
+    const worker = waiting?.waiting;
+    if (!worker) { window.location.reload(); return; }
+    worker.postMessage({ type: 'SKIP_WAITING' });
+    window.setTimeout(() => window.location.reload(), 3000);
   };
   const canInstall = !installed && !dismissed && (prompt || ios);
   if (!offline && !waiting && !canInstall && !help) return null;
