@@ -8178,5 +8178,20 @@
     "fr": "Élève / parent",
     "en": "Pupil / parent",
     "ar": "التلميذ / ولي الأمر"
+  },
+  "Connexion interrompue : impossible de savoir si le paiement est arrivé. Vérifiez le réseau puis appuyez de nouveau sur « Confirmer » : il ne sera jamais compté deux fois.": {
+    "fr": "Connexion interrompue : impossible de savoir si le paiement est arrivé. Vérifiez le réseau puis appuyez de nouveau sur « Confirmer » : il ne sera jamais compté deux fois.",
+    "en": "Connection lost: we cannot tell whether the payment arrived. Check the network then press “Confirm” again: it will never be counted twice.",
+    "ar": "انقطع الاتصال: لا يمكن معرفة ما إذا وصلت الدفعة. تحقق من الشبكة ثم اضغط «تأكيد» مجددًا: لن تُحتسب مرتين أبدًا."
+  },
+  "Cette facture est entièrement payée. Fermez cette fenêtre : son reçu est disponible dans la liste.": {
+    "fr": "Cette facture est entièrement payée. Fermez cette fenêtre : son reçu est disponible dans la liste.",
+    "en": "This invoice is fully paid. Close this window: its receipt is in the list.",
+    "ar": "هذه الفاتورة مدفوعة بالكامل. أغلق هذه النافذة: وصلها متاح في القائمة."
+  },
+  "Cette facture est déjà entièrement payée. Actualisez la liste pour voir son reçu.": {
+    "fr": "Cette facture est déjà entièrement payée. Actualisez la liste pour voir son reçu.",
+    "en": "This invoice is already fully paid. Refresh the list to see its receipt.",
+    "ar": "هذه الفاتورة مدفوعة بالكامل مسبقًا. حدّث القائمة لرؤية وصلها."
   }
 }

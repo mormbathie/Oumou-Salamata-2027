@@ -148,6 +148,10 @@ export const FinancesPage: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<string>('CASH');
   const [paymentRef, setPaymentRef] = useState('');
   const [paymentNotes, setPaymentNotes] = useState('');
+  // One identifier per collection: a retry after a lost connection gets the receipt already recorded.
+  const [paymentRequestId, setPaymentRequestId] = useState('');
+  const [paying, setPaying] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
 
   // Batch Invoice Form
   const [batchClassId, setBatchClassId] = useState('');
@@ -220,13 +224,16 @@ export const FinancesPage: React.FC = () => {
     setPaymentAmount(inv.balance);
     setPaymentRef('');
     setPaymentNotes('');
+    setPaymentError('');
+    setPaymentRequestId(globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
     setShowPaymentModal(true);
   };
 
   const handleSubmitPayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedInvoice) return;
-
+    if (!selectedInvoice || paying) return;
+    setPaying(true);
+    setPaymentError('');
     try {
       const updatedInv = await financesApi.recordPayment({
         invoiceId: selectedInvoice.id,
@@ -234,6 +241,7 @@ export const FinancesPage: React.FC = () => {
         paymentMethod,
         reference: paymentRef,
         notes: paymentNotes,
+        clientRequestId: paymentRequestId,
       });
 
       setShowPaymentModal(false);
@@ -246,7 +254,18 @@ export const FinancesPage: React.FC = () => {
 
       loadFinances();
     } catch (err: any) {
-      alert(t("Payment error: {0}", [err.response?.data?.message || err.message]));
+      if (!err.response) {
+        // The payment may have arrived before the connection dropped: sending the same request again is safe.
+        setPaymentError(t('Connexion interrompue : impossible de savoir si le paiement est arrivé. Vérifiez le réseau puis appuyez de nouveau sur « Confirmer » : il ne sera jamais compté deux fois.'));
+      } else {
+        // The invoice changed meanwhile (paid at another desk…): show its real balance.
+        setPaymentError(t("Payment error: {0}", [translateMessage(err.response?.data?.message || err.message)]));
+        const fresh = await financesApi.getInvoice(selectedInvoice.id).catch(() => null);
+        if (fresh) { setSelectedInvoice(fresh); if (fresh.balance <= 0) setPaymentAmount(0); else if (Number(paymentAmount) > fresh.balance) setPaymentAmount(fresh.balance); }
+        void loadFinances();
+      }
+    } finally {
+      setPaying(false);
     }
   };
 
@@ -610,18 +629,21 @@ export const FinancesPage: React.FC = () => {
                 />
               </div>
 
+              {paymentError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{paymentError}</p>}
+              {selectedInvoice.balance <= 0 && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">{t('Cette facture est entièrement payée. Fermez cette fenêtre : son reçu est disponible dans la liste.')}</p>}
               <div className="pt-3 border-t border-slate-100 flex justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setShowPaymentModal(false)}
                   className="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg hover:bg-slate-50"
                 >
-                  {t("Cancel")}</button>
+                  {selectedInvoice.balance <= 0 ? t("Close") : t("Cancel")}</button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-md"
+                  disabled={paying || selectedInvoice.balance <= 0}
+                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-md disabled:opacity-50"
                 >
-                  {t("Confirmer l'encaissement")}</button>
+                  {paying ? t('Enregistrement…') : t("Confirmer l'encaissement")}</button>
               </div>
             </form>
           </div>

@@ -9,6 +9,17 @@ import { Prisma, InvoiceStatus, InvoiceType, PaymentMethod } from '@prisma/clien
 import { randomUUID } from 'node:crypto';
 import { ActingUser, actorStamp } from '../audit/actor';
 
+const PAYMENT_RESULT_INCLUDE = {
+  student: {
+    include: {
+      parent: true,
+      enrollments: { include: { classroom: true } },
+    },
+  },
+  payments: { orderBy: { paymentDate: 'desc' as const } },
+  academicYear: true,
+};
+
 @Injectable()
 export class FinancesService {
   constructor(private prisma: PrismaService) {}
@@ -115,8 +126,20 @@ export class FinancesService {
     reference?: string;
     notes?: string;
     paymentDate?: string | Date;
+    clientRequestId?: string;
   }, actor: ActingUser) {
     const author = actorStamp(actor);
+    const clientRequestId = typeof data.clientRequestId === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(data.clientRequestId) ? data.clientRequestId : undefined;
+    // The same collection sent again (connection lost before the answer, double tap) gets its receipt back.
+    const recorded = async (db: Prisma.TransactionClient | PrismaService = this.prisma) => {
+      if (!clientRequestId) return null;
+      const payment = await db.payment.findFirst({ where: { clientRequestId, invoiceId: data.invoiceId, cancelledAt: null } });
+      if (!payment) return null;
+      const invoice = await db.invoice.findUnique({ where: { id: payment.invoiceId }, include: PAYMENT_RESULT_INCLUDE });
+      return invoice ? { ...invoice, createdPayment: payment, alreadyRecorded: true } : null;
+    };
+    const previous = await recorded();
+    if (previous) return previous;
     const invoice = await this.prisma.invoice.findUnique({
       where: { id: data.invoiceId },
     });
@@ -133,15 +156,24 @@ export class FinancesService {
 
     if (invoice.cancelledAt) throw new BadRequestException('Cette facture est annulée.');
     if (data.amount > invoice.balance) {
-      throw new BadRequestException(
-        `Le montant (${data.amount}) dépasse le solde restant (${invoice.balance})`,
-      );
+      // The first copy may have been recorded a moment ago.
+      const justRecorded = await recorded();
+      if (justRecorded) return justRecorded;
+      throw new BadRequestException(invoice.balance <= 0
+        ? 'Cette facture est déjà entièrement payée. Actualisez la liste pour voir son reçu.'
+        : `Le montant (${data.amount}) dépasse le solde restant (${invoice.balance})`);
     }
 
     const year = new Date().getFullYear();
     const paymentNumber = 'REC-' + year + '-' + randomUUID().slice(0, 8).toUpperCase();
 
     return this.prisma.$transaction(async (tx) => {
+      if (clientRequestId) {
+        // Copies of one collection arriving together wait for each other; the later ones answer with the first.
+        await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${'PAYMENT-REQUEST:' + clientRequestId}))`);
+        const first = await recorded(tx);
+        if (first) return first;
+      }
       await openCashDay(tx, cashDay(data.paymentDate ? new Date(data.paymentDate) : new Date()));
       const updated = await tx.invoice.updateMany({
         where: { id: invoice.id, cancelledAt: null, balance: { gte: data.amount } },
@@ -167,19 +199,11 @@ export class FinancesService {
           receivedById: author.id,
           receivedByRole: author.role,
           notes: data.notes,
+          clientRequestId,
         },
       });
 
-      const include = {
-        student: {
-          include: {
-            parent: true,
-            enrollments: { include: { classroom: true } },
-          },
-        },
-        payments: { orderBy: { paymentDate: 'desc' as const } },
-        academicYear: true,
-      };
+      const include = PAYMENT_RESULT_INCLUDE;
       const updatedInvoice = await tx.invoice.findUnique({ where: { id: invoice.id }, include });
       if (!updatedInvoice) throw new NotFoundException('Facture introuvable après l’enregistrement du paiement.');
 
