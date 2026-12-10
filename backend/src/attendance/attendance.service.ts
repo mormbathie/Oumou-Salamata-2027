@@ -1,5 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { taughtBy } from '../auth/role-scope';
 import { AttendanceStatus } from '@prisma/client';
 import { ActingUser, actorStamp } from '../audit/actor';
 
@@ -26,7 +27,7 @@ export class AttendanceService {
     const roles: string[] = requester?.roles || [];
     if (!roles.includes('ENSEIGNANT') || roles.includes('ADMIN') || roles.includes('DIRECTEUR')) return;
     const assigned = requester?.email && await this.prisma.classroom.findFirst({
-      where: { id: classroomId, teacher: { is: { email: requester.email } } },
+      where: { id: classroomId, ...taughtBy(requester.email) },
       select: { id: true },
     });
     if (!assigned) throw new ForbiddenException('Cette classe ne vous est pas affectée.');
@@ -341,7 +342,7 @@ export class AttendanceService {
     const roles: string[] = requester?.roles || [];
     if (roles.includes('ENSEIGNANT') && !roles.includes('ADMIN') && !roles.includes('DIRECTEUR')) {
       const assigned = await this.prisma.classroom.findMany({
-        where: { teacher: { is: { email: requester.email } } }, select: { id: true },
+        where: taughtBy(requester.email), select: { id: true },
       });
       const ids = assigned.map((item) => item.id);
       if (params.classroomId && !ids.includes(params.classroomId)) {

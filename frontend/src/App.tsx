@@ -23,6 +23,7 @@ import { FinancesPage } from './pages/FinancesPage';
 import { GradesPage } from './pages/GradesPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { ClassesPage } from './pages/ClassesPage';
+import { ClassListsPage } from './pages/ClassListsPage';
 import { LoginPage } from './pages/LoginPage';
 import { UsersPage } from './pages/UsersPage';
 import { PasswordPage } from './pages/PasswordPage';
@@ -78,6 +79,7 @@ export const App: React.FC = () => (
           <Route path="attendance" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><AttendancePage /></RequireRoles>} />
           <Route path="attendance/scan" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t("Chargement du scanner…")}</div>}><AttendanceScanPage /></Suspense></RequireRoles>} />
           <Route path="classes" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassesPage /></RequireRoles>} />
+          <Route path="class-lists" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassListsPage /></RequireRoles>} />
           <Route path="users" element={<RequireRoles roles={['ADMIN']}><UsersPage /></RequireRoles>} />
           <Route path="fee-settings" element={<RequireRoles roles={['ADMIN','DIRECTEUR']}><FeeSettingsPage /></RequireRoles>} />
           <Route path="school-information" element={<SchoolInformationPage />} />

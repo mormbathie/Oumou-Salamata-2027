@@ -1,4 +1,5 @@
-import { seesFamilies, teacherOnly, withRole } from '../auth/role-scope';
+import { seesFamilies, taughtBy, teacherOnly, teaches, withRole } from '../auth/role-scope';
+import { ActingUser, actorStamp } from '../audit/actor';
 import { applyPolicy, priceClass, programId, readPolicy } from '../fee-settings/fee-policy';
 import { PROGRAMS, LEVELS, schoolFees, optionTariffs } from '../school/school-options';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
@@ -29,10 +30,11 @@ export class ClassesService {
     if (teacherOnly(roles, ['ADMIN', 'DIRECTEUR', 'COMPTABLE'])) {
       if (!requester.email) return [];
       const assignedClasses = await this.prisma.classroom.findMany({
-        where: { academicYear: { isCurrent: true }, teacher: { is: { email: requester.email } } },
+        where: { academicYear: { isCurrent: true }, ...taughtBy(requester.email) },
         include: {
           academicYear: true,
           teacher: { select: { id: true, firstName: true, lastName: true, email: true } },
+          coTeachers: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
           _count: { select: { enrollments: { where: { status: 'REGISTERED', student: { status: 'ACTIVE' } } } } },
         },
         orderBy: { level: 'asc' },
@@ -46,6 +48,7 @@ export class ClassesService {
         teacher: {
           select: { id: true, firstName: true, lastName: true, email: true },
         },
+        coTeachers: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
         _count: {
           select: { enrollments: { where: { status: 'REGISTERED', student: { status: 'ACTIVE' } } } },
         },
@@ -66,6 +69,7 @@ export class ClassesService {
       include: {
         academicYear: true,
         teacher: true,
+        coTeachers: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
         enrollments: {
           include: {
             student: {
@@ -82,7 +86,7 @@ export class ClassesService {
     if (!classroom) {
       throw new NotFoundException(`Classe avec l'ID ${id} non trouvée`);
     }
-    if (isTeacher && classroom.teacher?.email !== requester.email) {
+    if (isTeacher && !teaches(classroom, requester.email)) {
       throw new NotFoundException(`Classe avec l'ID ${id} non trouvée`);
     }
 
@@ -168,7 +172,7 @@ export class ClassesService {
     });
   }
 
-  async update(id: string, data: any) {
+  async update(id: string, data: any, actor?: ActingUser) {
     const classroom = await this.prisma.classroom.findUnique({ where: { id }, select: { id: true, academicYearId:true, registrationFee:true, monthlyTuition:true } });
     if (!classroom) throw new NotFoundException('Classe introuvable.');
     const policy=await readPolicy(this.prisma,classroom.academicYearId);
@@ -206,9 +210,33 @@ export class ClassesService {
       }
       update.teacherId = data.teacherId || null;
     }
-    return this.prisma.classroom.update({
-      where: { id },
-      data: update,
+    if (data.coTeacherIds === undefined) {
+      if (!update.teacherId) return this.prisma.classroom.update({ where: { id }, data: update });
+      // The new main teacher is no longer listed among the other teachers of the class.
+      return this.prisma.$transaction(async tx => {
+        await tx.classroomTeacher.deleteMany({ where: { classroomId: id, userId: update.teacherId } });
+        return tx.classroom.update({ where: { id }, data: update });
+      });
+    }
+    if (!Array.isArray(data.coTeacherIds) || data.coTeacherIds.length > 20 || data.coTeacherIds.some((value: unknown) => typeof value !== 'string' || !value)) {
+      throw new BadRequestException('Liste des professeurs invalide.');
+    }
+    const mainTeacher = data.teacherId !== undefined ? update.teacherId : (await this.prisma.classroom.findUnique({ where: { id }, select: { teacherId: true } }))?.teacherId;
+    const ids = [...new Set<string>(data.coTeacherIds)].filter(userId => userId !== mainTeacher);
+    const found = ids.length ? await this.prisma.user.count({ where: { id: { in: ids }, ...withRole('ENSEIGNANT') } }) : 0;
+    if (found !== ids.length) throw new BadRequestException('Un des professeurs est introuvable.');
+    const author = actorStamp(actor as ActingUser);
+    return this.prisma.$transaction(async tx => {
+      const before = await tx.classroomTeacher.findMany({ where: { classroomId: id }, select: { userId: true } });
+      await tx.classroomTeacher.deleteMany({ where: { classroomId: id, userId: { notIn: ids } } });
+      await tx.classroomTeacher.createMany({ data: ids.map(userId => ({ classroomId: id, userId })), skipDuplicates: true });
+      const saved = await tx.classroom.update({ where: { id }, data: update });
+      const previous = before.map(row => row.userId);
+      const added = ids.filter(userId => !previous.includes(userId)), removed = previous.filter(userId => !ids.includes(userId));
+      if (added.length || removed.length) {
+        await tx.businessAudit.create({ data: { action: 'CLASS_TEACHERS_CHANGED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, details: JSON.stringify({ classroom: saved.name, added, removed }) } });
+      }
+      return saved;
     });
   }
 

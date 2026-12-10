@@ -156,6 +156,13 @@ export const classesApi = {
   updateSubject: (id: string, data: any) => api.put(`/classes/subjects/${id}`, data).then((r) => r.data),
 };
 
+export type ClassListParams = { classId?: string; sort?: string; gender?: string; columns?: string };
+export const classListsApi = {
+  columns: () => api.get<{ columns: { key: string; label: string }[]; defaults: string[] }>('/class-lists/columns').then((r) => r.data),
+  lists: (params: ClassListParams) => api.get('/class-lists', { params }).then((r) => r.data),
+  export: (params: ClassListParams) => api.get('/class-lists/export', { params, responseType: 'blob' }).then((r) => r.data as Blob),
+};
+
 export const financesApi = {
   overview: (params?: any) => api.get('/finances/overview', { params }).then(r=>r.data),
   autoStatus: () => api.get('/finances/tuition/auto-status').then(r=>r.data),

@@ -15,7 +15,7 @@ export class AcademicTransitionService {
     if (![startDate,endDate].every(date=>Number.isFinite(date.getTime())) || startDate >= endDate) throw new BadRequestException('Dates de début et fin invalides.');
     return this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261010)`;
-      const current = await tx.academicYear.findFirst({ where: { isCurrent: true }, include: { classrooms: true } });
+      const current = await tx.academicYear.findFirst({ where: { isCurrent: true }, include: { classrooms: { include: { coTeachers: { select: { userId: true, subject: true } } } } } });
       if (!current) throw new BadRequestException('Aucune année scolaire active.');
       if (startDate <= current.endDate) throw new BadRequestException('La nouvelle année doit commencer après la fin de l’année actuelle.');
       if (await tx.academicYear.findUnique({ where: { name: data.name } })) throw new BadRequestException('Cette année existe déjà. Sélectionnez-la dans la liste.');
@@ -24,7 +24,9 @@ export class AcademicTransitionService {
       for (const room of current.classrooms) {const copy=await tx.classroom.create({ data: {
         academicYearId: year.id, name: room.name, level: room.level, capacity: room.capacity,
         program: room.program, monthlyTuition: room.monthlyTuition, registrationFee: room.registrationFee, teacherId: room.teacherId,
-      } });roomIds[room.id]=copy.id;}
+      } });roomIds[room.id]=copy.id;
+        // The other teachers of the class follow it into the new year, like its main teacher.
+        if (room.coTeachers.length) await tx.classroomTeacher.createMany({ data: room.coTeachers.map(row => ({ classroomId: copy.id, userId: row.userId, subject: row.subject })) });}
       const policy=await tx.schoolFeeSettings.findUnique({where:{academicYearId:current.id}});
       if(policy){const config=JSON.parse(policy.config);config.classes=config.classes.map((c:any)=>({...c,id:roomIds[c.id]})).filter((c:any)=>c.id);await tx.schoolFeeSettings.create({data:{academicYearId:year.id,config:JSON.stringify(config),revision:1}});}
       await tx.businessAudit.create({ data: { action: 'ACADEMIC_YEAR_PREPARED', entityId: year.id, actorId: author.id, actorName: author.name, actorRole: author.role, details: JSON.stringify({ sourceYearId: current.id, copiedClasses: current.classrooms.length }) } });

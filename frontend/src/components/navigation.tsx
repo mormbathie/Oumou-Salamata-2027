@@ -1,4 +1,4 @@
-import { BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound } from 'lucide-react';
+import { ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound } from 'lucide-react';
 
 // A kimono collar, sleeves and belt: a distinct symbol for the school uniform sale.
 const KimonoIcon = createLucideIcon('Kimono', [
@@ -27,6 +27,7 @@ export const navigationVisuals = {
   '/grades': { icon: BookOpenCheck, color: 'text-violet-300 bg-violet-400/10 border-violet-400/15', light: 'text-violet-700 bg-violet-50 border-violet-100' },
   '/attendance': { icon: ClipboardCheck, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
   '/attendance/scan': { icon: ScanQrCode, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
+  '/class-lists': { icon: ListOrdered, color: 'text-teal-300 bg-teal-400/10 border-teal-400/15', light: 'text-teal-700 bg-teal-50 border-teal-100' },
   '/classes': { icon: School, color: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/15', light: 'text-emerald-700 bg-emerald-50 border-emerald-100' },
   '/fee-settings': { icon: BadgeDollarSign, color: 'text-amber-300 bg-amber-400/10 border-amber-400/15', light: 'text-amber-700 bg-amber-50 border-amber-100' },
   '/users': { icon: UserRoundCog, color: 'text-rose-300 bg-rose-400/10 border-rose-400/15', light: 'text-rose-700 bg-rose-50 border-rose-100' },
@@ -38,7 +39,7 @@ export const navigationVisuals = {
 } as const;
 export const navigationCategories = [
   { id: 'overview', label: 'Vue d’ensemble', routes: ['/'] },
-  { id: 'school', label: 'Scolarité & familles', routes: ['/students', '/parents', '/parent-portal', '/classes', '/grades', '/academic-transition'] },
+  { id: 'school', label: 'Scolarité & familles', routes: ['/students', '/parents', '/parent-portal', '/classes', '/class-lists', '/grades', '/academic-transition'] },
   { id: 'finance', label: 'Comptabilité', routes: ['/finances', '/discounts', '/refunds', '/registration-report', '/finance-control'] },
   { id: 'activities', label: 'Activités & équipements', routes: ['/karate', '/kimono', '/supplies'] },
   { id: 'attendance', label: 'Présences & personnel', routes: ['/attendance', '/attendance/scan', '/staff-attendance', '/teacher-badge'] },

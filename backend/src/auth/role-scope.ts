@@ -32,3 +32,25 @@ export function ownChildren(requester: { email?: string; emailVerified?: boolean
 
 export const isOwnChild = (student: { parent?: { email?: string | null } | null }, requester: { email?: string; emailVerified?: boolean } | null | undefined) =>
   Boolean(requester?.email && requester.emailVerified && String(student.parent?.email || '').toLowerCase() === requester.email.toLowerCase());
+
+/** Classes taught by this account: as the main teacher or as one of the other teachers of the class. */
+export function taughtBy(email: string | null | undefined): Prisma.ClassroomWhereInput {
+  const match = { email: { equals: String(email || ''), mode: 'insensitive' as const } };
+  return { OR: [{ teacher: { is: match } }, { coTeachers: { some: { user: match } } }] };
+}
+
+/** Select to load with a classroom so `teaches` can be checked in memory. */
+export const teacherEmails = {
+  teacher: { select: { email: true } },
+  coTeachers: { select: { user: { select: { email: true } } } },
+} as const;
+
+type TaughtClass = { teacher?: { email?: string | null } | null; coTeachers?: { user?: { email?: string | null } | null }[] } | null | undefined;
+
+/** True when the account (by e-mail) is the main teacher or one of the other teachers of the class. */
+export function teaches(classroom: TaughtClass, email?: string | null) {
+  const wanted = String(email || '').toLowerCase();
+  if (!wanted || !classroom) return false;
+  return String(classroom.teacher?.email || '').toLowerCase() === wanted
+    || Boolean(classroom.coTeachers?.some(row => String(row.user?.email || '').toLowerCase() === wanted));
+}

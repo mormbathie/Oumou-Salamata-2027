@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ClassesModule } from './classes/classes.module';
+import { ClassListsModule } from './class-lists/class-lists.module';
 import { ParentsModule } from './parents/parents.module';
 import { StudentsModule } from './students/students.module';
 import { FinancesModule } from './finances/finances.module';
@@ -27,6 +28,7 @@ import { AppService } from './app.service';
     FeeSettingsModule,
     AuthModule,
     ClassesModule,
+    ClassListsModule,
     ParentsModule,
     StudentsModule,
     FinancesModule,

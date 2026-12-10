@@ -8,7 +8,7 @@ import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@pris
 import { ActingUser, actorStamp } from '../audit/actor';
 import { createHash, randomUUID } from 'node:crypto';
 import { normalizeEmail } from '../common/email';
-import { isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily } from '../auth/role-scope';
+import { isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, teacherEmails, teaches } from '../auth/role-scope';
 
 // Roles that see every pupil on their own: a teacher or parent holding one of them is not restricted.
 const ALL_PUPILS = ['ADMIN', 'DIRECTEUR', 'COMPTABLE'];
@@ -47,7 +47,7 @@ export class StudentsService {
     } else if (isTeacher) {
       if (!requester.email) return [];
       const assigned = await this.prisma.classroom.findMany({
-        where: { teacher: { is: { email: requester.email } } },
+        where: taughtBy(requester.email),
         select: { id: true },
       });
       const classroomIds = assigned.map((item) => item.id);
@@ -105,7 +105,7 @@ export class StudentsService {
           : { include: { ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}) } },
         ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}),
         enrollments: {
-          include: { classroom: { include: { teacher: { select: { email: true } } } }, academicYear: true },
+          include: { classroom: { include: teacherEmails }, academicYear: true },
           orderBy: [{ academicYear: { isCurrent: 'desc' } }, { academicYear: { startDate: 'desc' } }],
         },
         ...(!isTeacher ? {
@@ -136,7 +136,7 @@ export class StudentsService {
     }
     const ownChild = isTeacher && roles.includes('PARENT') && isOwnChild(student as any, requester);
     if (isTeacher && !ownChild &&
-        !student.enrollments.some((item) => item.classroom.teacher?.email === requester.email)) {
+        !student.enrollments.some((item) => teaches(item.classroom, requester.email))) {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
     if (roles.includes('COMPTABLE') && !isManager) {
@@ -169,7 +169,7 @@ export class StudentsService {
         id: true,
         parent: { select: { email: true } },
         enrollments: {
-          select: { classroom: { select: { teacher: { select: { email: true } } } } },
+          select: { classroom: { select: teacherEmails } },
         },
       },
     });
@@ -177,7 +177,7 @@ export class StudentsService {
 
     // Union of the account's roles: each role opens the photos it would open on its own.
     const allowed = roles.some((role) => [...ALL_PUPILS, 'CONTROLEUR_PRESENCE'].includes(role)) ||
-      (roles.includes('ENSEIGNANT') && student.enrollments.some((item) => item.classroom.teacher?.email === requester.email)) ||
+      (roles.includes('ENSEIGNANT') && student.enrollments.some((item) => teaches(item.classroom, requester.email))) ||
       (roles.includes('PARENT') && Boolean(requester?.email) && String(student.parent?.email || '').toLowerCase() === String(requester.email).toLowerCase());
     if (!allowed) throw new NotFoundException('Élève introuvable.');
     return this.documents.studentPhoto(id);

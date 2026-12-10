@@ -102,6 +102,7 @@ model User {
   updatedAt   DateTime @updatedAt
 
   classrooms  Classroom[] @relation("TeacherClasses")
+  coTaughtClasses ClassroomTeacher[]
   staffAttendances StaffAttendance[]
   staffCard StaffQrCard?
 }
@@ -177,6 +178,8 @@ model Classroom {
   academicYear    AcademicYear  @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
   teacherId       String?
   teacher         User?         @relation("TeacherClasses", fields: [teacherId], references: [id])
+  // Other teachers of the class (Arabic, Quran, sport…), besides the main teacher.
+  coTeachers      ClassroomTeacher[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -573,4 +576,18 @@ model SchoolFeeSettings {
   revision Int @default(1)
   config String
   updatedAt DateTime @updatedAt
+}
+
+// A teacher who teaches in a class besides its main teacher. New table: the pair is unique.
+model ClassroomTeacher {
+  id          String    @id @default(uuid())
+  classroomId String
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     String?
+  createdAt   DateTime  @default(now())
+
+  @@unique([classroomId, userId])
+  @@index([userId])
 }

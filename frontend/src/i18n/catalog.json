@@ -6768,5 +6768,145 @@
     "fr": "Compte introuvable dans l’application. Reconnectez-vous.",
     "en": "Account not found in the application. Sign in again.",
     "ar": "الحساب غير موجود في التطبيق. سجّل الدخول مجددًا."
+  },
+  "Other teachers: {0}": {
+    "fr": "Autres professeurs : {0}",
+    "en": "Other teachers: {0}",
+    "ar": "معلمون آخرون: {0}"
+  },
+  "Other teachers of the class ({0}) — Arabic, Quran, sport…": {
+    "fr": "Autres professeurs de la classe ({0}) — arabe, Coran, sport…",
+    "en": "Other teachers of the class ({0}) — Arabic, Quran, sport…",
+    "ar": "معلمو الفصل الآخرون ({0}) — العربية، القرآن، الرياضة…"
+  },
+  "Listes nominatives": {
+    "fr": "Listes nominatives",
+    "en": "Class lists",
+    "ar": "القوائم الاسمية"
+  },
+  "Chargement impossible.": {
+    "fr": "Chargement impossible.",
+    "en": "Unable to load.",
+    "ar": "تعذر التحميل."
+  },
+  "{0} élève(s) : {1} garçon(s), {2} fille(s)": {
+    "fr": "{0} élève(s) : {1} garçon(s), {2} fille(s)",
+    "en": "{0} pupil(s): {1} boy(s), {2} girl(s)",
+    "ar": "{0} تلميذ: {1} ذكور، {2} إناث"
+  },
+  "Export Excel impossible.": {
+    "fr": "Export Excel impossible.",
+    "en": "Excel export failed.",
+    "ar": "تعذر التصدير إلى Excel."
+  },
+  "Liste nominative — {0}": {
+    "fr": "Liste nominative — {0}",
+    "en": "Class list — {0}",
+    "ar": "القائمة الاسمية — {0}"
+  },
+  "Enseignant(s) : {0}": {
+    "fr": "Enseignant(s) : {0}",
+    "en": "Teacher(s): {0}",
+    "ar": "المعلمون: {0}"
+  },
+  "Élèves actifs de l’année en cours, par classe. Choisissez les colonnes, l’ordre et les filtres, puis imprimez ou téléchargez en Excel (une feuille par classe).": {
+    "fr": "Élèves actifs de l’année en cours, par classe. Choisissez les colonnes, l’ordre et les filtres, puis imprimez ou téléchargez en Excel (une feuille par classe).",
+    "en": "Active pupils of the current year, by class. Choose the columns, order and filters, then print or download in Excel (one sheet per class).",
+    "ar": "تلاميذ السنة الحالية النشطون حسب الفصل. اختر الأعمدة والترتيب والمرشحات، ثم اطبع أو نزّل بصيغة Excel (ورقة لكل فصل)."
+  },
+  "Trier par": {
+    "fr": "Trier par",
+    "en": "Sort by",
+    "ar": "ترتيب حسب"
+  },
+  "Sexe": {
+    "fr": "Sexe",
+    "en": "Sex",
+    "ar": "الجنس"
+  },
+  "Garçons et filles": {
+    "fr": "Garçons et filles",
+    "en": "Boys and girls",
+    "ar": "الذكور والإناث"
+  },
+  "Colonnes": {
+    "fr": "Colonnes",
+    "en": "Columns",
+    "ar": "الأعمدة"
+  },
+  "{0} classe(s) · {1} élève(s)": {
+    "fr": "{0} classe(s) · {1} élève(s)",
+    "en": "{0} class(es) · {1} pupil(s)",
+    "ar": "{0} فصل · {1} تلميذ"
+  },
+  "Préparation…": {
+    "fr": "Préparation…",
+    "en": "Preparing…",
+    "ar": "جارٍ التحضير…"
+  },
+  "Télécharger Excel": {
+    "fr": "Télécharger Excel",
+    "en": "Download Excel",
+    "ar": "تنزيل Excel"
+  },
+  "Choisissez au moins une colonne.": {
+    "fr": "Choisissez au moins une colonne.",
+    "en": "Choose at least one column.",
+    "ar": "اختر عمودًا واحدًا على الأقل."
+  },
+  "Aucune classe à afficher.": {
+    "fr": "Aucune classe à afficher.",
+    "en": "No class to show.",
+    "ar": "لا يوجد فصل للعرض."
+  },
+  "Aucun élève.": {
+    "fr": "Aucun élève.",
+    "en": "No pupils.",
+    "ar": "لا يوجد تلاميذ."
+  },
+  "Date d’inscription": {
+    "fr": "Date d’inscription",
+    "en": "Enrolment date",
+    "ar": "تاريخ التسجيل"
+  },
+  "Téléphone parent": {
+    "fr": "Téléphone parent",
+    "en": "Parent's phone",
+    "ar": "هاتف ولي الأمر"
+  },
+  "Émargement": {
+    "fr": "Émargement",
+    "en": "Signature",
+    "ar": "التوقيع"
+  },
+  "Liste des professeurs invalide.": {
+    "fr": "Liste des professeurs invalide.",
+    "en": "Invalid list of teachers.",
+    "ar": "قائمة المعلمين غير صالحة."
+  },
+  "Un des professeurs est introuvable.": {
+    "fr": "Un des professeurs est introuvable.",
+    "en": "One of the teachers could not be found.",
+    "ar": "تعذر العثور على أحد المعلمين."
+  },
+  "Filtre sexe invalide.": {
+    "fr": "Filtre sexe invalide.",
+    "en": "Invalid sex filter.",
+    "ar": "مرشح الجنس غير صالح."
+  },
+  "Classe introuvable ou non accessible.": {
+    "fr": "Classe introuvable ou non accessible.",
+    "en": "Class not found or not accessible.",
+    "ar": "الفصل غير موجود أو غير متاح."
+  },
+  "Aucune classe à exporter.": {
+    "fr": "Aucune classe à exporter.",
+    "en": "No class to export.",
+    "ar": "لا يوجد فصل للتصدير."
+  },
+  "Aucune classe ne vous est affectée.": {
+    "fr": "Aucune classe ne vous est affectée.",
+    "en": "No class is assigned to you.",
+    "ar": "لم يُسند إليك أي فصل."
   }
 }

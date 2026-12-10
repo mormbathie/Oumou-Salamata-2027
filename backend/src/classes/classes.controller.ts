@@ -75,7 +75,7 @@ export class ClassesController {
   @Put(':id')
   @Roles('ADMIN', 'DIRECTEUR')
   @ApiOperation({ summary: 'Modifier une classe' })
-  async update(@Param('id') id: string, @Body() body: any) {
-    return this.classesService.update(id, body);
+  async update(@Param('id') id: string, @Body() body: any, @CurrentUser() user: any) {
+    return this.classesService.update(id, body, user);
   }
 }
