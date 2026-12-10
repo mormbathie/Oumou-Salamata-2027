@@ -9,6 +9,7 @@ export const FEATURES: FeatureDefinition[] = [
   { key: 'grades', category: 'Scolarité', label: 'Notes et bulletins', description: 'Saisie des notes et bulletins trimestriels.', defaultEnabled: true },
   { key: 'attendance', category: 'Présences', label: 'Présences des élèves', description: 'Appel en classe et scan des QR codes des élèves.', defaultEnabled: true },
   { key: 'staffAttendance', category: 'Présences', label: 'Pointage des enseignants', description: 'Badges et pointage des arrivées et départs des enseignants.', defaultEnabled: true },
+  { key: 'requests', category: 'Communication', label: 'Demandes', description: 'Demandes adressées à la direction ou à une personne (remise, annulation, dépense, absence…), avec leur réponse.', defaultEnabled: true },
   { key: 'dataTransfer', category: 'Administration', label: 'Import / export Excel', description: 'Export complet et import de données au format Excel ou CSV.', defaultEnabled: true },
 ];
 

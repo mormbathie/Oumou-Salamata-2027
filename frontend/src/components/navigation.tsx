@@ -1,4 +1,4 @@
-import { ToggleRight, ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound } from 'lucide-react';
+import { Inbox, ToggleRight, ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound } from 'lucide-react';
 
 // A kimono collar, sleeves and belt: a distinct symbol for the school uniform sale.
 const KimonoIcon = createLucideIcon('Kimono', [
@@ -32,6 +32,7 @@ export const navigationVisuals = {
   '/fee-settings': { icon: BadgeDollarSign, color: 'text-amber-300 bg-amber-400/10 border-amber-400/15', light: 'text-amber-700 bg-amber-50 border-amber-100' },
   '/users': { icon: UserRoundCog, color: 'text-rose-300 bg-rose-400/10 border-rose-400/15', light: 'text-rose-700 bg-rose-50 border-rose-100' },
   '/staff-attendance': { icon: CalendarClock, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
+  '/requests': { icon: Inbox, color: 'text-orange-300 bg-orange-400/10 border-orange-400/15', light: 'text-orange-700 bg-orange-50 border-orange-100' },
   '/features': { icon: ToggleRight, color: 'text-rose-300 bg-rose-400/10 border-rose-400/15', light: 'text-rose-700 bg-rose-50 border-rose-100' },
   '/data-transfer': { icon: ArrowLeftRight, color: 'text-rose-300 bg-rose-400/10 border-rose-400/15', light: 'text-rose-700 bg-rose-50 border-rose-100' },
   '/school-information': { icon: Landmark, color: 'text-rose-300 bg-rose-400/10 border-rose-400/15', light: 'text-rose-700 bg-rose-50 border-rose-100' },
@@ -45,5 +46,6 @@ export const navigationCategories = [
   { id: 'activities', label: 'Activités & équipements', routes: ['/karate', '/kimono', '/supplies'] },
   { id: 'attendance', label: 'Présences & personnel', routes: ['/attendance', '/attendance/scan', '/staff-attendance', '/teacher-badge'] },
   { id: 'administration', label: 'Administration', routes: ['/users', '/features', '/fee-settings', '/data-transfer', '/school-information'] },
+  { id: 'communication', label: 'Communication', routes: ['/requests'] },
   { id: 'account', label: 'Mon compte', routes: ['/profile', '/password'] },
 ];

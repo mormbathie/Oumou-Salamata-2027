@@ -46,7 +46,8 @@ const SECURITY: Record<string, string> = {
   ACCOUNT_PIN_CHANGED: 'Code de verrouillage changé', ACCOUNT_PIN_LOCKED: 'Code de verrouillage bloqué', ACCOUNT_PHONE_SAVED: 'Numéro de connexion enregistré',
 };
 // Announced otherwise (payments are grouped by the reader), or internal steps without interest.
-const SILENT = new Set(['TUITION_AUTO_STARTED']);
+// Requests notify their own recipients when they are made, answered or withdrawn.
+const SILENT = new Set(['TUITION_AUTO_STARTED', 'REQUEST_CREATED', 'REQUEST_DECIDED', 'REQUEST_CANCELLED']);
 
 /** Turns a recorded business action into the notification of the accounts it concerns. */
 export async function auditEvent(db: Db, audit: Audit): Promise<InboxEvent | null> {

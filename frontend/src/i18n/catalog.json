@@ -7188,5 +7188,295 @@
     "fr": "Liste des catégories désactivées attendue.",
     "en": "A list of switched-off categories is expected.",
     "ar": "يُنتظر قائمة بالفئات المعطّلة."
+  },
+  "Absence ou permission": {
+    "fr": "Absence ou permission",
+    "en": "Absence or leave",
+    "ar": "غياب أو إذن"
+  },
+  "Accepter": {
+    "fr": "Accepter",
+    "en": "Accept",
+    "ar": "قبول"
+  },
+  "Acceptée": {
+    "fr": "Acceptée",
+    "en": "Accepted",
+    "ar": "مقبول"
+  },
+  "Acceptées": {
+    "fr": "Acceptées",
+    "en": "Accepted",
+    "ar": "المقبولة"
+  },
+  "Adressez une demande à la direction ou à une personne (comptabilité…). Vous êtes prévenu(e) de la réponse.": {
+    "fr": "Adressez une demande à la direction ou à une personne (comptabilité…). Vous êtes prévenu(e) de la réponse.",
+    "en": "Send a request to the management or to one person (accounts…). You will be told the answer.",
+    "ar": "وجّه طلبًا إلى الإدارة أو إلى شخص (المحاسبة…). سيصلك إشعار بالرد."
+  },
+  "Adressez une demande à la direction ou à une personne, et répondez à celles qui vous sont adressées. L’auteur est prévenu de la réponse.": {
+    "fr": "Adressez une demande à la direction ou à une personne, et répondez à celles qui vous sont adressées. L’auteur est prévenu de la réponse.",
+    "en": "Send a request to the management or to one person, and answer those sent to you. The author is told the answer.",
+    "ar": "وجّه طلبًا إلى الإدارة أو إلى شخص، وأجب عن الطلبات الموجّهة إليك. يُبلَّغ صاحب الطلب بالرد."
+  },
+  "Annulation (paiement, facture)": {
+    "fr": "Annulation (paiement, facture)",
+    "en": "Cancellation (payment, invoice)",
+    "ar": "إلغاء (دفعة، فاتورة)"
+  },
+  "Aucune demande en attente.": {
+    "fr": "Aucune demande en attente.",
+    "en": "No pending requests.",
+    "ar": "لا توجد طلبات قيد الانتظار."
+  },
+  "Aucune demande.": {
+    "fr": "Aucune demande.",
+    "en": "No requests.",
+    "ar": "لا توجد طلبات."
+  },
+  "Autre demande": {
+    "fr": "Autre demande",
+    "en": "Other request",
+    "ar": "طلب آخر"
+  },
+  "Autres": {
+    "fr": "Autres",
+    "en": "Others",
+    "ar": "أخرى"
+  },
+  "Cette demande a déjà reçu une réponse.": {
+    "fr": "Cette demande a déjà reçu une réponse.",
+    "en": "This request has already been answered.",
+    "ar": "تمّ الرد على هذا الطلب مسبقًا."
+  },
+  "Cette demande a déjà été traitée ou annulée. Actualisez la liste.": {
+    "fr": "Cette demande a déjà été traitée ou annulée. Actualisez la liste.",
+    "en": "This request has already been handled or withdrawn. Refresh the list.",
+    "ar": "تمّت معالجة هذا الطلب أو سحبه مسبقًا. حدّث القائمة."
+  },
+  "Chargement des personnes…": {
+    "fr": "Chargement des personnes…",
+    "en": "Loading people…",
+    "ar": "جارٍ تحميل الأشخاص…"
+  },
+  "Communication": {
+    "fr": "Communication",
+    "en": "Communication",
+    "ar": "التواصل"
+  },
+  "Demande introuvable.": {
+    "fr": "Demande introuvable.",
+    "en": "Request not found.",
+    "ar": "الطلب غير موجود."
+  },
+  "Demande {0} acceptée.": {
+    "fr": "Demande {0} acceptée.",
+    "en": "Request {0} accepted.",
+    "ar": "تمّ قبول الطلب {0}."
+  },
+  "Demande {0} envoyée à {1}. Vous serez prévenu(e) de la réponse.": {
+    "fr": "Demande {0} envoyée à {1}. Vous serez prévenu(e) de la réponse.",
+    "en": "Request {0} sent to {1}. You will be told the answer.",
+    "ar": "تمّ إرسال الطلب {0} إلى {1}. سيصلك إشعار بالرد."
+  },
+  "Demande {0} refusée.": {
+    "fr": "Demande {0} refusée.",
+    "en": "Request {0} refused.",
+    "ar": "تمّ رفض الطلب {0}."
+  },
+  "Demande {0} retirée.": {
+    "fr": "Demande {0} retirée.",
+    "en": "Request {0} withdrawn.",
+    "ar": "تمّ سحب الطلب {0}."
+  },
+  "Demandes adressées à la direction ou à une personne (remise, annulation, dépense, absence…), avec leur réponse.": {
+    "fr": "Demandes adressées à la direction ou à une personne (remise, annulation, dépense, absence…), avec leur réponse.",
+    "en": "Requests to the management or to one person (discount, cancellation, expense, absence…), with their answer.",
+    "ar": "طلبات موجّهة إلى الإدارة أو إلى شخص (تخفيض، إلغاء، مصروف، غياب…) مع الرد عليها."
+  },
+  "Destinataire": {
+    "fr": "Destinataire",
+    "en": "Recipient",
+    "ar": "المرسَل إليه"
+  },
+  "Destinataire introuvable ou non autorisé.": {
+    "fr": "Destinataire introuvable ou non autorisé.",
+    "en": "Recipient not found or not allowed.",
+    "ar": "المرسَل إليه غير موجود أو غير مسموح به."
+  },
+  "Dépense ou achat": {
+    "fr": "Dépense ou achat",
+    "en": "Expense or purchase",
+    "ar": "مصروف أو شراء"
+  },
+  "Détails (facultatif)": {
+    "fr": "Détails (facultatif)",
+    "en": "Details (optional)",
+    "ar": "التفاصيل (اختياري)"
+  },
+  "En attente": {
+    "fr": "En attente",
+    "en": "Pending",
+    "ar": "قيد الانتظار"
+  },
+  "Ex. 10 000": {
+    "fr": "Ex. 10 000",
+    "en": "e.g. 10 000",
+    "ar": "مثال: 10 000"
+  },
+  "Ex. Remise pour la famille Diop": {
+    "fr": "Ex. Remise pour la famille Diop",
+    "en": "e.g. Discount for the Diop family",
+    "ar": "مثال: تخفيض لعائلة جوب"
+  },
+  "Fermer le formulaire": {
+    "fr": "Fermer le formulaire",
+    "en": "Close the form",
+    "ar": "إغلاق النموذج"
+  },
+  "Filtrer les demandes": {
+    "fr": "Filtrer les demandes",
+    "en": "Filter requests",
+    "ar": "تصفية الطلبات"
+  },
+  "Indiquez le motif du refus dans la réponse.": {
+    "fr": "Indiquez le motif du refus dans la réponse.",
+    "en": "Give the reason for the refusal in the answer.",
+    "ar": "اذكر سبب الرفض في الرد."
+  },
+  "Indiquez le motif du refus.": {
+    "fr": "Indiquez le motif du refus.",
+    "en": "Give the reason for the refusal.",
+    "ar": "اذكر سبب الرفض."
+  },
+  "Indiquez l’objet de la demande (3 à 120 caractères).": {
+    "fr": "Indiquez l’objet de la demande (3 à 120 caractères).",
+    "en": "Enter the subject of the request (3 to 120 characters).",
+    "ar": "اكتب موضوع الطلب (من 3 إلى 120 حرفًا)."
+  },
+  "La direction (directeur ou administrateur)": {
+    "fr": "La direction (directeur ou administrateur)",
+    "en": "The management (director or administrator)",
+    "ar": "الإدارة (المدير أو المسؤول)"
+  },
+  "Le détail est trop long (2 000 caractères au plus).": {
+    "fr": "Le détail est trop long (2 000 caractères au plus).",
+    "en": "The details are too long (2,000 characters at most).",
+    "ar": "التفاصيل طويلة جدًا (2000 حرف كحد أقصى)."
+  },
+  "Montant (facultatif)": {
+    "fr": "Montant (facultatif)",
+    "en": "Amount (optional)",
+    "ar": "المبلغ (اختياري)"
+  },
+  "Montant invalide.": {
+    "fr": "Montant invalide.",
+    "en": "Invalid amount.",
+    "ar": "مبلغ غير صالح."
+  },
+  "Nouvelle demande": {
+    "fr": "Nouvelle demande",
+    "en": "New request",
+    "ar": "طلب جديد"
+  },
+  "Refuser": {
+    "fr": "Refuser",
+    "en": "Refuse",
+    "ar": "رفض"
+  },
+  "Refusée": {
+    "fr": "Refusée",
+    "en": "Refused",
+    "ar": "مرفوض"
+  },
+  "Refusées": {
+    "fr": "Refusées",
+    "en": "Refused",
+    "ar": "المرفوضة"
+  },
+  "Retirer ma demande": {
+    "fr": "Retirer ma demande",
+    "en": "Withdraw my request",
+    "ar": "سحب طلبي"
+  },
+  "Retirée": {
+    "fr": "Retirée",
+    "en": "Withdrawn",
+    "ar": "مسحوب"
+  },
+  "Réduction ou remise": {
+    "fr": "Réduction ou remise",
+    "en": "Discount or reduction",
+    "ar": "تخفيض أو خصم"
+  },
+  "Réponse (obligatoire pour un refus)": {
+    "fr": "Réponse (obligatoire pour un refus)",
+    "en": "Answer (required to refuse)",
+    "ar": "الرد (إلزامي عند الرفض)"
+  },
+  "Réponse invalide.": {
+    "fr": "Réponse invalide.",
+    "en": "Invalid answer.",
+    "ar": "رد غير صالح."
+  },
+  "Réponse trop longue (1 000 caractères au plus).": {
+    "fr": "Réponse trop longue (1 000 caractères au plus).",
+    "en": "Answer too long (1,000 characters at most).",
+    "ar": "الرد طويل جدًا (1000 حرف كحد أقصى)."
+  },
+  "Seul l’auteur peut retirer sa demande.": {
+    "fr": "Seul l’auteur peut retirer sa demande.",
+    "en": "Only the author can withdraw the request.",
+    "ar": "لا يمكن سحب الطلب إلا من صاحبه."
+  },
+  "Seule la direction répond aux demandes.": {
+    "fr": "Seule la direction répond aux demandes.",
+    "en": "Only the management answers requests.",
+    "ar": "لا تردّ على الطلبات إلا الإدارة."
+  },
+  "Type": {
+    "fr": "Type",
+    "en": "Type",
+    "ar": "النوع"
+  },
+  "Type de demande invalide.": {
+    "fr": "Type de demande invalide.",
+    "en": "Invalid request type.",
+    "ar": "نوع الطلب غير صالح."
+  },
+  "Une réponse ne modifie aucune facture ni aucun paiement : la personne qui accepte fait ensuite l’opération elle-même.": {
+    "fr": "Une réponse ne modifie aucune facture ni aucun paiement : la personne qui accepte fait ensuite l’opération elle-même.",
+    "en": "An answer changes no invoice or payment: the person who accepts then does the operation themselves.",
+    "ar": "الرد لا يغيّر أي فاتورة أو دفعة: من يقبل الطلب ينفّذ العملية بنفسه بعد ذلك."
+  },
+  "Votre propre demande est traitée par l’administrateur.": {
+    "fr": "Votre propre demande est traitée par l’administrateur.",
+    "en": "Your own request is handled by the administrator.",
+    "ar": "يعالج المسؤول طلبك الخاص."
+  },
+  "la direction": {
+    "fr": "la direction",
+    "en": "the management",
+    "ar": "الإدارة"
+  },
+  "par {0}": {
+    "fr": "par {0}",
+    "en": "by {0}",
+    "ar": "بواسطة {0}"
+  },
+  "vous": {
+    "fr": "vous",
+    "en": "you",
+    "ar": "أنت"
+  },
+  "À :": {
+    "fr": "À :",
+    "en": "To:",
+    "ar": "إلى:"
+  },
+  "Élève, facture, raison…": {
+    "fr": "Élève, facture, raison…",
+    "en": "Student, invoice, reason…",
+    "ar": "التلميذ، الفاتورة، السبب…"
   }
 }

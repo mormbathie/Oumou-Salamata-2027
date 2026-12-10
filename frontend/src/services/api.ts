@@ -158,6 +158,15 @@ export const classesApi = {
 
 // Live refresh, bell notifications and phone notifications.
 export type LiveSnapshot = { version: string; areas: Record<string, number>; unread: number; messages?: number };
+export type Contact = { id: string; name: string; roles: string[]; label: string; photo: string | null };
+export type StaffRequest = { id: string; requestNumber: string; kind: string; title: string; message: string; amount: number | null; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'; authorId: string; authorName: string; authorRole: string; recipientId: string | null; recipientName: string | null; recipientRole: string | null; decidedByName: string | null; decisionNote: string | null; decidedAt: string | null; createdAt: string; mine?: boolean; toMe?: boolean; canAnswer?: boolean };
+export const requestsApi = {
+  list: (status?: string) => api.get('/requests', { params: { status: status || undefined } }).then(r => r.data as { items: StaffRequest[]; pending: number; canDecide: boolean; kinds: Record<string, string> }),
+  recipients: () => api.get('/requests/recipients').then(r => r.data as { direction: boolean; accounts: Contact[] }),
+  create: (body: { kind: string; title: string; message: string; amount?: string; recipientId?: string }) => api.post('/requests', body).then(r => r.data as StaffRequest),
+  decide: (id: string, decision: 'APPROVED' | 'REJECTED', note: string) => api.post(`/requests/${id}/decision`, { decision, note }).then(r => r.data as StaffRequest),
+  cancel: (id: string) => api.post(`/requests/${id}/cancel`).then(r => r.data as StaffRequest),
+};
 export type InboxItem = { id: string; category: string; title: string; body: string; link: string | null; readAt: string | null; createdAt: string };
 export const inboxApi = {
   changes: () => api.get('/changes').then(r => r.data as LiveSnapshot),
