@@ -159,6 +159,21 @@ export const classesApi = {
 // Live refresh, bell notifications and phone notifications.
 export type LiveSnapshot = { version: string; areas: Record<string, number>; unread: number; messages?: number };
 export type Contact = { id: string; name: string; roles: string[]; label: string; photo: string | null };
+export type ChatMember = { userId: string; name: string; roles: string[]; readAt: string | null; photo: string | null };
+export type ChatConversation = { id: string; kind: 'DIRECT' | 'GROUP' | 'SUPPORT'; title: string; lastMessageAt: string; members: ChatMember[]; canManage: boolean; unread?: number; last?: { authorId: string; authorName: string; body: string; createdAt: string } | null };
+export type ChatMessage = { id: string; authorId: string; authorName: string; body: string; deleted: boolean; createdAt: string; mine: boolean };
+export const chatApi = {
+  contacts: () => api.get('/chat/contacts').then(r => r.data as Contact[]),
+  photo: (userId: string) => api.get(`/chat/photos/${encodeURIComponent(userId)}`, { responseType: 'blob' }).then(r => r.data as Blob),
+  list: () => api.get('/chat/conversations').then(r => r.data as { items: ChatConversation[]; supportAgent: boolean }),
+  open: (body: { kind: 'DIRECT'; userId: string } | { kind: 'GROUP'; title: string; memberIds: string[] } | { kind: 'SUPPORT' }) => api.post('/chat/conversations', body).then(r => r.data as ChatConversation),
+  get: (id: string) => api.get(`/chat/conversations/${id}`).then(r => r.data as ChatConversation),
+  messages: (id: string, params: { after?: string; before?: string } = {}) => api.get(`/chat/conversations/${id}/messages`, { params }).then(r => r.data as { items: ChatMessage[]; more: boolean }),
+  send: (id: string, body: string) => api.post(`/chat/conversations/${id}/messages`, { body }).then(r => r.data as ChatMessage),
+  addMembers: (id: string, memberIds: string[]) => api.post(`/chat/conversations/${id}/members`, { memberIds }).then(r => r.data as ChatConversation),
+  leave: (id: string) => api.post(`/chat/conversations/${id}/leave`).then(r => r.data),
+  remove: (messageId: string) => api.delete(`/chat/messages/${messageId}`).then(r => r.data),
+};
 export type StaffRequest = { id: string; requestNumber: string; kind: string; title: string; message: string; amount: number | null; status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'; authorId: string; authorName: string; authorRole: string; recipientId: string | null; recipientName: string | null; recipientRole: string | null; decidedByName: string | null; decisionNote: string | null; decidedAt: string | null; createdAt: string; mine?: boolean; toMe?: boolean; canAnswer?: boolean };
 export const requestsApi = {
   list: (status?: string) => api.get('/requests', { params: { status: status || undefined } }).then(r => r.data as { items: StaffRequest[]; pending: number; canDecide: boolean; kinds: Record<string, string> }),

@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useFeatures } from '../auth/FeaturesContext';
 import { LanguageSelector } from './LanguageSelector';
 import { NotificationBell } from './NotificationBell';
+import { ChatWidget } from './ChatWidget';
 import { LiveProvider } from '../live/LiveContext';
 import { roleLabel } from '../i18n';
 
@@ -55,6 +56,7 @@ export const Layout: React.FC = () => {
     { to: '/class-lists', feature: 'classLists', label: t('Listes nominatives'), icon: navigationVisuals['/class-lists'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT'] },
     { to: '/users', label: t("User Management"), icon: navigationVisuals['/users'].icon, roles: ['ADMIN'] },
     { to: '/staff-attendance', feature: 'staffAttendance', label: t("Teacher Attendance"), icon: navigationVisuals['/staff-attendance'].icon, roles: ['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE'] },
+    { to: '/messages', feature: 'messages', label: t('Messagerie'), icon: navigationVisuals['/messages'].icon, roles: roleNames },
     { to: '/requests', feature: 'requests', label: t('Demandes'), icon: navigationVisuals['/requests'].icon, roles: roleNames },
     { to: '/features', label: t('Modules et fonctionnalités'), icon: navigationVisuals['/features'].icon, roles: ['ADMIN'] },
     { to: '/data-transfer', feature: 'dataTransfer', label: t("Import / Export"), icon: navigationVisuals['/data-transfer'].icon, roles: ['ADMIN'] },
@@ -128,6 +130,7 @@ export const Layout: React.FC = () => {
         </nav>
       </div>
     </div>
+    {isEnabled('messages') && <ChatWidget />}
     </LiveProvider>
   );
 };

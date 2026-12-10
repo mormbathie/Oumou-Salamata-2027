@@ -26,6 +26,7 @@ import { AttendancePage } from './pages/AttendancePage';
 import { ClassesPage } from './pages/ClassesPage';
 import { ClassListsPage } from './pages/ClassListsPage';
 import { RequestsPage } from './pages/RequestsPage';
+import { MessagesPage } from './pages/MessagesPage';
 import { LoginPage } from './pages/LoginPage';
 import { UsersPage } from './pages/UsersPage';
 import { PasswordPage } from './pages/PasswordPage';
@@ -94,6 +95,7 @@ export const App: React.FC = () => (
           <Route path="fee-settings" element={<RequireRoles roles={['ADMIN','DIRECTEUR']}><FeeSettingsPage /></RequireRoles>} />
           <Route path="school-information" element={<SchoolInformationPage />} />
           <Route path="password" element={<PasswordPage />} />
+          <Route path="messages" element={<RequireFeature feature="messages"><MessagesPage /></RequireFeature>} />
           <Route path="requests" element={<RequireFeature feature="requests"><RequestsPage /></RequireFeature>} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="staff-attendance" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><StaffAttendancePage /></RequireRoles></RequireFeature>} />

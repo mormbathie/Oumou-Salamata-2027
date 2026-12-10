@@ -8,6 +8,7 @@ import { ClassListsModule } from './class-lists/class-lists.module';
 import { FeaturesModule } from './features/features.module';
 import { InboxModule } from './inbox/inbox.module';
 import { RequestsModule } from './requests/requests.module';
+import { ChatModule } from './chat/chat.module';
 import { ParentsModule } from './parents/parents.module';
 import { StudentsModule } from './students/students.module';
 import { FinancesModule } from './finances/finances.module';
@@ -35,6 +36,7 @@ import { AppService } from './app.service';
     FeaturesModule,
     InboxModule,
     RequestsModule,
+    ChatModule,
     ParentsModule,
     StudentsModule,
     FinancesModule,

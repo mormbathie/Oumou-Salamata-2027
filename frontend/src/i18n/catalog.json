@@ -7478,5 +7478,390 @@
     "fr": "Élève, facture, raison…",
     "en": "Student, invoice, reason…",
     "ar": "التلميذ، الفاتورة، السبب…"
+  },
+  "(facultatif)": {
+    "fr": "(facultatif)",
+    "en": "(optional)",
+    "ar": "(اختياري)"
+  },
+  "Aide": {
+    "fr": "Aide",
+    "en": "Help",
+    "ar": "مساعدة"
+  },
+  "Ajouter ({0})": {
+    "fr": "Ajouter ({0})",
+    "en": "Add ({0})",
+    "ar": "إضافة ({0})"
+  },
+  "Ajouter au groupe": {
+    "fr": "Ajouter au groupe",
+    "en": "Add to the group",
+    "ar": "إضافة إلى المجموعة"
+  },
+  "Ajouter des personnes": {
+    "fr": "Ajouter des personnes",
+    "en": "Add people",
+    "ar": "إضافة أشخاص"
+  },
+  "Aucun message. Écrivez le premier.": {
+    "fr": "Aucun message. Écrivez le premier.",
+    "en": "No messages. Write the first one.",
+    "ar": "لا توجد رسائل. اكتب أول رسالة."
+  },
+  "Aucune conversation ne correspond.": {
+    "fr": "Aucune conversation ne correspond.",
+    "en": "No conversation matches.",
+    "ar": "لا توجد محادثة مطابقة."
+  },
+  "Aucune conversation. Écrivez à quelqu’un, créez un groupe ou demandez de l’aide au support.": {
+    "fr": "Aucune conversation. Écrivez à quelqu’un, créez un groupe ou demandez de l’aide au support.",
+    "en": "No conversations. Write to someone, create a group or ask the support for help.",
+    "ar": "لا توجد محادثات. راسل شخصًا أو أنشئ مجموعة أو اطلب المساعدة من الدعم."
+  },
+  "Chargement des conversations impossible.": {
+    "fr": "Chargement des conversations impossible.",
+    "en": "Could not load the conversations.",
+    "ar": "تعذّر تحميل المحادثات."
+  },
+  "Choisissez au moins une personne.": {
+    "fr": "Choisissez au moins une personne.",
+    "en": "Choose at least one person.",
+    "ar": "اختر شخصًا واحدًا على الأقل."
+  },
+  "Choisissez les membres": {
+    "fr": "Choisissez les membres",
+    "en": "Choose the members",
+    "ar": "اختر الأعضاء"
+  },
+  "Choisissez une conversation, ou commencez-en une : un message à une personne, un groupe, ou le support pour une question sur l’application.": {
+    "fr": "Choisissez une conversation, ou commencez-en une : un message à une personne, un groupe, ou le support pour une question sur l’application.",
+    "en": "Choose a conversation, or start one: a message to one person, a group, or the support for a question about the app.",
+    "ar": "اختر محادثة أو ابدأ واحدة: رسالة إلى شخص، أو مجموعة، أو الدعم لسؤال عن التطبيق."
+  },
+  "Conversation": {
+    "fr": "Conversation",
+    "en": "Conversation",
+    "ar": "محادثة"
+  },
+  "Conversation : {0}": {
+    "fr": "Conversation : {0}",
+    "en": "Conversation: {0}",
+    "ar": "محادثة: {0}"
+  },
+  "Conversation introuvable.": {
+    "fr": "Conversation introuvable.",
+    "en": "Conversation not found.",
+    "ar": "المحادثة غير موجودة."
+  },
+  "Conversations": {
+    "fr": "Conversations",
+    "en": "Conversations",
+    "ar": "المحادثات"
+  },
+  "Créer le groupe ({0} personnes avec vous)": {
+    "fr": "Créer le groupe ({0} personnes avec vous)",
+    "en": "Create the group ({0} people including you)",
+    "ar": "إنشاء المجموعة ({0} أشخاص معك)"
+  },
+  "Demande d’aide : répondez ici": {
+    "fr": "Demande d’aide : répondez ici",
+    "en": "Request for help: answer here",
+    "ar": "طلب مساعدة: أجب هنا"
+  },
+  "Donnez un nom au groupe (2 à 80 caractères).": {
+    "fr": "Donnez un nom au groupe (2 à 80 caractères).",
+    "en": "Give the group a name (2 to 80 characters).",
+    "ar": "أعطِ المجموعة اسمًا (من 2 إلى 80 حرفًا)."
+  },
+  "Décrivez votre question ou votre problème : un administrateur vous répond ici.": {
+    "fr": "Décrivez votre question ou votre problème : un administrateur vous répond ici.",
+    "en": "Describe your question or problem: an administrator answers you here.",
+    "ar": "صِف سؤالك أو مشكلتك: يجيبك أحد المسؤولين هنا."
+  },
+  "Envoyer": {
+    "fr": "Envoyer",
+    "en": "Send",
+    "ar": "إرسال"
+  },
+  "Ex. Enseignants du primaire": {
+    "fr": "Ex. Enseignants du primaire",
+    "en": "e.g. Primary school teachers",
+    "ar": "مثال: معلمو الابتدائي"
+  },
+  "Fermer la création du groupe": {
+    "fr": "Fermer la création du groupe",
+    "en": "Close group creation",
+    "ar": "إغلاق إنشاء المجموعة"
+  },
+  "Fermer la liste des membres": {
+    "fr": "Fermer la liste des membres",
+    "en": "Close the member list",
+    "ar": "إغلاق قائمة الأعضاء"
+  },
+  "Fermer la messagerie": {
+    "fr": "Fermer la messagerie",
+    "en": "Close messages",
+    "ar": "إغلاق الرسائل"
+  },
+  "Fermer la recherche": {
+    "fr": "Fermer la recherche",
+    "en": "Close the search",
+    "ar": "إغلاق البحث"
+  },
+  "Fermer l’ajout de personnes": {
+    "fr": "Fermer l’ajout de personnes",
+    "en": "Close adding people",
+    "ar": "إغلاق إضافة الأشخاص"
+  },
+  "Groupe": {
+    "fr": "Groupe",
+    "en": "Group",
+    "ar": "مجموعة"
+  },
+  "Hier": {
+    "fr": "Hier",
+    "en": "Yesterday",
+    "ar": "أمس"
+  },
+  "Les administrateurs vous répondent ici": {
+    "fr": "Les administrateurs vous répondent ici",
+    "en": "The administrators answer you here",
+    "ar": "يجيبك المسؤولون هنا"
+  },
+  "Membres": {
+    "fr": "Membres",
+    "en": "Members",
+    "ar": "الأعضاء"
+  },
+  "Membres du groupe": {
+    "fr": "Membres du groupe",
+    "en": "Group members",
+    "ar": "أعضاء المجموعة"
+  },
+  "Message": {
+    "fr": "Message",
+    "en": "Message",
+    "ar": "رسالة"
+  },
+  "Message introuvable.": {
+    "fr": "Message introuvable.",
+    "en": "Message not found.",
+    "ar": "الرسالة غير موجودة."
+  },
+  "Message non envoyé.": {
+    "fr": "Message non envoyé.",
+    "en": "Message not sent.",
+    "ar": "لم تُرسَل الرسالة."
+  },
+  "Message supprimé": {
+    "fr": "Message supprimé",
+    "en": "Message deleted",
+    "ar": "رسالة محذوفة"
+  },
+  "Message trop long (4 000 caractères au plus).": {
+    "fr": "Message trop long (4 000 caractères au plus).",
+    "en": "Message too long (4,000 characters at most).",
+    "ar": "الرسالة طويلة جدًا (4000 حرف كحد أقصى)."
+  },
+  "Messagerie": {
+    "fr": "Messagerie",
+    "en": "Messages",
+    "ar": "الرسائل"
+  },
+  "Messagerie : {0} conversation(s) non lue(s)": {
+    "fr": "Messagerie : {0} conversation(s) non lue(s)",
+    "en": "Messages: {0} unread conversation(s)",
+    "ar": "الرسائل: {0} محادثة غير مقروءة"
+  },
+  "Messages entre les comptes, groupes et support des administrateurs. Les enseignants n’écrivent jamais aux parents.": {
+    "fr": "Messages entre les comptes, groupes et support des administrateurs. Les enseignants n’écrivent jamais aux parents.",
+    "en": "Messages between accounts, groups and the administrators’ support. Teachers never write to parents.",
+    "ar": "رسائل بين الحسابات ومجموعات ودعم المسؤولين. المعلمون لا يراسلون أولياء الأمور أبدًا."
+  },
+  "Messages plus anciens": {
+    "fr": "Messages plus anciens",
+    "en": "Older messages",
+    "ar": "رسائل أقدم"
+  },
+  "Nom du groupe": {
+    "fr": "Nom du groupe",
+    "en": "Group name",
+    "ar": "اسم المجموعة"
+  },
+  "Nouveau groupe": {
+    "fr": "Nouveau groupe",
+    "en": "New group",
+    "ar": "مجموعة جديدة"
+  },
+  "Nouvelle conversation": {
+    "fr": "Nouvelle conversation",
+    "en": "New conversation",
+    "ar": "محادثة جديدة"
+  },
+  "On ajoute des personnes à un groupe seulement.": {
+    "fr": "On ajoute des personnes à un groupe seulement.",
+    "en": "People can only be added to a group.",
+    "ar": "لا يمكن إضافة أشخاص إلا إلى مجموعة."
+  },
+  "On quitte un groupe seulement.": {
+    "fr": "On quitte un groupe seulement.",
+    "en": "Only a group can be left.",
+    "ar": "لا يمكن مغادرة إلا مجموعة."
+  },
+  "Ouvrir en grand": {
+    "fr": "Ouvrir en grand",
+    "en": "Open full size",
+    "ar": "فتح بالحجم الكامل"
+  },
+  "Ouvrir la messagerie en grand": {
+    "fr": "Ouvrir la messagerie en grand",
+    "en": "Open messages full size",
+    "ar": "فتح الرسائل بالحجم الكامل"
+  },
+  "Personne ne correspond.": {
+    "fr": "Personne ne correspond.",
+    "en": "Nobody matches.",
+    "ar": "لا يوجد شخص مطابق."
+  },
+  "Photo indisponible.": {
+    "fr": "Photo indisponible.",
+    "en": "Photo unavailable.",
+    "ar": "الصورة غير متاحة."
+  },
+  "Photo non autorisée.": {
+    "fr": "Photo non autorisée.",
+    "en": "Photo not allowed.",
+    "ar": "الصورة غير مسموح بها."
+  },
+  "Quitter ce groupe ? Vous ne recevrez plus ses messages.": {
+    "fr": "Quitter ce groupe ? Vous ne recevrez plus ses messages.",
+    "en": "Leave this group? You will no longer receive its messages.",
+    "ar": "مغادرة هذه المجموعة؟ لن تصلك رسائلها بعد الآن."
+  },
+  "Quitter le groupe": {
+    "fr": "Quitter le groupe",
+    "en": "Leave the group",
+    "ar": "مغادرة المجموعة"
+  },
+  "Rechercher un nom ou un rôle…": {
+    "fr": "Rechercher un nom ou un rôle…",
+    "en": "Search a name or a role…",
+    "ar": "ابحث عن اسم أو دور…"
+  },
+  "Rechercher une conversation": {
+    "fr": "Rechercher une conversation",
+    "en": "Search a conversation",
+    "ar": "البحث عن محادثة"
+  },
+  "Rechercher une conversation…": {
+    "fr": "Rechercher une conversation…",
+    "en": "Search a conversation…",
+    "ar": "ابحث عن محادثة…"
+  },
+  "Rechercher une personne": {
+    "fr": "Rechercher une personne",
+    "en": "Search a person",
+    "ar": "البحث عن شخص"
+  },
+  "Retour": {
+    "fr": "Retour",
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "Seul le créateur du groupe ajoute des personnes.": {
+    "fr": "Seul le créateur du groupe ajoute des personnes.",
+    "en": "Only the group’s creator adds people.",
+    "ar": "لا يضيف الأشخاص إلا منشئ المجموعة."
+  },
+  "Seul l’auteur supprime son message.": {
+    "fr": "Seul l’auteur supprime son message.",
+    "en": "Only the author can delete their message.",
+    "ar": "لا يحذف الرسالة إلا كاتبها."
+  },
+  "Support": {
+    "fr": "Support",
+    "en": "Support",
+    "ar": "الدعم"
+  },
+  "Support de l’application": {
+    "fr": "Support de l’application",
+    "en": "App support",
+    "ar": "دعم التطبيق"
+  },
+  "Suppression impossible.": {
+    "fr": "Suppression impossible.",
+    "en": "Could not delete.",
+    "ar": "تعذّر الحذف."
+  },
+  "Supprimer ce message": {
+    "fr": "Supprimer ce message",
+    "en": "Delete this message",
+    "ar": "حذف هذه الرسالة"
+  },
+  "Supprimer ce message pour tout le monde ?": {
+    "fr": "Supprimer ce message pour tout le monde ?",
+    "en": "Delete this message for everyone?",
+    "ar": "حذف هذه الرسالة للجميع؟"
+  },
+  "Tous les membres voient les messages du groupe et peuvent répondre.": {
+    "fr": "Tous les membres voient les messages du groupe et peuvent répondre.",
+    "en": "All members see the group’s messages and can reply.",
+    "ar": "يرى جميع الأعضاء رسائل المجموعة ويمكنهم الرد."
+  },
+  "Type de conversation invalide.": {
+    "fr": "Type de conversation invalide.",
+    "en": "Invalid conversation type.",
+    "ar": "نوع المحادثة غير صالح."
+  },
+  "Une des personnes choisies est introuvable ou non autorisée.": {
+    "fr": "Une des personnes choisies est introuvable ou non autorisée.",
+    "en": "One of the chosen people was not found or is not allowed.",
+    "ar": "أحد الأشخاص المختارين غير موجود أو غير مسموح به."
+  },
+  "Une question, un problème : les administrateurs vous répondent": {
+    "fr": "Une question, un problème : les administrateurs vous répondent",
+    "en": "A question, a problem: the administrators answer you",
+    "ar": "سؤال أو مشكلة: يجيبك المسؤولون"
+  },
+  "Votre message": {
+    "fr": "Votre message",
+    "en": "Your message",
+    "ar": "رسالتك"
+  },
+  "Votre propre conversation avec les administrateurs": {
+    "fr": "Votre propre conversation avec les administrateurs",
+    "en": "Your own conversation with the administrators",
+    "ar": "محادثتك الخاصة مع المسؤولين"
+  },
+  "Vous ne faites pas partie de cette conversation.": {
+    "fr": "Vous ne faites pas partie de cette conversation.",
+    "en": "You are not part of this conversation.",
+    "ar": "لست عضوًا في هذه المحادثة."
+  },
+  "Vu": {
+    "fr": "Vu",
+    "en": "Seen",
+    "ar": "تمت المشاهدة"
+  },
+  "{0} membres": {
+    "fr": "{0} membres",
+    "en": "{0} members",
+    "ar": "{0} أعضاء"
+  },
+  "Écrire un message…": {
+    "fr": "Écrire un message…",
+    "en": "Write a message…",
+    "ar": "اكتب رسالة…"
+  },
+  "Écrire à…": {
+    "fr": "Écrire à…",
+    "en": "Write to…",
+    "ar": "مراسلة…"
+  },
+  "Écrivez un message.": {
+    "fr": "Écrivez un message.",
+    "en": "Write a message.",
+    "ar": "اكتب رسالة."
   }
 }

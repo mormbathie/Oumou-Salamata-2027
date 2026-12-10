@@ -23,6 +23,8 @@ export const EXPORT_MODELS = [...BUSINESS_MODELS, ...READ_ONLY_MODELS] as const;
 export const NOT_EXPORTED = [
   'User', 'AccountProfile', 'AccountPin', 'StaffQrCard', 'StaffDoorBadge', 'RegistrationCounter', 'SchoolFeeSettings',
   'AppSetting', 'InboxNotification', 'InboxPreference', 'PushSubscription',
+  // Private correspondence between accounts.
+  'ChatConversation', 'ChatMember', 'ChatMessage',
 ] as const;
 type BusinessModel = typeof BUSINESS_MODELS[number];
 type ExportModel = typeof EXPORT_MODELS[number];
