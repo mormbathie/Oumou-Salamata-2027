@@ -9643,5 +9643,90 @@
     "fr": "Aucun module ne correspond.",
     "en": "No matching module.",
     "ar": "لا توجد وحدة مطابقة."
+  },
+  "Aucun encaissement cette année.": {
+    "fr": "Aucun encaissement cette année.",
+    "en": "No collections this year.",
+    "ar": "لا توجد مقبوضات هذا العام."
+  },
+  "Encaissements nets par mois": {
+    "fr": "Encaissements nets par mois",
+    "en": "Net collections by month",
+    "ar": "صافي المقبوضات حسب الشهر"
+  },
+  "élèves": {
+    "fr": "élèves",
+    "en": "students",
+    "ar": "تلاميذ"
+  },
+  "{0} encaissés": {
+    "fr": "{0} encaissés",
+    "en": "{0} collected",
+    "ar": "{0} مقبوضة"
+  },
+  "aucun encaissement": {
+    "fr": "aucun encaissement",
+    "en": "no collections",
+    "ar": "لا مقبوضات"
+  },
+  "Point vert : jour avec encaissements": {
+    "fr": "Point vert : jour avec encaissements",
+    "en": "Green dot: day with collections",
+    "ar": "نقطة خضراء: يوم فيه مقبوضات"
+  },
+  "Année scolaire en cours, remboursements déduits. Survolez la courbe pour voir chaque mois.": {
+    "fr": "Année scolaire en cours, remboursements déduits. Survolez la courbe pour voir chaque mois.",
+    "en": "Current school year, refunds deducted. Hover the curve to see each month.",
+    "ar": "السنة الدراسية الحالية بعد خصم المبالغ المستردة. مرّر المؤشر على المنحنى لرؤية كل شهر."
+  },
+  "Élèves par cycle": {
+    "fr": "Élèves par cycle",
+    "en": "Students by cycle",
+    "ar": "التلاميذ حسب المرحلة"
+  },
+  "Inscrits": {
+    "fr": "Inscrits",
+    "en": "Enrolled",
+    "ar": "المسجلون"
+  },
+  "Ce mois : {0}": {
+    "fr": "Ce mois : {0}",
+    "en": "This month: {0}",
+    "ar": "هذا الشهر: {0}"
+  },
+  "À suivre": {
+    "fr": "À suivre",
+    "en": "To follow up",
+    "ar": "للمتابعة"
+  },
+  "Factures échues non soldées": {
+    "fr": "Factures échues non soldées",
+    "en": "Overdue unpaid invoices",
+    "ar": "فواتير مستحقة غير مسددة"
+  },
+  "Appel du jour": {
+    "fr": "Appel du jour",
+    "en": "Today's roll call",
+    "ar": "حضور اليوم"
+  },
+  "{0} présents · {1} absents · {2} en retard": {
+    "fr": "{0} présents · {1} absents · {2} en retard",
+    "en": "{0} present · {1} absent · {2} late",
+    "ar": "{0} حاضر · {1} غائب · {2} متأخر"
+  },
+  "Pas encore fait": {
+    "fr": "Pas encore fait",
+    "en": "Not done yet",
+    "ar": "لم يتم بعد"
+  },
+  "Plus gros soldes à recouvrer": {
+    "fr": "Plus gros soldes à recouvrer",
+    "en": "Largest balances to collect",
+    "ar": "أكبر الأرصدة المستحقة"
+  },
+  "Aucun solde en attente.": {
+    "fr": "Aucun solde en attente.",
+    "en": "No outstanding balance.",
+    "ar": "لا توجد أرصدة مستحقة."
   }
 }

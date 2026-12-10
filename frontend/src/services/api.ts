@@ -100,8 +100,12 @@ export const dataTransferApi = {
   },
 };
 
+export type DashboardOverview = { today: string; monthly: { month: string; amount: number }[]; daily: { day: string; amount: number }[]; cycles: { preschool: number; elementary: number; other: number };
+  topBalances: { studentId: string; name: string; matricule?: string; classroom: string | null; balance: number }[]; followUps: { overdueInvoices: number };
+  attendanceToday: { marked: number; present: number; absent: number; late: number; excused: number; rate: number | null } };
 export const dashboardApi = {
   getSummary: (params?: {mode?:string;start?:string;end?:string}) => api.get('/dashboard/summary', {params}).then((r) => r.data),
+  getOverview: () => api.get('/dashboard/overview').then((r) => r.data as DashboardOverview),
 };
 
 export const studentsApi = {

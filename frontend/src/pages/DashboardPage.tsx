@@ -12,13 +12,17 @@ import {
   Clock,
   Sparkles
 } from 'lucide-react';
-import { dashboardApi } from '../services/api';
+import { Link } from 'react-router-dom';
+import { dashboardApi, type DashboardOverview } from '../services/api';
+import { CollectionCalendar, Donut, MonthlyAreaChart, SERIES, Sparkline, fcfa, monthLabel } from '../components/dashboard/DashboardCharts';
 
 export const DashboardPage: React.FC = () => {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({mode:'today',start:new Date().toISOString().slice(0,10),end:new Date().toISOString().slice(0,10)});
   const [error, setError] = useState('');
+  const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  useEffect(() => { dashboardApi.getOverview().then(setOverview).catch(() => setOverview(null)); }, []);
 
   useEffect(() => {
     let active = true; setLoading(true); setError('');
@@ -106,6 +110,7 @@ export const DashboardPage: React.FC = () => {
               <TrendingUp className="w-3.5 h-3.5" />
               <span>{t("Taux de recouvrement :")}{finances.recoveryRate || 0}%</span>
             </div>
+            {overview && overview.monthly.length > 1 && <div className="mt-2"><Sparkline values={overview.monthly.map(m => m.amount)} label={t('Encaissements nets par mois')} /></div>}
           </div>
         </div>
 
@@ -143,6 +148,37 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Trend and follow-ups: the same net collections as above, month by month and day by day. */}
+      {overview && <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-2">
+          <h3 className="text-base font-bold text-slate-800">{t('Encaissements nets par mois')}</h3>
+          <p className="mb-3 text-xs text-slate-500">{t('Année scolaire en cours, remboursements déduits. Survolez la courbe pour voir chaque mois.')}</p>
+          <MonthlyAreaChart data={overview.monthly} />
+        </section>
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h3 className="mb-4 text-base font-bold text-slate-800">{t('Élèves par cycle')}</h3>
+          <Donut centerLabel={t('Inscrits')} parts={[{ label: t('Maternelle'), value: overview.cycles.preschool, color: SERIES.green }, { label: t('Élémentaire'), value: overview.cycles.elementary, color: SERIES.blue }, ...(overview.cycles.other ? [{ label: t('Autres programmes'), value: overview.cycles.other, color: SERIES.amber }] : [])]} />
+        </section>
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h3 className="text-base font-bold capitalize text-slate-800">{monthLabel(overview.today.slice(0, 7), true)}</h3>
+          <p className="mb-3 text-xs text-slate-500">{t('Ce mois : {0}', [fcfa(overview.daily.reduce((sum, d) => sum + d.amount, 0))])}</p>
+          <CollectionCalendar days={overview.daily} today={overview.today} />
+        </section>
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h3 className="mb-3 text-base font-bold text-slate-800">{t('À suivre')}</h3>
+          <ul className="space-y-2 text-sm">
+            <li><Link to="/finances" className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 p-3 hover:bg-slate-50"><span className="flex items-center gap-2 text-slate-700"><Clock className="h-4 w-4 text-amber-600" />{t('Factures échues non soldées')}</span><span className="font-bold text-slate-900">{overview.followUps.overdueInvoices}</span></Link></li>
+            <li><Link to="/attendance" className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 p-3 hover:bg-slate-50"><span className="flex items-center gap-2 text-slate-700"><CalendarCheck className="h-4 w-4 text-emerald-600" />{t('Appel du jour')}</span><span className="text-end text-slate-900">{overview.attendanceToday.marked ? t('{0} présents · {1} absents · {2} en retard', [overview.attendanceToday.present, overview.attendanceToday.absent, overview.attendanceToday.late]) : t('Pas encore fait')}</span></Link></li>
+          </ul>
+        </section>
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+          <h3 className="mb-3 text-base font-bold text-slate-800">{t('Plus gros soldes à recouvrer')}</h3>
+          {!overview.topBalances.length ? <p className="text-sm text-slate-500">{t('Aucun solde en attente.')}</p> : <ul className="divide-y divide-slate-100 text-sm">{overview.topBalances.map(row => <li key={row.studentId} className="flex items-center justify-between gap-3 py-2">
+            <span className="min-w-0"><span className="block truncate font-medium text-slate-800">{row.name}</span><span className="block truncate text-xs text-slate-500">{[row.matricule, row.classroom].filter(Boolean).join(' · ')}</span></span>
+            <span className="shrink-0 font-semibold text-amber-700" style={{ fontVariantNumeric: 'tabular-nums' }}>{fcfa(row.balance)}</span></li>)}</ul>}
+        </section>
+      </div>}
 
       {/* Grid: Classes breakdown & Recent Payments */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
