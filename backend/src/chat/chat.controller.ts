@@ -7,7 +7,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequireFeature } from '../features/feature.decorator';
 import { ChatService } from './chat.service';
 
-const EVERYONE = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
+const EVERYONE = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
 
 @ApiTags('Messagerie')
 @Controller('chat')

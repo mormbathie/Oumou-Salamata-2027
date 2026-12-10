@@ -250,6 +250,32 @@ export const externalImportApi = {
   run: (kind: string, body: ImportBody) => api.post(`/external-import/${kind}/run`, body, { timeout: 900000 }).then(r => r.data as ImportRun),
 };
 
+export const islamicApi = {
+  today: () => api.get('/islamic/today').then((r) => r.data),
+  prayerTimes: (month?: string) => api.get('/islamic/prayer-times', { params: { month } }).then((r) => r.data),
+  events: (academicYearId?: string) => api.get('/islamic/events', { params: { academicYearId } }).then((r) => r.data),
+  setAdjustment: (adjustment: number) => api.put('/islamic/hijri-adjustment', { adjustment }).then((r) => r.data),
+};
+export const quranApi = {
+  surahs: () => api.get('/quran/surahs').then((r) => r.data),
+  index: () => api.get('/quran/index').then((r) => r.data),
+  page: (page: number) => api.get(`/quran/pages/${page}`).then((r) => r.data),
+};
+export const quranCirclesApi = {
+  list: () => api.get('/quran-circles').then((r) => r.data as any[]),
+  create: (name: string) => api.post('/quran-circles', { name }).then((r) => r.data),
+  update: (id: string, data: { name?: string; active?: boolean }) => api.patch(`/quran-circles/${id}`, data).then((r) => r.data),
+  assignPupils: (circleId: string | null, studentIds: string[]) => api.put('/quran-circles/pupils', { circleId, studentIds }).then((r) => r.data),
+  oustaz: () => api.get('/quran-circles/oustaz').then((r) => r.data as { id: string; name: string; username: string; circleIds: string[] }[]),
+  assignOustaz: (userId: string, circleIds: string[]) => api.put(`/quran-circles/oustaz/${userId}`, { circleIds }).then((r) => r.data),
+};
+export const quranMemorizationApi = {
+  overview: (params?: { classroomId?: string; quranCircleId?: string }) => api.get('/quran-memorization', { params }).then((r) => r.data),
+  student: (id: string) => api.get(`/quran-memorization/students/${id}`).then((r) => r.data),
+  setLevel: (id: string, quranLevel: string) => api.put(`/quran-memorization/students/${id}/level`, { quranLevel }).then((r) => r.data),
+  setSurah: (id: string, surah: number, data: { status: string | null; appreciation?: string | null; comment?: string | null; recitedAt?: string | null }) =>
+    api.put(`/quran-memorization/students/${id}/surahs/${surah}`, data).then((r) => r.data),
+};
 export const preschoolApi = {
   pupils: (params: { classroomId?: string; section?: string } = {}) => api.get('/preschool/pupils', { params }).then((r) => r.data),
   board: (date?: string, classroomId?: string) => api.get('/preschool/pickups/board', { params: { date, classroomId } }).then((r) => r.data),

@@ -46,3 +46,4 @@ html[dir="rtl"] input[type="time"] { direction: ltr; }
   .mobile-finance-kpis .text-2xl, .mobile-dashboard-kpis .text-3xl { font-size: 1.25rem; }
   .mobile-app .fixed.inset-0 > form, .mobile-app .fixed.inset-0 > div { max-height: calc(100dvh - 1rem); overflow-y: auto; overscroll-behavior: contain; }
 }
+.font-arabic { font-family: 'Amiri Quran', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif; }

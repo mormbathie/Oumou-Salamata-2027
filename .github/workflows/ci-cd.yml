@@ -99,6 +99,7 @@ jobs:
           node test/dashboard-overview.cjs
           node test/guardians.cjs
           node test/preschool.cjs
+          node test/quran.cjs
           TEST_DATABASE_URL="$DATABASE_URL" node test/additive-financial-patch.cjs
       - name: Verify deployment rollback scenarios
         working-directory: .

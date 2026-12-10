@@ -14,6 +14,7 @@ enum Role {
   ENSEIGNANT
   PARENT
   CONTROLEUR_PRESENCE
+  OUSTAZ // Quran teacher: his halkhas and the memorization of their pupils
 }
 
 enum Gender {
@@ -105,6 +106,7 @@ model User {
   coTaughtClasses ClassroomTeacher[]
   staffAttendances StaffAttendance[]
   staffCard StaffQrCard?
+  quranCircles QuranCircleTeacher[]
 }
 
 model StaffQrCard {
@@ -257,6 +259,11 @@ model Student {
   pickupLogs       PickupLog[]
   preschoolDiary   PreschoolDiary[]
   preschoolHealthLogs PreschoolHealthLog[]
+  // Quran: halkha of the pupil (independent of the class), level and memorized surahs.
+  quranCircleId    String?
+  quranCircle      QuranCircle? @relation(fields: [quranCircleId], references: [id], onDelete: SetNull)
+  quranLevel       String?
+  quranMemorization QuranMemorization[]
 }
 
 model Enrollment {
@@ -897,4 +904,48 @@ model PreschoolHealthLog {
   createdAt      DateTime @default(now())
 
   @@index([studentId, occurredAt])
+}
+
+// Halkhas (Quran groups) of the school, managed by the direction; a halkha is archived, never deleted once used.
+model QuranCircle {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  active        Boolean  @default(true)
+  createdByName String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  students      Student[]
+  teachers      QuranCircleTeacher[]
+}
+
+// Halkhas entrusted to an oustaz (role OUSTAZ): he sees their pupils and records their memorization.
+model QuranCircleTeacher {
+  id        String      @id @default(uuid())
+  circleId  String
+  circle    QuranCircle @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@unique([circleId, userId])
+  @@index([userId])
+}
+
+// One surah of one pupil: learning, memorized or to review.
+model QuranMemorization {
+  id             String    @id @default(uuid())
+  studentId      String
+  student        Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  surah          Int // 1 to 114
+  status         String // LEARNING, MEMORIZED, REVIEW
+  appreciation   String? // EXCELLENT, TRES_BIEN, BIEN, PASSABLE, INSUFFISANT
+  comment        String?
+  recitedAt      DateTime?
+  recordedById   String?
+  recordedByName String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([studentId, surah])
+  @@index([status])
 }

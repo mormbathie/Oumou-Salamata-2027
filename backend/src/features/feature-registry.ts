@@ -16,6 +16,10 @@ export const FEATURES: FeatureDefinition[] = [
   { key: 'preschool.pickups', parent: 'preschool', category: 'Préscolaire', label: 'Personnes autorisées et sorties', description: 'Qui peut récupérer chaque enfant, et registre de qui l’a récupéré.', defaultEnabled: true },
   { key: 'preschool.diary', parent: 'preschool', category: 'Préscolaire', label: 'Cahier de liaison', description: 'Repas, sieste, humeur, activités et message du jour, visibles par les parents.', defaultEnabled: true },
   { key: 'preschool.health', parent: 'preschool', category: 'Préscolaire', label: 'Santé et allergies', description: 'Allergies, traitements, contacts d’urgence et passages à l’infirmerie.', defaultEnabled: true },
+  { key: 'islamicLife', category: 'Vie islamique', label: 'Vie islamique', description: 'Date hégirienne, heures de prière, verset et hadith du jour, mode Ramadan et fêtes islamiques.', defaultEnabled: true },
+  { key: 'quranReader', category: 'Vie islamique', label: 'Le Saint Coran', description: 'Lecture du Coran : pages du Mushaf de Médine, texte arabe, traduction française et récitation.', defaultEnabled: true },
+  { key: 'quranCircles', category: 'Vie islamique', label: 'Halkhas coraniques', description: 'Halkhas de l’école, élèves de chaque halkha et oustaz qui en a la charge.', defaultEnabled: true },
+  { key: 'quranMemorization', category: 'Vie islamique', label: 'Mémorisation du Coran', description: 'Sourates apprises par élève, progression par classe ou halkha et fiche à imprimer (le bulletin ne change pas).', defaultEnabled: true },
   { key: 'dataTransfer', category: 'Administration', label: 'Import / export Excel', description: 'Export complet et import de données au format Excel ou CSV.', defaultEnabled: true },
 ];
 

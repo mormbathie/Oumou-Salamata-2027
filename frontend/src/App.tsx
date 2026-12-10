@@ -38,6 +38,10 @@ import { StaffAttendancePage } from './pages/StaffAttendancePage';
 import { DataTransferPage } from './pages/DataTransferPage';
 import { BackupsPage } from './pages/BackupsPage';
 import { PreschoolPage } from './pages/PreschoolPage';
+import { IslamicLifePage } from './pages/IslamicLifePage';
+import { QuranCirclesPage } from './pages/QuranCirclesPage';
+import { QuranMemorizationPage } from './pages/QuranMemorizationPage';
+const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
 import { FeaturesPage } from './pages/FeaturesPage';
 
 const AttendanceScanPage = lazy(() => import('./pages/AttendanceScanPage').then((module) => ({ default: module.AttendanceScanPage })));
@@ -55,7 +59,7 @@ const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const RequireRoles: React.FC<{ roles: string[]; children: React.ReactNode }> = ({ roles, children }) => {
   const { hasRole } = useAuth();
   if (hasRole(roles)) return <>{children}</>;
-  return <Navigate to={hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : '/'} replace />;
+  return <Navigate to={hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : hasRole(['OUSTAZ']) ? '/quran-memorization' : '/'} replace />;
 };
 
 // A module switched off by the administrator: a plain message, never a redirect loop.
@@ -67,7 +71,7 @@ const RequireFeature: React.FC<{ feature: string; children: React.ReactNode }> =
 
 const HomeByRole: React.FC = () => {
   const { hasRole } = useAuth();
-  const destination = hasRole(['CONTROLEUR_PRESENCE']) ? '/attendance/scan' : hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : '/';
+  const destination = hasRole(['CONTROLEUR_PRESENCE']) ? '/attendance/scan' : hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : hasRole(['OUSTAZ']) ? '/quran-memorization' : '/';
   return <Navigate to={destination} replace />;
 };
 
@@ -95,6 +99,10 @@ export const App: React.FC = () => (
           <Route path="finances" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinancesPage /></RequireRoles>} />
           <Route path="grades" element={<RequireFeature feature="grades"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><GradesPage /></RequireRoles></RequireFeature>} />
           <Route path="preschool" element={<RequireFeature feature="preschool"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'CONTROLEUR_PRESENCE']}><PreschoolPage /></RequireRoles></RequireFeature>} />
+          <Route path="islamic-life" element={<RequireFeature feature="islamicLife"><IslamicLifePage /></RequireFeature>} />
+          <Route path="quran" element={<RequireFeature feature="quranReader"><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t('Chargement…')}</div>}><QuranPage /></Suspense></RequireFeature>} />
+          <Route path="quran-circles" element={<RequireFeature feature="quranCircles"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'OUSTAZ']}><QuranCirclesPage /></RequireRoles></RequireFeature>} />
+          <Route path="quran-memorization" element={<RequireFeature feature="quranMemorization"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'OUSTAZ']}><QuranMemorizationPage /></RequireRoles></RequireFeature>} />
           <Route path="attendance" element={<RequireFeature feature="attendance"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><AttendancePage /></RequireRoles></RequireFeature>} />
           <Route path="attendance/scan" element={<RequireFeature feature="attendance"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE']}><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t("Chargement du scanner…")}</div>}><AttendanceScanPage /></Suspense></RequireRoles></RequireFeature>} />
           <Route path="classes" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT']}><ClassesPage /></RequireRoles>} />

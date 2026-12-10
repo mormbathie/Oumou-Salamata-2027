@@ -8,7 +8,7 @@ import { RequireFeature } from '../features/feature.decorator';
 import { RequestsService } from './requests.service';
 
 // Everyone asks (the direction or one account they can reach); the parents only the administration and the accountant.
-const EVERYONE = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
+const EVERYONE = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
 
 @ApiTags('Demandes')
 @Controller('requests')

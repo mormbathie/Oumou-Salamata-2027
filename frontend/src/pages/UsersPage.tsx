@@ -25,6 +25,7 @@ const roleOptions = [
   { value: 'ENSEIGNANT', label: t("Enseignant") },
   { value: 'PARENT', label: 'Parent' },
   { value: 'CONTROLEUR_PRESENCE', label: t("Attendance officer") },
+  { value: 'OUSTAZ', label: t('Oustaz') },
 ];
 
 /** Several roles per account: the account gets the rights of each role it holds. */

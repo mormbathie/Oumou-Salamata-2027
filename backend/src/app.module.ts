@@ -17,6 +17,7 @@ import { CashbookModule } from './cashbook/cashbook.module';
 import { ExternalImportModule } from './external-import/external-import.module';
 import { BackupsModule } from './backups/backups.module';
 import { PreschoolModule } from './preschool/preschool.module';
+import { IslamicModule } from './islamic/islamic.module';
 import { FinancesModule } from './finances/finances.module';
 import { GradesModule } from './grades/grades.module';
 import { AttendanceModule } from './attendance/attendance.module';
@@ -52,6 +53,7 @@ import { AppService } from './app.service';
     ExternalImportModule,
     BackupsModule,
     PreschoolModule,
+    IslamicModule,
     GradesModule,
     AttendanceModule,
     DashboardModule,

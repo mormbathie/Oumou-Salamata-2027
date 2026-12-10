@@ -37,6 +37,10 @@
       {
         "name": "CONTROLEUR_PRESENCE",
         "description": "Contrôle des présences par scan des QR codes"
+      },
+      {
+        "name": "OUSTAZ",
+        "description": "Oustaz : halkhas et mémorisation du Coran"
       }
     ]
   },

@@ -13,6 +13,7 @@
     "test:back-button": "node --test test/back-button.test.mjs"
   },
   "dependencies": {
+    "@fontsource/amiri-quran": "5.3.0",
     "@zxing/browser": "0.1.5",
     "axios": "^1.20.0",
     "html2canvas": "1.4.1",

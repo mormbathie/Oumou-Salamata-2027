@@ -10163,5 +10163,870 @@
     "fr": "Élèves par section",
     "en": "Pupils by section",
     "ar": "التلاميذ حسب القسم"
+  },
+  "Affecter des élèves": {
+    "fr": "Affecter des élèves",
+    "en": "Assign pupils",
+    "ar": "تعيين التلاميذ"
+  },
+  "Affichage": {
+    "fr": "Affichage",
+    "en": "Display",
+    "ar": "العرض"
+  },
+  "Aller à une page": {
+    "fr": "Aller à une page",
+    "en": "Go to a page",
+    "ar": "الانتقال إلى صفحة"
+  },
+  "Arabe + français": {
+    "fr": "Arabe + français",
+    "en": "Arabic + French",
+    "ar": "عربي + فرنسي"
+  },
+  "Arabe seul": {
+    "fr": "Arabe seul",
+    "en": "Arabic only",
+    "ar": "العربية فقط"
+  },
+  "Aucun compte Oustaz : donnez ce rôle à un compte depuis la page Utilisateurs.": {
+    "fr": "Aucun compte Oustaz : donnez ce rôle à un compte depuis la page Utilisateurs.",
+    "en": "No Oustaz account: give this role to an account from the Users page.",
+    "ar": "لا يوجد حساب أستاذ: امنح هذا الدور لحساب من صفحة المستخدمين."
+  },
+  "Aucun oustaz": {
+    "fr": "Aucun oustaz",
+    "en": "No oustaz",
+    "ar": "لا يوجد أستاذ"
+  },
+  "Aucun élève ne correspond.": {
+    "fr": "Aucun élève ne correspond.",
+    "en": "No matching pupil.",
+    "ar": "لا يوجد تلميذ مطابق."
+  },
+  "Aucun événement sur l’année scolaire.": {
+    "fr": "Aucun événement sur l’année scolaire.",
+    "en": "No event during the school year.",
+    "ar": "لا توجد مناسبة خلال السنة الدراسية."
+  },
+  "Aucune donnée.": {
+    "fr": "Aucune donnée.",
+    "en": "No data.",
+    "ar": "لا توجد بيانات."
+  },
+  "Aucune halkha confiée": {
+    "fr": "Aucune halkha confiée",
+    "en": "No halaqa entrusted",
+    "ar": "لا توجد حلقة مسندة"
+  },
+  "Aucune halkha ne vous est encore confiée : demandez à la direction (page Halkhas).": {
+    "fr": "Aucune halkha ne vous est encore confiée : demandez à la direction (page Halkhas).",
+    "en": "No halaqa has been entrusted to you yet: ask the management (Halaqas page).",
+    "ar": "لم تُسند إليك أي حلقة بعد: اطلب ذلك من الإدارة (صفحة الحلقات)."
+  },
+  "Aucune halkha ne vous est encore confiée.": {
+    "fr": "Aucune halkha ne vous est encore confiée.",
+    "en": "No halaqa has been entrusted to you yet.",
+    "ar": "لم تُسند إليك أي حلقة بعد."
+  },
+  "Aucune halkha pour le moment : créez la première ci-dessous.": {
+    "fr": "Aucune halkha pour le moment : créez la première ci-dessous.",
+    "en": "No halaqa yet: create the first one below.",
+    "ar": "لا توجد حلقة حاليًا: أنشئ الأولى أدناه."
+  },
+  "Aucune sourate enregistrée pour le moment.": {
+    "fr": "Aucune sourate enregistrée pour le moment.",
+    "en": "No surah recorded yet.",
+    "ar": "لم تُسجَّل أي سورة بعد."
+  },
+  "Bien": {
+    "fr": "Bien",
+    "en": "Good",
+    "ar": "جيد"
+  },
+  "Calculés pour {0} (Ligue islamique mondiale, Asr malikite)": {
+    "fr": "Calculés pour {0} (Ligue islamique mondiale, Asr malikite)",
+    "en": "Calculated for {0} (Muslim World League, Maliki Asr)",
+    "ar": "محسوبة لـ {0} (رابطة العالم الإسلامي، العصر على المذهب المالكي)"
+  },
+  "Calendrier hégirien": {
+    "fr": "Calendrier hégirien",
+    "en": "Hijri calendar",
+    "ar": "التقويم الهجري"
+  },
+  "Calendrier hégirien recalé : aujourd’hui est le {0}.": {
+    "fr": "Calendrier hégirien recalé : aujourd’hui est le {0}.",
+    "en": "Hijri calendar adjusted: today is {0}.",
+    "ar": "تم ضبط التقويم الهجري: اليوم هو {0}."
+  },
+  "Chargement de la page…": {
+    "fr": "Chargement de la page…",
+    "en": "Loading the page…",
+    "ar": "جارٍ تحميل الصفحة…"
+  },
+  "Choisir la halkha…": {
+    "fr": "Choisir la halkha…",
+    "en": "Choose the halaqa…",
+    "ar": "اختر الحلقة…"
+  },
+  "Choisir la page": {
+    "fr": "Choisir la page",
+    "en": "Choose the page",
+    "ar": "اختر الصفحة"
+  },
+  "Cliquez sur une sourate pour noter la récitation": {
+    "fr": "Cliquez sur une sourate pour noter la récitation",
+    "en": "Click a surah to record the recitation",
+    "ar": "انقر على سورة لتسجيل التسميع"
+  },
+  "Cochez les élèves, choisissez la halkha, puis validez. La classe de l’élève ne change pas.": {
+    "fr": "Cochez les élèves, choisissez la halkha, puis validez. La classe de l’élève ne change pas.",
+    "en": "Tick the pupils, choose the halaqa, then confirm. The pupil's class does not change.",
+    "ar": "حدد التلاميذ واختر الحلقة ثم أكّد. لا يتغير قسم التلميذ."
+  },
+  "Comptes ayant le rôle Oustaz (page Utilisateurs). Chacun voit les élèves des halkhas qui lui sont confiées, sans les informations des familles.": {
+    "fr": "Comptes ayant le rôle Oustaz (page Utilisateurs). Chacun voit les élèves des halkhas qui lui sont confiées, sans les informations des familles.",
+    "en": "Accounts with the Oustaz role (Users page). Each one sees the pupils of the halaqas entrusted to them, without family information.",
+    "ar": "الحسابات التي لها دور الأستاذ (صفحة المستخدمين). يرى كل منهم تلاميذ الحلقات المسندة إليه دون معلومات الأسر."
+  },
+  "Coran": {
+    "fr": "Coran",
+    "en": "Quran",
+    "ar": "القرآن"
+  },
+  "Créer": {
+    "fr": "Créer",
+    "en": "Create",
+    "ar": "إنشاء"
+  },
+  "Date hégirienne": {
+    "fr": "Date hégirienne",
+    "en": "Hijri date",
+    "ar": "التاريخ الهجري"
+  },
+  "Date hégirienne, heures de prière à {0}, verset et hadith du jour, et fêtes islamiques de l’année scolaire.": {
+    "fr": "Date hégirienne, heures de prière à {0}, verset et hadith du jour, et fêtes islamiques de l’année scolaire.",
+    "en": "Hijri date, prayer times in {0}, verse and hadith of the day, and Islamic holidays of the school year.",
+    "ar": "التاريخ الهجري ومواقيت الصلاة في {0} وآية وحديث اليوم والمناسبات الإسلامية للسنة الدراسية."
+  },
+  "Date retenue pour {0}": {
+    "fr": "Date retenue pour {0}",
+    "en": "Date chosen for {0}",
+    "ar": "التاريخ المعتمد لـ {0}"
+  },
+  "Dates calculées (calendrier Umm al-Qura). Au Sénégal, la date peut varier d’un jour selon l’observation de la lune : ajustez-la avant de l’ajouter.": {
+    "fr": "Dates calculées (calendrier Umm al-Qura). Au Sénégal, la date peut varier d’un jour selon l’observation de la lune : ajustez-la avant de l’ajouter.",
+    "en": "Calculated dates (Umm al-Qura calendar). In Senegal the date may vary by one day depending on the moon sighting: adjust it before adding it.",
+    "ar": "تواريخ محسوبة (تقويم أم القرى). في السنغال قد يختلف التاريخ بيوم حسب رؤية الهلال: عدّله قبل إضافته."
+  },
+  "Dernière récitation": {
+    "fr": "Dernière récitation",
+    "en": "Last recitation",
+    "ar": "آخر تسميع"
+  },
+  "Décalage du calendrier hégirien": {
+    "fr": "Décalage du calendrier hégirien",
+    "en": "Hijri calendar offset",
+    "ar": "تعديل التقويم الهجري"
+  },
+  "Effacer": {
+    "fr": "Effacer",
+    "en": "Clear",
+    "ar": "مسح"
+  },
+  "En cours": {
+    "fr": "En cours",
+    "en": "In progress",
+    "ar": "قيد الحفظ"
+  },
+  "Enregistrer le niveau": {
+    "fr": "Enregistrer le niveau",
+    "en": "Save the level",
+    "ar": "حفظ المستوى"
+  },
+  "Ex. : Juz’ Amma terminé, en cours de Sourate Al-Mulk": {
+    "fr": "Ex. : Juz’ Amma terminé, en cours de Sourate Al-Mulk",
+    "en": "E.g. Juz’ Amma finished, learning Surah Al-Mulk",
+    "ar": "مثال: أتمّ جزء عمّ، يحفظ سورة الملك"
+  },
+  "Excellent": {
+    "fr": "Excellent",
+    "en": "Excellent",
+    "ar": "ممتاز"
+  },
+  "Fermer le Coran": {
+    "fr": "Fermer le Coran",
+    "en": "Close the Quran",
+    "ar": "إغلاق المصحف"
+  },
+  "Fiche de mémorisation": {
+    "fr": "Fiche de mémorisation",
+    "en": "Memorization sheet",
+    "ar": "بطاقة الحفظ"
+  },
+  "Fiche de mémorisation du Coran": {
+    "fr": "Fiche de mémorisation du Coran",
+    "en": "Quran memorization sheet",
+    "ar": "بطاقة حفظ القرآن"
+  },
+  "Fiche à imprimer": {
+    "fr": "Fiche à imprimer",
+    "en": "Printable sheet",
+    "ar": "بطاقة للطباعة"
+  },
+  "Fin du suhour": {
+    "fr": "Fin du suhour",
+    "en": "End of suhoor",
+    "ar": "نهاية السحور"
+  },
+  "Fêtes islamiques": {
+    "fr": "Fêtes islamiques",
+    "en": "Islamic holidays",
+    "ar": "المناسبات الإسلامية"
+  },
+  "Groupes coraniques des élèves, indépendants des classes, et oustaz qui en ont la charge.": {
+    "fr": "Groupes coraniques des élèves, indépendants des classes, et oustaz qui en ont la charge.",
+    "en": "Pupils' Quran groups, independent of classes, and the oustaz in charge of them.",
+    "ar": "حلقات القرآن للتلاميذ، مستقلة عن الأقسام، والأساتذة المسؤولون عنها."
+  },
+  "Habituellement chômé": {
+    "fr": "Habituellement chômé",
+    "en": "Usually a day off",
+    "ar": "عطلة عادةً"
+  },
+  "Hadith du jour": {
+    "fr": "Hadith du jour",
+    "en": "Hadith of the day",
+    "ar": "حديث اليوم"
+  },
+  "Halkha": {
+    "fr": "Halkha",
+    "en": "Halaqa",
+    "ar": "الحلقة"
+  },
+  "Halkha actuelle": {
+    "fr": "Halkha actuelle",
+    "en": "Current halaqa",
+    "ar": "الحلقة الحالية"
+  },
+  "Halkha archivée.": {
+    "fr": "Halkha archivée.",
+    "en": "Halaqa archived.",
+    "ar": "تمت أرشفة الحلقة."
+  },
+  "Halkha créée.": {
+    "fr": "Halkha créée.",
+    "en": "Halaqa created.",
+    "ar": "تم إنشاء الحلقة."
+  },
+  "Halkha de destination": {
+    "fr": "Halkha de destination",
+    "en": "Destination halaqa",
+    "ar": "الحلقة المقصودة"
+  },
+  "Halkha renommée.": {
+    "fr": "Halkha renommée.",
+    "en": "Halaqa renamed.",
+    "ar": "تمت إعادة تسمية الحلقة."
+  },
+  "Halkha rétablie.": {
+    "fr": "Halkha rétablie.",
+    "en": "Halaqa restored.",
+    "ar": "تمت استعادة الحلقة."
+  },
+  "Halkhas": {
+    "fr": "Halkhas",
+    "en": "Halaqas",
+    "ar": "الحلقات"
+  },
+  "Halkhas coraniques": {
+    "fr": "Halkhas coraniques",
+    "en": "Quran halaqas",
+    "ar": "حلقات القرآن"
+  },
+  "Halkhas de l’oustaz enregistrées.": {
+    "fr": "Halkhas de l’oustaz enregistrées.",
+    "en": "Oustaz halaqas saved.",
+    "ar": "تم حفظ حلقات الأستاذ."
+  },
+  "Heure de la prière : {0}": {
+    "fr": "Heure de la prière : {0}",
+    "en": "Prayer time: {0}",
+    "ar": "حان وقت الصلاة: {0}"
+  },
+  "Heures de prière": {
+    "fr": "Heures de prière",
+    "en": "Prayer times",
+    "ar": "مواقيت الصلاة"
+  },
+  "Heures de prière et date hégirienne": {
+    "fr": "Heures de prière et date hégirienne",
+    "en": "Prayer times and Hijri date",
+    "ar": "مواقيت الصلاة والتاريخ الهجري"
+  },
+  "Hifz": {
+    "fr": "Hifz",
+    "en": "Hifz",
+    "ar": "الحفظ"
+  },
+  "Horaires de prière": {
+    "fr": "Horaires de prière",
+    "en": "Prayer timetable",
+    "ar": "جدول مواقيت الصلاة"
+  },
+  "Hégire": {
+    "fr": "Hégire",
+    "en": "Hijri",
+    "ar": "الهجري"
+  },
+  "Iftar": {
+    "fr": "Iftar",
+    "en": "Iftar",
+    "ar": "الإفطار"
+  },
+  "Impossible de charger la fiche.": {
+    "fr": "Impossible de charger la fiche.",
+    "en": "Unable to load the sheet.",
+    "ar": "تعذّر تحميل البطاقة."
+  },
+  "Impossible de charger la progression.": {
+    "fr": "Impossible de charger la progression.",
+    "en": "Unable to load the progress.",
+    "ar": "تعذّر تحميل التقدم."
+  },
+  "Impossible de retirer le jour férié.": {
+    "fr": "Impossible de retirer le jour férié.",
+    "en": "Unable to remove the holiday.",
+    "ar": "تعذّر حذف العطلة."
+  },
+  "Impossible d’ajouter le jour férié.": {
+    "fr": "Impossible d’ajouter le jour férié.",
+    "en": "Unable to add the holiday.",
+    "ar": "تعذّرت إضافة العطلة."
+  },
+  "Impossible d’enregistrer le décalage.": {
+    "fr": "Impossible d’enregistrer le décalage.",
+    "en": "Unable to save the offset.",
+    "ar": "تعذّر حفظ التعديل."
+  },
+  "Insuffisant": {
+    "fr": "Insuffisant",
+    "en": "Insufficient",
+    "ar": "غير كافٍ"
+  },
+  "Jouer l’azan à l’heure de chaque prière": {
+    "fr": "Jouer l’azan à l’heure de chaque prière",
+    "en": "Play the adhan at each prayer time",
+    "ar": "تشغيل الأذان عند كل صلاة"
+  },
+  "Joumou‘a": {
+    "fr": "Joumou‘a",
+    "en": "Jumu‘ah",
+    "ar": "الجمعة"
+  },
+  "Joumou‘a Moubarak — prière du vendredi": {
+    "fr": "Joumou‘a Moubarak — prière du vendredi",
+    "en": "Jumu‘ah Mubarak — Friday prayer",
+    "ar": "جمعة مباركة — صلاة الجمعة"
+  },
+  "Jour": {
+    "fr": "Jour",
+    "en": "Day",
+    "ar": "اليوم"
+  },
+  "Jour férié": {
+    "fr": "Jour férié",
+    "en": "Holiday",
+    "ar": "عطلة"
+  },
+  "Jour férié le {0}": {
+    "fr": "Jour férié le {0}",
+    "en": "Holiday on {0}",
+    "ar": "عطلة يوم {0}"
+  },
+  "Juz": {
+    "fr": "Juz",
+    "en": "Juz",
+    "ar": "الأجزاء"
+  },
+  "Juz’ Amma complet": {
+    "fr": "Juz’ Amma complet",
+    "en": "Juz’ Amma complete",
+    "ar": "جزء عمّ كاملًا"
+  },
+  "La direction": {
+    "fr": "La direction",
+    "en": "The management",
+    "ar": "الإدارة"
+  },
+  "La page n’a pas pu être chargée.": {
+    "fr": "La page n’a pas pu être chargée.",
+    "en": "The page could not be loaded.",
+    "ar": "تعذّر تحميل الصفحة."
+  },
+  "La récitation n’a pas pu être lue. Vérifiez la connexion internet.": {
+    "fr": "La récitation n’a pas pu être lue. Vérifiez la connexion internet.",
+    "en": "The recitation could not be played. Check the internet connection.",
+    "ar": "تعذّر تشغيل التلاوة. تحقق من الاتصال بالإنترنت."
+  },
+  "Le Saint Coran": {
+    "fr": "Le Saint Coran",
+    "en": "The Holy Quran",
+    "ar": "القرآن الكريم"
+  },
+  "Le parent": {
+    "fr": "Le parent",
+    "en": "The parent",
+    "ar": "الولي"
+  },
+  "Le sommaire n’a pas pu être chargé.": {
+    "fr": "Le sommaire n’a pas pu être chargé.",
+    "en": "The table of contents could not be loaded.",
+    "ar": "تعذّر تحميل الفهرس."
+  },
+  "Les informations du jour sont momentanément indisponibles.": {
+    "fr": "Les informations du jour sont momentanément indisponibles.",
+    "en": "Today's information is temporarily unavailable.",
+    "ar": "معلومات اليوم غير متاحة مؤقتًا."
+  },
+  "Lever": {
+    "fr": "Lever",
+    "en": "Sunrise",
+    "ar": "الشروق"
+  },
+  "Lever du soleil": {
+    "fr": "Lever du soleil",
+    "en": "Sunrise",
+    "ar": "الشروق"
+  },
+  "Lire la suite": {
+    "fr": "Lire la suite",
+    "en": "Read more",
+    "ar": "اقرأ المزيد"
+  },
+  "L’enseignant coranique": {
+    "fr": "L’enseignant coranique",
+    "en": "The Quran teacher",
+    "ar": "معلم القرآن"
+  },
+  "L’image de la page n’a pas pu être chargée : le texte est affiché à la place.": {
+    "fr": "L’image de la page n’a pas pu être chargée : le texte est affiché à la place.",
+    "en": "The page image could not be loaded: the text is shown instead.",
+    "ar": "تعذّر تحميل صورة الصفحة: يُعرض النص بدلًا منها."
+  },
+  "Marquer": {
+    "fr": "Marquer",
+    "en": "Bookmark",
+    "ar": "علامة"
+  },
+  "Mecquoise": {
+    "fr": "Mecquoise",
+    "en": "Meccan",
+    "ar": "مكية"
+  },
+  "Mettre la récitation en pause": {
+    "fr": "Mettre la récitation en pause",
+    "en": "Pause the recitation",
+    "ar": "إيقاف التلاوة مؤقتًا"
+  },
+  "Moyenne par élève": {
+    "fr": "Moyenne par élève",
+    "en": "Average per pupil",
+    "ar": "المعدل لكل تلميذ"
+  },
+  "Mushaf de Médine": {
+    "fr": "Mushaf de Médine",
+    "en": "Medina Mushaf",
+    "ar": "مصحف المدينة"
+  },
+  "Mushaf de Médine (Hafs) · traduction de Muhammad Hamidullah. Glissez le doigt vers la droite pour la page suivante, vers la gauche pour la précédente.": {
+    "fr": "Mushaf de Médine (Hafs) · traduction de Muhammad Hamidullah. Glissez le doigt vers la droite pour la page suivante, vers la gauche pour la précédente.",
+    "en": "Medina Mushaf (Hafs) · translation by Muhammad Hamidullah. Swipe right for the next page, left for the previous one.",
+    "ar": "مصحف المدينة (حفص) · ترجمة محمد حميد الله. اسحب إلى اليمين للصفحة التالية وإلى اليسار للسابقة."
+  },
+  "Médinoise": {
+    "fr": "Médinoise",
+    "en": "Medinan",
+    "ar": "مدنية"
+  },
+  "Mémorisation du Coran": {
+    "fr": "Mémorisation du Coran",
+    "en": "Quran memorization",
+    "ar": "حفظ القرآن"
+  },
+  "Mémorisée": {
+    "fr": "Mémorisée",
+    "en": "Memorized",
+    "ar": "محفوظة"
+  },
+  "Mémorisées": {
+    "fr": "Mémorisées",
+    "en": "Memorized",
+    "ar": "المحفوظة"
+  },
+  "Niveau / étape de mémorisation": {
+    "fr": "Niveau / étape de mémorisation",
+    "en": "Level / memorization stage",
+    "ar": "المستوى / مرحلة الحفظ"
+  },
+  "Nom de la halkha": {
+    "fr": "Nom de la halkha",
+    "en": "Halaqa name",
+    "ar": "اسم الحلقة"
+  },
+  "Nom de la nouvelle halkha": {
+    "fr": "Nom de la nouvelle halkha",
+    "en": "Name of the new halaqa",
+    "ar": "اسم الحلقة الجديدة"
+  },
+  "Nom, matricule…": {
+    "fr": "Nom, matricule…",
+    "en": "Name, ID number…",
+    "ar": "الاسم، الرقم التسلسلي…"
+  },
+  "Nombre moyen de sourates mémorisées par élève": {
+    "fr": "Nombre moyen de sourates mémorisées par élève",
+    "en": "Average number of surahs memorized per pupil",
+    "ar": "متوسط عدد السور المحفوظة لكل تلميذ"
+  },
+  "Numéro de page": {
+    "fr": "Numéro de page",
+    "en": "Page number",
+    "ar": "رقم الصفحة"
+  },
+  "Numéro ou nom de la sourate…": {
+    "fr": "Numéro ou nom de la sourate…",
+    "en": "Surah number or name…",
+    "ar": "رقم السورة أو اسمها…"
+  },
+  "Observation": {
+    "fr": "Observation",
+    "en": "Remark",
+    "ar": "ملاحظة"
+  },
+  "Oustaz": {
+    "fr": "Oustaz",
+    "en": "Oustaz",
+    "ar": "أستاذ"
+  },
+  "Outils du Coran": {
+    "fr": "Outils du Coran",
+    "en": "Quran tools",
+    "ar": "أدوات المصحف"
+  },
+  "Ouvrir": {
+    "fr": "Ouvrir",
+    "en": "Open",
+    "ar": "فتح"
+  },
+  "Page {0} du Mushaf de Médine": {
+    "fr": "Page {0} du Mushaf de Médine",
+    "en": "Page {0} of the Medina Mushaf",
+    "ar": "الصفحة {0} من مصحف المدينة"
+  },
+  "Pages": {
+    "fr": "Pages",
+    "en": "Pages",
+    "ar": "الصفحات"
+  },
+  "Passable": {
+    "fr": "Passable",
+    "en": "Fair",
+    "ar": "مقبول"
+  },
+  "Pause": {
+    "fr": "Pause",
+    "en": "Pause",
+    "ar": "إيقاف مؤقت"
+  },
+  "Prières": {
+    "fr": "Prières",
+    "en": "Prayers",
+    "ar": "الصلوات"
+  },
+  "Prochaine": {
+    "fr": "Prochaine",
+    "en": "Next",
+    "ar": "القادمة"
+  },
+  "Progression par classe": {
+    "fr": "Progression par classe",
+    "en": "Progress by class",
+    "ar": "التقدم حسب القسم"
+  },
+  "Ramadan dans {0} jour(s)": {
+    "fr": "Ramadan dans {0} jour(s)",
+    "en": "Ramadan in {0} day(s)",
+    "ar": "رمضان بعد {0} يوم"
+  },
+  "Ramadan · jour {0}": {
+    "fr": "Ramadan · jour {0}",
+    "en": "Ramadan · day {0}",
+    "ar": "رمضان · اليوم {0}"
+  },
+  "Renommer": {
+    "fr": "Renommer",
+    "en": "Rename",
+    "ar": "إعادة التسمية"
+  },
+  "Reprendre": {
+    "fr": "Reprendre",
+    "en": "Resume",
+    "ar": "استئناف"
+  },
+  "Retirer de leur halkha": {
+    "fr": "Retirer de leur halkha",
+    "en": "Remove from their halaqa",
+    "ar": "إخراج من حلقتهم"
+  },
+  "Retirer le jour férié {0}": {
+    "fr": "Retirer le jour férié {0}",
+    "en": "Remove the holiday {0}",
+    "ar": "حذف العطلة {0}"
+  },
+  "Retirer « {0} » du {1} des jours fériés ?": {
+    "fr": "Retirer « {0} » du {1} des jours fériés ?",
+    "en": "Remove “{0}” on {1} from the holidays?",
+    "ar": "حذف «{0}» يوم {1} من العطل؟"
+  },
+  "Récitateur": {
+    "fr": "Récitateur",
+    "en": "Reciter",
+    "ar": "القارئ"
+  },
+  "Récitation : Mishary Alafasy": {
+    "fr": "Récitation : Mishary Alafasy",
+    "en": "Recitation: Mishary Alafasy",
+    "ar": "التلاوة: مشاري العفاسي"
+  },
+  "Récitation : {0}, verset {1} · {2}": {
+    "fr": "Récitation : {0}, verset {1} · {2}",
+    "en": "Recitation: {0}, verse {1} · {2}",
+    "ar": "التلاوة: {0}، الآية {1} · {2}"
+  },
+  "Récitée le": {
+    "fr": "Récitée le",
+    "en": "Recited on",
+    "ar": "سُمّعت في"
+  },
+  "Réduire": {
+    "fr": "Réduire",
+    "en": "Collapse",
+    "ar": "طي"
+  },
+  "Réglages": {
+    "fr": "Réglages",
+    "en": "Settings",
+    "ar": "الإعدادات"
+  },
+  "Sans halkha": {
+    "fr": "Sans halkha",
+    "en": "Without halaqa",
+    "ar": "بدون حلقة"
+  },
+  "Signet": {
+    "fr": "Signet",
+    "en": "Bookmark",
+    "ar": "العلامة"
+  },
+  "Signet enregistré : page {0}": {
+    "fr": "Signet enregistré : page {0}",
+    "en": "Bookmark saved: page {0}",
+    "ar": "تم حفظ العلامة: الصفحة {0}"
+  },
+  "Signet p. {0}": {
+    "fr": "Signet p. {0}",
+    "en": "Bookmark p. {0}",
+    "ar": "العلامة ص. {0}"
+  },
+  "Sourate": {
+    "fr": "Sourate",
+    "en": "Surah",
+    "ar": "السورة"
+  },
+  "Sourate {0}": {
+    "fr": "Sourate {0}",
+    "en": "Surah {0}",
+    "ar": "سورة {0}"
+  },
+  "Sourates": {
+    "fr": "Sourates",
+    "en": "Surahs",
+    "ar": "السور"
+  },
+  "Sourates mémorisées": {
+    "fr": "Sourates mémorisées",
+    "en": "Surahs memorized",
+    "ar": "السور المحفوظة"
+  },
+  "Sourates à revoir": {
+    "fr": "Sourates à revoir",
+    "en": "Surahs to review",
+    "ar": "سور للمراجعة"
+  },
+  "Source": {
+    "fr": "Source",
+    "en": "Source",
+    "ar": "المصدر"
+  },
+  "Suivi du hifz : sourates mémorisées, en cours et à revoir pour chaque élève, avec la progression par classe.": {
+    "fr": "Suivi du hifz : sourates mémorisées, en cours et à revoir pour chaque élève, avec la progression par classe.",
+    "en": "Hifz tracking: surahs memorized, in progress and to review for each pupil, with progress by class.",
+    "ar": "متابعة الحفظ: السور المحفوظة وقيد الحفظ وللمراجعة لكل تلميذ، مع التقدم حسب القسم."
+  },
+  "Tajwid, fluidité…": {
+    "fr": "Tajwid, fluidité…",
+    "en": "Tajweed, fluency…",
+    "ar": "التجويد، الطلاقة…"
+  },
+  "Tout le Coran": {
+    "fr": "Tout le Coran",
+    "en": "Whole Quran",
+    "ar": "القرآن كاملًا"
+  },
+  "Toutes les halkhas": {
+    "fr": "Toutes les halkhas",
+    "en": "All halaqas",
+    "ar": "كل الحلقات"
+  },
+  "Très bien": {
+    "fr": "Très bien",
+    "en": "Very good",
+    "ar": "جيد جدًا"
+  },
+  "Une halkha archivée garde ses élèves et son historique, mais n’est plus proposée.": {
+    "fr": "Une halkha archivée garde ses élèves et son historique, mais n’est plus proposée.",
+    "en": "An archived halaqa keeps its pupils and history, but is no longer offered.",
+    "ar": "تحتفظ الحلقة المؤرشفة بتلاميذها وسجلها لكنها لم تعد مقترحة."
+  },
+  "Verset du jour": {
+    "fr": "Verset du jour",
+    "en": "Verse of the day",
+    "ar": "آية اليوم"
+  },
+  "Versets": {
+    "fr": "Versets",
+    "en": "Verses",
+    "ar": "الآيات"
+  },
+  "Vie islamique": {
+    "fr": "Vie islamique",
+    "en": "Islamic life",
+    "ar": "الحياة الإسلامية"
+  },
+  "dans {0}": {
+    "fr": "dans {0}",
+    "en": "in {0}",
+    "ar": "بعد {0}"
+  },
+  "demain": {
+    "fr": "demain",
+    "en": "tomorrow",
+    "ar": "غدًا"
+  },
+  "j": {
+    "fr": "j",
+    "en": "d",
+    "ar": "ي"
+  },
+  "méthode de la Ligue islamique mondiale, Asr selon l’école malikite.": {
+    "fr": "méthode de la Ligue islamique mondiale, Asr selon l’école malikite.",
+    "en": "Muslim World League method, Asr according to the Maliki school.",
+    "ar": "طريقة رابطة العالم الإسلامي، العصر على المذهب المالكي."
+  },
+  "tant que l’application est ouverte sur cet appareil": {
+    "fr": "tant que l’application est ouverte sur cet appareil",
+    "en": "while the app is open on this device",
+    "ar": "ما دام التطبيق مفتوحًا على هذا الجهاز"
+  },
+  "verset {0}": {
+    "fr": "verset {0}",
+    "en": "verse {0}",
+    "ar": "الآية {0}"
+  },
+  "{0} en cours": {
+    "fr": "{0} en cours",
+    "en": "{0} in progress",
+    "ar": "{0} قيد الحفظ"
+  },
+  "{0} mémorisée(s) · {1} versets": {
+    "fr": "{0} mémorisée(s) · {1} versets",
+    "en": "{0} memorized · {1} verses",
+    "ar": "{0} محفوظة · {1} آية"
+  },
+  "{0} sourate(s) mémorisée(s) ({1} versets)": {
+    "fr": "{0} sourate(s) mémorisée(s) ({1} versets)",
+    "en": "{0} surah(s) memorized ({1} verses)",
+    "ar": "{0} سورة محفوظة ({1} آية)"
+  },
+  "{0} versets": {
+    "fr": "{0} versets",
+    "en": "{0} verses",
+    "ar": "{0} آية"
+  },
+  "{0} à revoir": {
+    "fr": "{0} à revoir",
+    "en": "{0} to review",
+    "ar": "{0} للمراجعة"
+  },
+  "{0} élève(s) coché(s)": {
+    "fr": "{0} élève(s) coché(s)",
+    "en": "{0} pupil(s) ticked",
+    "ar": "{0} تلميذ محدد"
+  },
+  "{0} élève(s) mis dans « {1} ».": {
+    "fr": "{0} élève(s) mis dans « {1} ».",
+    "en": "{0} pupil(s) put in “{1}”.",
+    "ar": "تم وضع {0} تلميذ في «{1}»."
+  },
+  "{0} élève(s) retiré(s) de leur halkha.": {
+    "fr": "{0} élève(s) retiré(s) de leur halkha.",
+    "en": "{0} pupil(s) removed from their halaqa.",
+    "ar": "تم إخراج {0} تلميذ من حلقتهم."
+  },
+  "{0} élèves": {
+    "fr": "{0} élèves",
+    "en": "{0} pupils",
+    "ar": "{0} تلميذ"
+  },
+  "« {0} » ajouté aux jours fériés le {1}.": {
+    "fr": "« {0} » ajouté aux jours fériés le {1}.",
+    "en": "“{0}” added to the holidays on {1}.",
+    "ar": "تمت إضافة «{0}» إلى العطل يوم {1}."
+  },
+  "À revoir": {
+    "fr": "À revoir",
+    "en": "To review",
+    "ar": "للمراجعة"
+  },
+  "À utiliser si la commission nationale annonce le début du mois un jour plus tôt ou plus tard que le calcul.": {
+    "fr": "À utiliser si la commission nationale annonce le début du mois un jour plus tôt ou plus tard que le calcul.",
+    "en": "Use it if the national commission announces the start of the month one day earlier or later than calculated.",
+    "ar": "يُستعمل إذا أعلنت اللجنة الوطنية بداية الشهر قبل الحساب أو بعده بيوم."
+  },
+  "Écouter": {
+    "fr": "Écouter",
+    "en": "Listen",
+    "ar": "استماع"
+  },
+  "Écouter la récitation": {
+    "fr": "Écouter la récitation",
+    "en": "Listen to the recitation",
+    "ar": "الاستماع إلى التلاوة"
+  },
+  "Écouter l’azan": {
+    "fr": "Écouter l’azan",
+    "en": "Listen to the adhan",
+    "ar": "الاستماع إلى الأذان"
+  },
+  "Écouter à partir de ce verset": {
+    "fr": "Écouter à partir de ce verset",
+    "en": "Listen from this verse",
+    "ar": "الاستماع من هذه الآية"
+  },
+  "Élèves suivis": {
+    "fr": "Élèves suivis",
+    "en": "Pupils followed",
+    "ar": "التلاميذ المتابَعون"
   }
 }

@@ -30,7 +30,7 @@ describe('Optional modules', () => {
   it('never lets money or the core records be switched off', () => {
     const keys = FEATURES.map(feature => feature.key);
     expect(keys.filter(key => ALWAYS_ON.includes(key))).toEqual([]);
-    expect(keys).toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'whatsapp', 'preschool', 'preschool.pickups', 'preschool.diary', 'preschool.health', 'dataTransfer']);
+    expect(keys).toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'whatsapp', 'preschool', 'preschool.pickups', 'preschool.diary', 'preschool.health', 'islamicLife', 'quranReader', 'quranCircles', 'quranMemorization', 'dataTransfer']);
     for (const controller of [FinancesController, DiscountsController, SuppliesController, FeeSettingsController, StudentsController]) {
       expect(Reflect.getMetadata(FEATURE_KEY, controller)).toBeUndefined();
     }
@@ -50,7 +50,7 @@ describe('Optional modules', () => {
     const off = new FeaturesService(prisma([{ key: 'preschool', enabled: false }]) as any);
     await off.reload();
     expect(off.isEnabled('preschool.diary')).toBe(false); // a sub-module follows its module
-    expect(service.states()).toEqual({ classLists: true, grades: false, attendance: true, staffAttendance: true, requests: true, messages: true, whatsapp: true, preschool: true, 'preschool.pickups': true, 'preschool.diary': true, 'preschool.health': true, dataTransfer: true });
+    expect(service.states()).toEqual({ classLists: true, grades: false, attendance: true, staffAttendance: true, requests: true, messages: true, whatsapp: true, preschool: true, 'preschool.pickups': true, 'preschool.diary': true, 'preschool.health': true, islamicLife: true, quranReader: true, quranCircles: true, quranMemorization: true, dataTransfer: true });
   });
 
   it('records each change with its author and rejects unknown or money modules', async () => {

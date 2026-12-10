@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { dashboardApi, type DashboardOverview } from '../services/api';
+import { useFeatures } from '../auth/FeaturesContext';
+import { PrayerBand, useIslamicToday } from '../components/islamic/IslamicWidgets';
 import { CollectionCalendar, Donut, MonthlyAreaChart, SERIES, Sparkline, fcfa, monthLabel } from '../components/dashboard/DashboardCharts';
 
 export const DashboardPage: React.FC = () => {
@@ -22,6 +24,8 @@ export const DashboardPage: React.FC = () => {
   const [filter, setFilter] = useState({mode:'today',start:new Date().toISOString().slice(0,10),end:new Date().toISOString().slice(0,10)});
   const [error, setError] = useState('');
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  const { isEnabled } = useFeatures();
+  const { data: islamic } = useIslamicToday(isEnabled('islamicLife'));
   useEffect(() => { dashboardApi.getOverview().then(setOverview).catch(() => setOverview(null)); }, []);
 
   useEffect(() => {
@@ -72,6 +76,7 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
+      {islamic && isEnabled('islamicLife') && <PrayerBand data={islamic} compact />}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"><h3 className="font-bold">{t('Encaissements nets')}</h3><p className="text-xs text-slate-500">{t('Payment dates follow Dakar time. Amounts due are not receipts.')}</p><div className="flex flex-wrap gap-3"><label>{t('Period')}<select className="ml-2 rounded-lg border p-2" value={filter.mode} onChange={e=>setFilter({...filter,mode:e.target.value})}><option value="today">{t('Today')}</option><option value="date">{t('Specific date')}</option><option value="range">{t('Date range')}</option><option value="all">{t('All / global')}</option></select></label>{['date','range'].includes(filter.mode)&&<label>{t('Start date')}<input className="ml-2 rounded-lg border p-2" type="date" value={filter.start} onChange={e=>setFilter({...filter,start:e.target.value})}/></label>}{filter.mode==='range'&&<label>{t('End date')}<input className="ml-2 rounded-lg border p-2" type="date" value={filter.end} onChange={e=>setFilter({...filter,end:e.target.value})}/></label>}</div>{loading&&<p aria-live="polite" className="text-sm">{t('Loading…')}</p>}{error&&<p role="alert" className="text-rose-700">{error}</p>}<div className="flex flex-wrap gap-4 text-sm">{Object.entries(data?.collection?.byCategory || {}).map(([category,total])=><p key={category}><span className="font-semibold">{t(category)}</span> : {Number(total).toLocaleString(locale())} FCFA</p>)}</div><p className="text-xs text-slate-500">{t('Global collected')}: {(finances.totalCollected || 0).toLocaleString(locale())} FCFA · {t('Payments in selected period')}: {data?.collection?.count || 0}</p></section>
       <p className="text-sm text-slate-600">{t('Sur la période sélectionnée')} · {t('Encaissements bruts')} : {(data?.collection?.gross || 0).toLocaleString(locale())} F CFA · {t('Remboursements')} : {(data?.collection?.refunds || 0).toLocaleString(locale())} F CFA</p>
       {/* KPI Cards */}
