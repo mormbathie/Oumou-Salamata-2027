@@ -1,5 +1,6 @@
 import { AccountSecurityService } from './account-security.service';
 import { AppLockService } from './app-lock.service';
+import { announce, deviceOf, rolesText } from '../inbox/inbox-events';
 import { Controller, Get, Post, Put, Body, UseGuards, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
@@ -49,7 +50,14 @@ export class AuthController {
     }
     const tokens = await this.authService.directLogin(body?.username, body?.password, body?.totp);
     (request as Request & { user?: unknown }).user = tokens.user;
-    await this.appLock.passwordSignIn((tokens.user as { keycloakId?: string | null })?.keycloakId);
+    const signedIn = tokens.user as { keycloakId?: string | null; firstName?: string; lastName?: string; username?: string | null; roles?: string[] };
+    await this.appLock.passwordSignIn(signedIn?.keycloakId);
+    if (signedIn?.keycloakId) {
+      // The administrator sees every sign-in (who, when, which device, from where).
+      const name = [signedIn.firstName, signedIn.lastName].filter(Boolean).join(' ') || signedIn.username || body.username;
+      announce({ sourceKey: `login:${signedIn.keycloakId}:${Date.now()}`, category: 'securite', audience: 'admin', actorId: signedIn.keycloakId, link: '/users',
+        title: `Connexion : ${name}`, body: `${name}${signedIn.roles?.length ? ` (${rolesText(signedIn.roles)})` : ''} s’est connecté(e) — ${deviceOf(request.headers['user-agent'])} · IP ${(request.ip || 'inconnue').replace(/^::ffff:/, '')}.` });
+    }
     this.sessionCookie(request, response, tokens.refresh_token);
     const { refresh_token: _refreshToken, ...publicTokens } = tokens;
     return publicTokens;

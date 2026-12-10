@@ -156,6 +156,17 @@ export const classesApi = {
   updateSubject: (id: string, data: any) => api.put(`/classes/subjects/${id}`, data).then((r) => r.data),
 };
 
+// Live refresh, bell notifications and phone notifications.
+export type LiveSnapshot = { version: string; areas: Record<string, number>; unread: number; messages?: number };
+export type InboxItem = { id: string; category: string; title: string; body: string; link: string | null; readAt: string | null; createdAt: string };
+export const inboxApi = {
+  changes: () => api.get('/changes').then(r => r.data as LiveSnapshot),
+  list: (params: { before?: string; unread?: boolean } = {}) => api.get('/inbox', { params: { before: params.before, unread: params.unread ? 'true' : undefined } }).then(r => r.data as { items: InboxItem[]; unread: number; more: boolean }),
+  read: (body: { ids?: string[]; all?: boolean }) => api.post('/inbox/read', body).then(r => r.data as { unread: number }),
+  settings: () => api.get('/inbox/settings').then(r => r.data as { categories: { key: string; label: string; enabled: boolean }[] }),
+  saveSettings: (muted: string[]) => api.put('/inbox/settings', { muted }).then(r => r.data as { categories: { key: string; label: string; enabled: boolean }[] }),
+};
+
 export type FeatureInfo = { key: string; label: string; description: string; category: string; parent?: string; defaultEnabled: boolean; enabled: boolean; effective: boolean };
 export const featuresApi = {
   states: () => api.get<Record<string, boolean>>('/features').then((r) => r.data),

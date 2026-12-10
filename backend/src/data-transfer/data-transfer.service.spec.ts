@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
-import { DataTransferService, EXPORT_MODELS } from './data-transfer.service';
+import { DataTransferService, EXPORT_MODELS, NOT_EXPORTED } from './data-transfer.service';
+import { Prisma } from '@prisma/client';
 import { EXPORT_MARKER, TABLE_LABELS } from './export-design';
 
 describe('Formatted school exports', () => {
@@ -65,5 +66,15 @@ describe('Formatted school exports', () => {
   });
   it('releases the export guard after failure and prevents concurrent heavy jobs',async()=>{
     const {service,db}=setup();let release!:()=>void;const barrier=new Promise<void>(r=>release=r);db.$transaction.mockImplementationOnce(async()=>{await barrier;throw new Error('DB failed');});const first=service.export('xlsx','Student');await expect(service.export('csv','Student')).rejects.toThrow('déjà en cours');release();await expect(first).rejects.toThrow('DB failed');expect((await service.export('csv','Student')).mime).toContain('csv');
+  });
+});
+
+describe('Every table is decided for the export', () => {
+  it('exports each table of the schema unless it is an account, secret or internal table', () => {
+    const models = Prisma.dmmf.datamodel.models.map(model => model.name);
+    const undecided = models.filter(name => !(EXPORT_MODELS as readonly string[]).includes(name) && !(NOT_EXPORTED as readonly string[]).includes(name));
+    expect(undecided).toEqual([]);
+    expect(NOT_EXPORTED.filter(name => (EXPORT_MODELS as readonly string[]).includes(name))).toEqual([]);
+    for (const secret of ['AccountPin', 'PushSubscription', 'AppSetting', 'StaffQrCard', 'StaffDoorBadge']) expect(EXPORT_MODELS).not.toContain(secret);
   });
 });

@@ -7,17 +7,18 @@ const workerSource = readFileSync(new URL('../pwa/service-worker.js', import.met
 function worker() {
   const events = {}, stores = new Map(), requests = [];
   let networkError = false, skipped = 0, claimed = 0;
+  const shown = [], opened = [];
   const cache = name => {
     if (!stores.has(name)) stores.set(name, new Map());
     return { add: async request => { requests.push(request); stores.get(name).set('/offline.html', new Response('Public offline notice')); }, match: async key => stores.get(name).get(key) };
   };
   vm.runInNewContext(workerSource.replace('__BUILD_VERSION__', 'test-version'), {
-    self: { location: { origin: 'https://school.test' }, addEventListener: (name, fn) => events[name] = fn, skipWaiting: () => skipped++, clients: { claim: async () => claimed++ } },
+    self: { location: { origin: 'https://school.test' }, addEventListener: (name, fn) => events[name] = fn, skipWaiting: () => skipped++, clients: { claim: async () => claimed++, matchAll: async () => [], openWindow: async url => { opened.push(url); } }, registration: { showNotification: async (title, options) => { shown.push({ title, ...options }); } } },
     caches: { open: async name => cache(name), keys: async () => [...stores.keys()], delete: async name => stores.delete(name) },
     Request: class { constructor(url, options) { this.url = url; Object.assign(this, options); } },
     URL, Response, fetch: async () => { if (networkError) throw Error('Offline'); return new Response('Network-only page'); },
   });
-  return { events, stores, requests, fail: () => networkError = true, counts: () => ({ skipped, claimed }) };
+  return { events, stores, requests, shown, opened, fail: () => networkError = true, counts: () => ({ skipped, claimed }) };
 }
 const navigate = url => ({ url, mode: 'navigate', method: 'GET' });
 const wait = (w, name) => { let promise; w.events[name]({ waitUntil: value => promise = value }); return promise; };
@@ -56,4 +57,16 @@ test('manifest contains a stable identity and real correctly-sized icons', () =>
     assert.equal(data.subarray(1, 4).toString(), 'PNG'); assert.equal(`${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`, icon.sizes);
   }
   assert.ok(manifest.icons.some(icon => icon.purpose === 'maskable'));
+});
+test('phone notifications show the school message and only open pages of the application', async () => {
+  const w = worker();
+  const push = data => { let promise; w.events.push({ data: { json: () => data }, waitUntil: value => promise = value }); return promise; };
+  await push({ title: 'Paiement reçu : 15 000 F', body: 'Bineta Sow — Mensualité', link: '/finances', tag: 'finances' });
+  await push({ title: 'Lien externe', body: '', link: '//evil.test/x' });
+  await push({ title: 'Lien absolu', body: '', link: 'https://evil.test/x' });
+  assert.equal(w.shown[0].title, 'Paiement reçu : 15 000 F'); assert.equal(w.shown[0].data.link, '/finances');
+  assert.deepEqual(w.shown.slice(1).map(n => n.data.link), ['/', '/']);
+  let opening; w.events.notificationclick({ notification: { close: () => undefined, data: { link: '/finances' } }, waitUntil: value => opening = value }); await opening;
+  assert.deepEqual(w.opened, ['/finances']);
+  assert.equal(w.stores.size, 0, 'nothing is stored');
 });

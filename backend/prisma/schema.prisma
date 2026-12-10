@@ -599,3 +599,49 @@ model FeatureFlag {
   updatedByName String?
   updatedAt     DateTime @updatedAt
 }
+
+// Small application settings (key / value), e.g. where the notification reader stopped.
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// The bell of each account: what was done that concerns it.
+model InboxNotification {
+  id        String    @id @default(uuid())
+  userId    String // keycloakId of the recipient
+  category  String // finances, eleves, presences, notes, demandes, messages, compte, administration, securite
+  title     String
+  body      String
+  link      String?
+  // What produced it (audit row, payment, report card…): the same source never notifies an account twice.
+  sourceKey String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, sourceKey])
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+}
+
+// Notification categories an account does not want to receive.
+model InboxPreference {
+  userId    String   @id // keycloakId
+  muted     String[] @default([])
+  updatedAt DateTime @updatedAt
+}
+
+// Phones and browsers that receive the notifications when the application is closed (Web Push).
+model PushSubscription {
+  id         String    @id @default(uuid())
+  endpoint   String    @unique
+  userId     String // keycloakId
+  p256dh     String
+  auth       String
+  device     String?
+  createdAt  DateTime  @default(now())
+  lastSentAt DateTime?
+
+  @@index([userId])
+}

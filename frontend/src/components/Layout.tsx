@@ -9,6 +9,8 @@ import { LogOut, Shield, Menu, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { useFeatures } from '../auth/FeaturesContext';
 import { LanguageSelector } from './LanguageSelector';
+import { NotificationBell } from './NotificationBell';
+import { LiveProvider } from '../live/LiveContext';
 import { roleLabel } from '../i18n';
 
 const roleNames = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
@@ -83,6 +85,7 @@ export const Layout: React.FC = () => {
   };
 
   return (
+    <LiveProvider>
     <div className="mobile-app flex h-dvh min-h-0 overflow-hidden bg-slate-50 text-slate-800">
       <aside id="desktop-sidebar" aria-label={t('Menu principal')} data-collapsed={sidebarCollapsed} className={`hidden md:flex md:shrink-0 md:flex-col border-e border-slate-800 bg-slate-900 text-white shadow-xl transition-[width] duration-200 motion-reduce:transition-none ${sidebarCollapsed ? 'md:w-20' : 'md:w-64'}`}>
         <div className={`flex min-h-20 shrink-0 items-center gap-3 border-b border-slate-800 ${sidebarCollapsed ? 'justify-center px-2' : 'px-5'}`}>
@@ -106,11 +109,11 @@ export const Layout: React.FC = () => {
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="sticky top-0 z-20 hidden md:flex min-h-14 items-center justify-between border-b border-slate-200 bg-white px-3 shadow-xs sm:h-16 sm:px-6">
           <div className="flex min-w-0 items-center gap-3 sm:gap-4"><button onClick={toggleSidebar} aria-controls="desktop-sidebar" aria-expanded={!sidebarCollapsed} title={t(sidebarCollapsed ? 'Développer le menu' : 'Réduire le menu')} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" aria-label={t(sidebarCollapsed ? 'Développer le menu' : 'Réduire le menu')}><Menu className="h-5 w-5" /></button><div className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-emerald-500" /><span className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:text-xs">{t('School year {0}', [yearName])}</span></div><span className="hidden text-slate-300 sm:inline">|</span><span className="hidden text-xs text-slate-500 sm:inline">{t("Dakar, Senegal")}</span></div>
-          <LanguageSelector /><span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-[10px] font-medium text-emerald-800 sm:text-xs">{visibleRole}</span>
+          <div className="flex shrink-0 items-center gap-2"><NotificationBell /><LanguageSelector /></div><span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-[10px] font-medium text-emerald-800 sm:text-xs">{visibleRole}</span>
         </header>
         <header className="mobile-topbar z-20 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 md:hidden">
           <div className="flex min-w-0 items-center gap-2.5"><img src={school.logo} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-emerald-100 object-contain" /><div className="min-w-0"><p className="truncate text-sm font-bold text-slate-900">As Sakina</p><p className="truncate text-xs text-slate-500">{mobileMenuOpen ? t('Tous les modules') : currentPage?.label || school.shortName}</p></div></div>
-          <div className="flex shrink-0 items-center gap-2"><LanguageSelector /><button onClick={() => navigate('/profile')} aria-label={t('My Profile')} className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold uppercase text-emerald-800"><ProfileAvatar fallback={user?.firstName?.[0] || user?.username?.[0] || 'U'} /></button></div>
+          <div className="flex shrink-0 items-center gap-2"><NotificationBell tone="plain" /><LanguageSelector /><button onClick={() => navigate('/profile')} aria-label={t('My Profile')} className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold uppercase text-emerald-800"><ProfileAvatar fallback={user?.firstName?.[0] || user?.username?.[0] || 'U'} /></button></div>
         </header>
         <main ref={content} className="mobile-content hide-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto bg-slate-100/60 p-4 sm:p-6"><Outlet /></main>
         {mobileMenuOpen && <section aria-label={t('Tous les modules')} className="mobile-modules absolute inset-x-0 z-40 overflow-y-auto bg-slate-50 p-4 md:hidden">
@@ -124,5 +127,6 @@ export const Layout: React.FC = () => {
         </nav>
       </div>
     </div>
+    </LiveProvider>
   );
 };

@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { staffAttendanceApi, usersApi } from '../services/api';
 import { useFeatures } from '../auth/FeaturesContext';
+import { NotificationSettings } from '../components/NotificationBell';
 import { useAuth } from '../auth/AuthContext';
 
 type Profile = { username: string; firstName: string; lastName: string; email: string; phone: string; emailVerified: boolean };
@@ -78,6 +79,7 @@ export const ProfilePage = () => {
       {message && <p role="status" className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
     </div>
     <LockSettings />
+    <NotificationSettings />
     <AccountDossier isTeacher={isTeacher} />
     {showBadge && <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
       <h3 className="text-lg font-bold">{t("My attendance")}</h3>

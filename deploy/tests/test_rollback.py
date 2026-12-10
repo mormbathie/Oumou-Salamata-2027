@@ -33,6 +33,9 @@ if args[0]=='inspect':
  elif '.Image' in fmt:print((ids if state['running']=='old' else newids)[name])
  sys.exit(0)
 if args[0]=='pull':sys.exit(0)
+if args[0]=='run':
+ assert '--network' in args and args[args.index('--network')+1]=='none' and args[args.index('--entrypoint')+1]=='node'
+ print('VAPID_PUBLIC_KEY='+'P'*87);print('VAPID_PRIVATE_KEY='+'k'*43);sys.exit(0)
 if 'config' in args:
  if '--format' in args:print(json.dumps({'services':{name:{'image':f'mormbathie/oumou-salamat-{name}:{new}'} for name in ids},'volumes':{v:{} for v in ['postgres_data','keycloak_postgres_data','school_documents','caddy_data','caddy_config']}}))
  sys.exit(0)
@@ -55,7 +58,7 @@ raise SystemExit('Unexpected fake docker invocation: '+repr(args))
 '''
 
 class RollbackTests(unittest.TestCase):
-    def run_scenario(self, mode):
+    def run_scenario(self, mode, existing_keys=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'deploy').mkdir()
@@ -68,12 +71,17 @@ class RollbackTests(unittest.TestCase):
                 text = text.replace('(( EUID == 0 )) ||', 'true ||')
                 text = text.replace('backup_root=/var/backups/oumou-salamat/daily', f'backup_root={root}/backups')
                 text = text.replace('[[ -f /opt/assakina-observability/agent.compose.yaml ]]', 'false')
+                text = text.replace('vapid_dir=/opt/assakina/secrets', f'vapid_dir={root}/secrets')
                 (root / 'deploy' / name).write_text(text)
             for name in ('.env', 'deployment-access.txt', 'deploy/realm.production.json', 'deploy/smtp.private.json'):
                 (root / name).write_text('private fixture')
             (root / 'deploy/production.env').write_text('APP_VERSION=' + NEW + '\n')
             (root / 'state.json').write_text(json.dumps({'running': 'old'}))
             (root / 'database-sentinel').write_text('school data retained')
+            keys = root / 'secrets' / 'vapid.env'
+            if existing_keys:
+                keys.parent.mkdir()
+                keys.write_text(existing_keys)
             for command in ('docker', 'curl', 'systemctl', 'journalctl'):
                 target = root / 'bin' / command
                 target.write_text(MOCK)
@@ -86,6 +94,14 @@ class RollbackTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(state['running'], 'new')
                 self.assertFalse(state.get('rollback', False))
+                # Phone notification keys exist, are private, and an existing file is never replaced.
+                self.assertEqual(keys.stat().st_mode & 0o777, 0o600)
+                self.assertEqual((root / 'secrets').stat().st_mode & 0o777, 0o700)
+                if existing_keys:
+                    self.assertEqual(keys.read_text(), existing_keys)
+                else:
+                    self.assertRegex(keys.read_text(), r'^VAPID_PUBLIC_KEY=P{87}\nVAPID_PRIVATE_KEY=k{43}\n$')
+                self.assertNotIn('VAPID_PRIVATE_KEY', result.stdout + result.stderr)
             else:
                 self.assertNotEqual(result.returncode, 0)
                 self.assertTrue(state.get('rollback'), result.stdout + result.stderr)
@@ -97,5 +113,6 @@ class RollbackTests(unittest.TestCase):
     def test_failed_healthcheck_restores_images(self): self.run_scenario('health')
     def test_failed_public_check_restores_images(self): self.run_scenario('public')
     def test_success_keeps_new_images(self): self.run_scenario('success')
+    def test_existing_notification_keys_are_kept(self): self.run_scenario('success', 'VAPID_PUBLIC_KEY=old\nVAPID_PRIVATE_KEY=old\n')
 
 if __name__ == '__main__': unittest.main()

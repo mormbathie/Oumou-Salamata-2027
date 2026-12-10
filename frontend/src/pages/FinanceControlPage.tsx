@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLiveReload } from '../live/LiveContext';
 import api, { financesApi } from '../services/api';
 import { useAuth } from '../auth/AuthContext';
 
@@ -24,6 +25,8 @@ export function FinanceControlPage() {
     } catch (e: any) { setError(e.response?.data?.message || 'Chargement impossible.'); }
   };
   useEffect(() => { void load(); }, [day]);
+  // Payments recorded at another desk appear without reloading the page.
+  useLiveReload(() => { if (!busy) void load(); }, ['finances', 'finance-control']);
   const act = async (fn: () => Promise<any>) => {
     setBusy(true); setError('');
     try { await fn(); await load(); } catch (e: any) { setError(e.response?.data?.message || 'Action impossible.'); }

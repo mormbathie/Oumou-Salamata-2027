@@ -76,6 +76,30 @@ for name in backend frontend; do
   fi
 done
 
+# Phone notification keys are created once, kept outside Git and never printed. Replacing them
+# would silently stop notifications on every phone already registered, so an existing file is kept.
+vapid_dir=/opt/assakina/secrets
+vapid_file="$vapid_dir/vapid.env"
+if [[ ! -s "$vapid_file" ]]; then
+  mkdir -p -- "$vapid_dir"
+  chmod 700 -- "$vapid_dir"
+  vapid_tmp=$(mktemp "$vapid_dir/.vapid.XXXXXX")
+  docker run --rm --network none --entrypoint node "mormbathie/oumou-salamat-backend:$APP_VERSION" -e '
+    const keys = require("web-push").generateVAPIDKeys();
+    process.stdout.write(`VAPID_PUBLIC_KEY=${keys.publicKey}\nVAPID_PRIVATE_KEY=${keys.privateKey}\n`);
+  ' > "$vapid_tmp"
+  if ! grep -Eq '^VAPID_PUBLIC_KEY=[A-Za-z0-9_-]{80,}$' "$vapid_tmp" || ! grep -Eq '^VAPID_PRIVATE_KEY=[A-Za-z0-9_-]{40,}$' "$vapid_tmp"; then
+    rm -f -- "$vapid_tmp"
+    printf 'Phone notification keys could not be created; deployment stopped.\n' >&2
+    exit 1
+  fi
+  chmod 600 "$vapid_tmp"
+  mv -- "$vapid_tmp" "$vapid_file"
+  printf 'Created phone notification keys in %s.\n' "$vapid_file"
+fi
+chmod 700 -- "$vapid_dir"
+chmod 600 -- "$vapid_file"
+
 # Record the exact currently running image IDs, independently of the new manifest.
 python3 - "$backup_path" <<'PYROLLBACK'
 import datetime, json, re, subprocess, sys

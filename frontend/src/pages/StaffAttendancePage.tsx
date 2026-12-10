@@ -1,6 +1,7 @@
 import { DoorBadgeSettings } from '../components/DoorBadgeSettings';
 import { t, locale, statusLabel } from "../i18n/index";
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLiveReload } from '../live/LiveContext';
 import { BrowserMultiFormatReader } from '@zxing/browser';
 import { staffAttendanceApi } from '../services/api';
 import { useAuth } from '../auth/AuthContext';
@@ -32,6 +33,8 @@ export const StaffAttendancePage = () => {
     catch (err) { setError(errorMessage(err)); }
   }, [date]);
   useEffect(() => { void load(); }, [load]);
+  // Arrivals scanned at the door appear without reloading the page.
+  useLiveReload(() => load(), ['staff-attendance']);
 
   const scan = useCallback(async (raw: string) => {
     const value = raw.trim();

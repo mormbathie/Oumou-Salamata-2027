@@ -14,6 +14,7 @@ import { Role as LocalRole } from '@prisma/client';
 import { AuthService } from '../auth/auth.service';
 import { normalizedPhone } from '../auth/phone';
 import { ActingUser, actorStamp } from '../audit/actor';
+import { announce, rolesText } from '../inbox/inbox-events';
 import { SchoolMailService } from '../finances/school-mail.service';
 
 const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE'];
@@ -210,7 +211,7 @@ export class UsersService {
     }
   }
 
-  async resetPassword(id: string, password: string) {
+  async resetPassword(id: string, password: string, actorId?: string) {
     if (!password || password.length < 8) {
       throw new BadRequestException('Le mot de passe doit contenir au moins 8 caractères.');
     }
@@ -226,6 +227,8 @@ export class UsersService {
       });
     }
     await this.prisma.user.updateMany({ where: { keycloakId: id }, data: { mustChangePassword: true } });
+    announce({ sourceKey: `password:${id}:${Date.now()}`, category: 'compte', actorId, keycloakIds: [id], link: '/profile',
+      title: 'Mot de passe réinitialisé', body: `Le mot de passe du compte ${user?.username || ''} a été changé par l’administration.`.replace('  ', ' ') });
     return { updated: true, temporary: false };
   }
 
@@ -241,6 +244,8 @@ export class UsersService {
       body: JSON.stringify({ type: 'password', value: newPassword, temporary: false }),
     });
     await this.prisma.user.updateMany({ where: { keycloakId: actor.userId }, data: { mustChangePassword: false } });
+    announce({ sourceKey: `own-password:${actor.userId}:${Date.now()}`, category: 'securite', audience: 'admin', actorId: actor.userId, link: '/users',
+      title: 'Mot de passe changé', body: `${actor.username} a changé son mot de passe.` });
     return { updated: true };
   }
 
@@ -275,12 +280,23 @@ export class UsersService {
     if (duplicate) throw new ConflictException('Cette adresse e-mail est déjà utilisée.');
     if (phone) await this.assertPhoneFree(phone, actor.userId);
     const current = await this.request(`/users/${encodeURIComponent(actor.userId)}`);
+    const before = await this.prisma.user.findUnique({ where: { keycloakId: actor.userId }, select: { phone: true } });
     const emailChanged = current.email?.toLowerCase() !== email;
     await this.request(`/users/${encodeURIComponent(actor.userId)}`, {
       method: 'PUT',
       body: JSON.stringify({ id: actor.userId, firstName, lastName, email, emailVerified: emailChanged ? false : Boolean(current.emailVerified) }),
     });
     await this.prisma.user.updateMany({ where: { keycloakId: actor.userId }, data: { firstName, lastName, email, phone } });
+    // The e-mail opens a parent's access to the children's records: the administrator is told of every change.
+    const changes = [
+      (current.firstName || '') !== firstName || (current.lastName || '') !== lastName ? `nom : ${[current.firstName, current.lastName].filter(Boolean).join(' ') || '—'} → ${firstName} ${lastName}` : '',
+      emailChanged ? `e-mail : ${current.email || '—'} → ${email}` : '',
+      (before?.phone || null) !== phone ? `téléphone : ${before?.phone || '—'} → ${phone || '—'}` : '',
+    ].filter(Boolean);
+    if (changes.length) {
+      announce({ sourceKey: `own-profile:${actor.userId}:${Date.now()}`, category: 'securite', audience: 'admin', actorId: actor.userId, link: '/users',
+        title: `Informations modifiées : ${firstName} ${lastName}`, body: `${current.username || ''} a modifié son profil — ${changes.join(' ; ')}.`.trim() });
+    }
     return this.getOwnProfile(actor);
   }
 
@@ -329,6 +345,10 @@ export class UsersService {
     const safeUser = this.publicUser({ ...user, email, firstName, lastName }, roleNames.map((name) => ({ name })));
     await this.syncLocalUser(safeUser);
     if (phone !== undefined) await this.prisma.user.updateMany({ where: { keycloakId: id }, data: { phone } });
+    if (oldAppRoles.length || missing.length) {
+      announce({ sourceKey: `roles:${id}:${Date.now()}`, category: 'compte', actorId, keycloakIds: [id], link: '/profile',
+        title: 'Rôles du compte modifiés', body: `${firstName} ${lastName} : ${rolesText(roleNames) || 'aucun rôle'}.` });
+    }
     return { ...safeUser, ...(phone !== undefined ? { phone: phone || '' } : {}) };
   }
 

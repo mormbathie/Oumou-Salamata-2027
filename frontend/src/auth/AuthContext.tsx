@@ -1,6 +1,7 @@
 import { t, translateMessage } from "../i18n/index";
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { clearSession, refreshAccessToken, tokenExpiresSoon } from './session';
+import { forgetDevice } from '../live/push';
 import { startUnlockedSession } from './appLock';
 
 export interface AuthUser {
@@ -151,6 +152,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    // This device stops receiving the account's phone notifications.
+    forgetDevice(localStorage.getItem('token'), apiBaseUrl);
     void fetch(`${apiBaseUrl}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
     clearSession();
   };

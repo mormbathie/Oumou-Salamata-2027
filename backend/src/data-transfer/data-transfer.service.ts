@@ -14,6 +14,16 @@ export const BUSINESS_MODELS = [
 ] as const;
 
 export const EXPORT_MODELS = [...BUSINESS_MODELS, ...READ_ONLY_MODELS] as const;
+
+/**
+ * Tables deliberately left out of the export: accounts and their secrets (sign-in, unlock codes, QR and door
+ * tokens, phone notification keys), per-account notifications, counters and internal settings. Every table
+ * of the schema is either exported or listed here (checked by a test), so a new table is always decided.
+ */
+export const NOT_EXPORTED = [
+  'User', 'AccountProfile', 'AccountPin', 'StaffQrCard', 'StaffDoorBadge', 'RegistrationCounter', 'SchoolFeeSettings',
+  'AppSetting', 'InboxNotification', 'InboxPreference', 'PushSubscription',
+] as const;
 type BusinessModel = typeof BUSINESS_MODELS[number];
 type ExportModel = typeof EXPORT_MODELS[number];
 type SheetRows = { model: BusinessModel; rows: Record<string, unknown>[] };

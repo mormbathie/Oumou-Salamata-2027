@@ -1,0 +1,135 @@
+import { InboxCategory, InboxEvent } from './inbox-events';
+
+type Audit = { id: string; action: string; entityId: string; actorId: string; actorName: string; reason: string | null; details: string };
+type Db = any;
+
+export const money = (value: unknown) => `${Math.round(Number(value) || 0).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, ' ')} F`;
+
+function parse(details: string): Record<string, any> {
+  try { const value = JSON.parse(details); return value && typeof value === 'object' ? value : {}; } catch { return {}; }
+}
+
+async function pupil(db: Db, id?: string | null) {
+  if (!id) return null;
+  const row = await db.student.findUnique({ where: { id }, select: { id: true, firstName: true, lastName: true, enrollments: { where: { status: 'REGISTERED', academicYear: { isCurrent: true } }, select: { classroomId: true }, take: 1 } } });
+  return row ? { id: row.id, name: `${row.firstName} ${row.lastName}`.trim(), classroomId: row.enrollments[0]?.classroomId as string | undefined } : null;
+}
+
+async function invoicePupil(db: Db, invoiceId?: string | null) {
+  if (!invoiceId) return null;
+  const invoice = await db.invoice.findUnique({ where: { id: invoiceId }, select: { studentId: true, title: true, invoiceNumber: true } });
+  return invoice ? { ...invoice, pupil: await pupil(db, invoice.studentId) } : null;
+}
+
+/** Teachers of a class (main teacher and the other teachers of the class), by application id. */
+async function teachers(db: Db, classroomId?: string | null) {
+  if (!classroomId) return [];
+  const classroom = await db.classroom.findUnique({ where: { id: classroomId }, select: { teacherId: true, coTeachers: { select: { userId: true } } } });
+  return [classroom?.teacherId, ...(classroom?.coTeachers || []).map((row: { userId: string }) => row.userId)].filter(Boolean) as string[];
+}
+
+const ADMIN_LABELS: Record<string, string> = {
+  FEATURE_ENABLED: 'Module activé', FEATURE_DISABLED: 'Module désactivé', FEE_SETTINGS_UPDATED: 'Paramètres des tarifs modifiés',
+  ACADEMIC_YEAR_PREPARED: 'Nouvelle année scolaire préparée', ACADEMIC_YEAR_REENROLLED: 'Réinscriptions de l’année enregistrées', ACADEMIC_YEAR_ACTIVATED: 'Année scolaire activée',
+  STAFF_DOOR_CONFIGURED: 'Badge de la porte du personnel modifié', SUPPLY_ARTICLE_CREATE: 'Article de fournitures créé', SUPPLY_ARTICLE_UPDATE: 'Article de fournitures modifié',
+  INVOICE_PERIOD_CONFIRMED: 'Mois d’une facture confirmé', CLASS_TEACHERS_CHANGED: 'Professeurs d’une classe modifiés',
+};
+const ADMIN_LINKS: Record<string, string> = {
+  FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
+  ACADEMIC_YEAR_ACTIVATED: '/academic-transition', STAFF_DOOR_CONFIGURED: '/staff-attendance', SUPPLY_ARTICLE_CREATE: '/supplies', SUPPLY_ARTICLE_UPDATE: '/supplies',
+  INVOICE_PERIOD_CONFIRMED: '/finances', CLASS_TEACHERS_CHANGED: '/classes',
+};
+const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances' };
+// Account and sign-in matters: the administrators only.
+const SECURITY: Record<string, string> = {
+  USER_SESSIONS_REVOKED: 'Sessions d’un utilisateur fermées', USERNAME_SENT: 'Identifiant envoyé par e-mail', ACCOUNT_PIN_SET: 'Code de verrouillage choisi',
+  ACCOUNT_PIN_CHANGED: 'Code de verrouillage changé', ACCOUNT_PIN_LOCKED: 'Code de verrouillage bloqué', ACCOUNT_PHONE_SAVED: 'Numéro de connexion enregistré',
+};
+// Announced otherwise (payments are grouped by the reader), or internal steps without interest.
+const SILENT = new Set(['TUITION_AUTO_STARTED']);
+
+/** Turns a recorded business action into the notification of the accounts it concerns. */
+export async function auditEvent(db: Db, audit: Audit): Promise<InboxEvent | null> {
+  const details = parse(audit.details);
+  const base = { sourceKey: `audit:${audit.id}`, actorId: audit.actorId };
+  const by = ` — par ${audit.actorName}`;
+  const why = audit.reason ? ` Motif : ${audit.reason}` : '';
+  const action = audit.action;
+  if (SILENT.has(action)) return null;
+
+  switch (action) {
+    case 'STUDENT_DELETED': {
+      const student = details.student || {};
+      const name = `${student.firstName || ''} ${student.lastName || ''}`.trim();
+      return { ...base, category: 'eleves', title: 'Élève supprimé', body: `${name || student.matricule || 'Élève'}${student.matricule && name ? ` (${student.matricule})` : ''}${by}.${why}`, link: '/students' };
+    }
+    case 'STUDENT_DUPLICATE_OVERRIDE': {
+      const student = await pupil(db, audit.entityId);
+      return { ...base, category: 'eleves', title: 'Élève enregistré malgré un doublon possible', body: `${student?.name || 'Élève'}${by}.${why}`, link: '/students' };
+    }
+    case 'STUDENT_DEPARTED': {
+      const student = await pupil(db, audit.entityId);
+      return { ...base, category: 'eleves', title: 'Départ d’un élève', body: `${student?.name || 'Élève'}${details.departedOn ? ` le ${String(details.departedOn).slice(0, 10)}` : ''}${by}.${why}`, link: '/refunds', userIds: await teachers(db, student?.classroomId) };
+    }
+    case 'PAYMENT_BATCH_SETTLED': {
+      const payments: { invoiceId: string; paymentNumber: string; amount: number }[] = Array.isArray(details.payments) ? details.payments : [];
+      const invoices = await Promise.all(payments.map(row => invoicePupil(db, row.invoiceId)));
+      const pupils = [...new Set(invoices.map(invoice => invoice?.pupil?.name).filter(Boolean))];
+      return { ...base, category: 'finances', title: `Paiement reçu : ${money(details.total)}`, body: `${pupils.join(', ') || 'Élève'} — ${payments.length} facture(s). Reçus ${payments.map(row => row.paymentNumber).slice(0, 4).join(', ')}${payments.length > 4 ? '…' : ''}${by}.`,
+        link: '/finances', parentLink: '/parent-portal', studentIds: [...new Set(invoices.map(invoice => invoice?.studentId).filter(Boolean) as string[])] };
+    }
+    case 'PAYMENT_CANCELLED': {
+      const payment = await db.payment.findUnique({ where: { id: audit.entityId }, select: { receivedById: true } });
+      const invoice = await invoicePupil(db, details.invoiceId);
+      return { ...base, category: 'finances', title: `Paiement annulé : ${money(details.amount)}`, body: `${invoice?.pupil?.name || 'Élève'} — reçu ${details.paymentNumber || ''} (${invoice?.title || 'facture'})${by}.${why}`, link: '/finance-control', studentIds: invoice ? [invoice.studentId] : [], keycloakIds: payment?.receivedById ? [payment.receivedById] : [] };
+    }
+    case 'PAYMENT_CORRECTED': {
+      const invoice = await invoicePupil(db, audit.entityId);
+      return { ...base, category: 'finances', title: 'Paiement corrigé', body: `${invoice?.pupil?.name || 'Élève'} — ${invoice?.title || 'facture'} : ${money(details.originalAmount)} → ${money(details.correctedAmount)}${by}.${why}`, link: '/finance-control', studentIds: invoice ? [invoice.studentId] : [] };
+    }
+    case 'INVOICE_CANCELLED': {
+      const invoice = await invoicePupil(db, audit.entityId);
+      return { ...base, category: 'finances', title: 'Facture annulée', body: `${invoice?.pupil?.name || 'Élève'} — ${details.invoiceNumber || invoice?.invoiceNumber || ''} (${money(details.amount)})${by}.${why}`, link: '/finance-control', studentIds: invoice ? [invoice.studentId] : [] };
+    }
+    case 'REFUND_RECORDED': {
+      const invoice = await invoicePupil(db, details.invoiceId);
+      return { ...base, category: 'finances', title: `Remboursement : ${money(details.amount)}`, body: `${invoice?.pupil?.name || 'Élève'} — ${invoice?.title || 'facture'}${by}.${why}`, link: '/refunds', studentIds: invoice ? [invoice.studentId] : [] };
+    }
+    case 'PAYMENT_PLAN_SAVED': {
+      const invoice = await invoicePupil(db, audit.entityId);
+      return { ...base, category: 'finances', title: 'Échéancier de paiement', body: `${invoice?.pupil?.name || 'Élève'} — ${invoice?.title || 'facture'}${by}.`, link: '/finance-control', studentIds: invoice ? [invoice.studentId] : [] };
+    }
+    case 'SUPPLIES_SALE': {
+      const invoice = await invoicePupil(db, audit.entityId);
+      return { ...base, category: 'finances', title: `Fournitures vendues : ${money(details.amount)}`, body: `${invoice?.pupil?.name || 'Élève'} — ${invoice?.invoiceNumber || ''}${by}.`, link: '/supplies' };
+    }
+    case 'STUDENT_DISCOUNT_GRANTED':
+    case 'STUDENT_DISCOUNT_REVOKED': {
+      const student = await pupil(db, details.studentId);
+      // Staff only: a discount is a decision of the school, the family hears it from the school.
+      return { ...base, category: 'finances', title: action === 'STUDENT_DISCOUNT_GRANTED' ? 'Réduction accordée' : 'Réduction retirée', body: `${student?.name || 'Élève'}${by}.${why}`, link: '/discounts' };
+    }
+    case 'CASH_CLOSED':
+      return { ...base, category: 'finances', title: 'Caisse clôturée', body: `Journée du ${String(details.day || '').slice(0, 10) || 'jour'}${details.expectedCash != null ? ` : ${money(details.expectedCash)} en espèces attendus` : ''}${by}.${why}`, link: '/finance-control' };
+    case 'TUITION_AUTO_COMPLETED':
+      return { ...base, category: 'finances', title: 'Mensualités générées', body: `${details.month || audit.entityId} : ${details.createdCount ?? 0} facture(s) créée(s)${details.toReview ? `, ${details.toReview} à vérifier` : ''}${details.errors ? `, ${details.errors} classe(s) en erreur` : ''} (automatique).`, link: '/finances' };
+    case 'TUITION_BATCH_GENERATED': {
+      const classroom = await db.classroom.findUnique({ where: { id: audit.entityId }, select: { name: true } });
+      return { ...base, category: 'finances', title: 'Mensualités générées', body: `${classroom?.name || 'Classe'} — ${details.month || ''} : ${details.createdCount ?? 0} facture(s) créée(s)${by}.`, link: '/finances' };
+    }
+    case 'CLASS_TEACHERS_CHANGED': {
+      const added: string[] = Array.isArray(details.added) ? details.added : [];
+      return { ...base, category: 'administration', title: ADMIN_LABELS[action], body: `${details.classroom || 'Classe'}${by}.`, link: '/classes', userIds: added };
+    }
+  }
+  if (action in SECURITY) {
+    const user = await db.user.findFirst({ where: { OR: [{ keycloakId: audit.entityId }, { id: audit.entityId }] }, select: { firstName: true, lastName: true, username: true } });
+    const name = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.username : details.username || '';
+    return { ...base, category: 'securite', audience: 'admin', title: `${SECURITY[action]}${name ? ` : ${name}` : ''}`, body: `${audit.actorName}${why}`.trim(), link: '/users' };
+  }
+  // Everything else: the administration only.
+  const label = ADMIN_LABELS[action] || action.toLowerCase().replace(/_/g, ' ').replace(/^./, letter => letter.toUpperCase());
+  const subject = [details.key, details.name, details.month, details.year, details.amount != null ? money(details.amount) : null]
+    .filter(value => value != null && value !== '' && typeof value !== 'object').map(String).slice(0, 3).join(' · ');
+  return { ...base, category: ADMIN_CATEGORY[action] || 'administration', title: label, body: `${subject ? `${subject} — ` : ''}Par ${audit.actorName}.${why}`, link: ADMIN_LINKS[action] || '/' };
+}

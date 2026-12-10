@@ -25,6 +25,11 @@ services:
 
     volumes:
       - ./deploy/smtp.private.json:/run/secrets/school-smtp.json:ro
+    # Phone notification keys live outside Git, readable by root only. Without the file the
+    # application runs normally, only without notifications on closed phones.
+    env_file:
+      - path: /opt/assakina/secrets/vapid.env
+        required: false
     environment:
       SCHOOL_SMTP_CONFIG_FILE: /run/secrets/school-smtp.json
       # SigNoz removed: an empty endpoint disables tracing initialization.

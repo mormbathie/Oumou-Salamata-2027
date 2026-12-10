@@ -6993,5 +6993,200 @@
     "fr": "État invalide.",
     "en": "Invalid state.",
     "ar": "حالة غير صالحة."
+  },
+  "Action impossible.": {
+    "fr": "Action impossible.",
+    "en": "Action not possible.",
+    "ar": "تعذّر تنفيذ الإجراء."
+  },
+  "Activation impossible pour le moment. Réessayez.": {
+    "fr": "Activation impossible pour le moment. Réessayez.",
+    "en": "Could not turn them on right now. Please try again.",
+    "ar": "تعذّر التفعيل حاليًا. حاول مرة أخرى."
+  },
+  "Activation…": {
+    "fr": "Activation…",
+    "en": "Turning on…",
+    "ar": "جارٍ التفعيل…"
+  },
+  "Activées sur cet appareil : vous êtes prévenu(e) même quand l’application est fermée.": {
+    "fr": "Activées sur cet appareil : vous êtes prévenu(e) même quand l’application est fermée.",
+    "en": "On for this device: you are notified even when the app is closed.",
+    "ar": "مفعّلة على هذا الجهاز: تصلك التنبيهات حتى عندما يكون التطبيق مغلقًا."
+  },
+  "Aucune notification pour le moment.": {
+    "fr": "Aucune notification pour le moment.",
+    "en": "No notifications yet.",
+    "ar": "لا توجد إشعارات حاليًا."
+  },
+  "Ce navigateur ou ce serveur ne permet pas encore les notifications quand l’application est fermée. La cloche reste disponible.": {
+    "fr": "Ce navigateur ou ce serveur ne permet pas encore les notifications quand l’application est fermée. La cloche reste disponible.",
+    "en": "This browser or server does not support notifications while the app is closed yet. The bell is still available.",
+    "ar": "هذا المتصفح أو الخادم لا يدعم بعد الإشعارات عندما يكون التطبيق مغلقًا. يبقى الجرس متاحًا."
+  },
+  "Choisir mes notifications": {
+    "fr": "Choisir mes notifications",
+    "en": "Choose my notifications",
+    "ar": "اختيار إشعاراتي"
+  },
+  "Choisissez ce que la cloche vous signale. Vous ne recevez que ce qui vous concerne.": {
+    "fr": "Choisissez ce que la cloche vous signale. Vous ne recevez que ce qui vous concerne.",
+    "en": "Choose what the bell tells you about. You only receive what concerns you.",
+    "ar": "اختر ما يُنبّهك إليه الجرس. لا تصلك إلا الأمور التي تخصّك."
+  },
+  "Enregistrement impossible. Réessayez.": {
+    "fr": "Enregistrement impossible. Réessayez.",
+    "en": "Could not save. Please try again.",
+    "ar": "تعذّر الحفظ. حاول مرة أخرى."
+  },
+  "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur (icône à gauche de l’adresse), puis revenez ici.": {
+    "fr": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur (icône à gauche de l’adresse), puis revenez ici.",
+    "en": "Notifications are blocked for this site. Allow them in the browser settings (icon left of the address), then come back here.",
+    "ar": "الإشعارات محظورة لهذا الموقع. اسمح بها من إعدادات المتصفح (الأيقونة بجانب العنوان)، ثم عُد إلى هنا."
+  },
+  "Mes notifications": {
+    "fr": "Mes notifications",
+    "en": "My notifications",
+    "ar": "إشعاراتي"
+  },
+  "Notifications": {
+    "fr": "Notifications",
+    "en": "Notifications",
+    "ar": "الإشعارات"
+  },
+  "Notifications : {0} non lue(s)": {
+    "fr": "Notifications : {0} non lue(s)",
+    "en": "Notifications: {0} unread",
+    "ar": "الإشعارات: {0} غير مقروءة"
+  },
+  "Notifications indisponibles pour le moment.": {
+    "fr": "Notifications indisponibles pour le moment.",
+    "en": "Notifications unavailable right now.",
+    "ar": "الإشعارات غير متاحة حاليًا."
+  },
+  "Préférences enregistrées.": {
+    "fr": "Préférences enregistrées.",
+    "en": "Preferences saved.",
+    "ar": "تم حفظ التفضيلات."
+  },
+  "Recevez les notifications sur cet appareil, même quand l’application est fermée.": {
+    "fr": "Recevez les notifications sur cet appareil, même quand l’application est fermée.",
+    "en": "Get notifications on this device, even when the app is closed.",
+    "ar": "استقبل الإشعارات على هذا الجهاز حتى عندما يكون التطبيق مغلقًا."
+  },
+  "Recevoir aussi sur cet appareil, application fermée": {
+    "fr": "Recevoir aussi sur cet appareil, application fermée",
+    "en": "Also receive on this device when the app is closed",
+    "ar": "الاستقبال أيضًا على هذا الجهاز والتطبيق مغلق"
+  },
+  "Réglages indisponibles.": {
+    "fr": "Réglages indisponibles.",
+    "en": "Settings unavailable.",
+    "ar": "الإعدادات غير متاحة."
+  },
+  "Sur ce téléphone ou cet ordinateur": {
+    "fr": "Sur ce téléphone ou cet ordinateur",
+    "en": "On this phone or computer",
+    "ar": "على هذا الهاتف أو الحاسوب"
+  },
+  "Sur iPhone : touchez Partager puis « Sur l’écran d’accueil », ouvrez l’application depuis l’écran d’accueil, puis activez les notifications ici.": {
+    "fr": "Sur iPhone : touchez Partager puis « Sur l’écran d’accueil », ouvrez l’application depuis l’écran d’accueil, puis activez les notifications ici.",
+    "en": "On iPhone: tap Share then \"Add to Home Screen\", open the app from the home screen, then turn on notifications here.",
+    "ar": "على iPhone: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق منها، ثم فعّل الإشعارات هنا."
+  },
+  "Tout est lu": {
+    "fr": "Tout est lu",
+    "en": "All read",
+    "ar": "تمت قراءة الكل"
+  },
+  "Tout marquer comme lu": {
+    "fr": "Tout marquer comme lu",
+    "en": "Mark all as read",
+    "ar": "تعليم الكل كمقروء"
+  },
+  "Voir les plus anciennes": {
+    "fr": "Voir les plus anciennes",
+    "en": "Show older ones",
+    "ar": "عرض الأقدم"
+  },
+  "il y a {0} h": {
+    "fr": "il y a {0} h",
+    "en": "{0} h ago",
+    "ar": "منذ {0} س"
+  },
+  "il y a {0} min": {
+    "fr": "il y a {0} min",
+    "en": "{0} min ago",
+    "ar": "منذ {0} د"
+  },
+  "{0} non lue(s)": {
+    "fr": "{0} non lue(s)",
+    "en": "{0} unread",
+    "ar": "{0} غير مقروءة"
+  },
+  "à l’instant": {
+    "fr": "à l’instant",
+    "en": "just now",
+    "ar": "الآن"
+  },
+  "Paiements et factures": {
+    "fr": "Paiements et factures",
+    "en": "Payments and invoices",
+    "ar": "المدفوعات والفواتير"
+  },
+  "Élèves et inscriptions": {
+    "fr": "Élèves et inscriptions",
+    "en": "Students and enrolments",
+    "ar": "التلاميذ والتسجيلات"
+  },
+  "Présences et retards": {
+    "fr": "Présences et retards",
+    "en": "Attendance and lateness",
+    "ar": "الحضور والتأخر"
+  },
+  "Demandes": {
+    "fr": "Demandes",
+    "en": "Requests",
+    "ar": "الطلبات"
+  },
+  "Messagerie (sur le téléphone)": {
+    "fr": "Messagerie (sur le téléphone)",
+    "en": "Messages (on the phone)",
+    "ar": "الرسائل (على الهاتف)"
+  },
+  "Paramètres de l’école": {
+    "fr": "Paramètres de l’école",
+    "en": "School settings",
+    "ar": "إعدادات المدرسة"
+  },
+  "Connexions et comptes des utilisateurs": {
+    "fr": "Connexions et comptes des utilisateurs",
+    "en": "Sign-ins and user accounts",
+    "ar": "عمليات الدخول وحسابات المستخدمين"
+  },
+  "Les notifications sur le téléphone ne sont pas encore configurées sur le serveur.": {
+    "fr": "Les notifications sur le téléphone ne sont pas encore configurées sur le serveur.",
+    "en": "Phone notifications are not set up on the server yet.",
+    "ar": "إشعارات الهاتف غير مُعدّة بعد على الخادم."
+  },
+  "Aucune notification indiquée.": {
+    "fr": "Aucune notification indiquée.",
+    "en": "No notification specified.",
+    "ar": "لم يُحدَّد أي إشعار."
+  },
+  "Session invalide.": {
+    "fr": "Session invalide.",
+    "en": "Invalid session.",
+    "ar": "جلسة غير صالحة."
+  },
+  "Abonnement aux notifications invalide.": {
+    "fr": "Abonnement aux notifications invalide.",
+    "en": "Invalid notification subscription.",
+    "ar": "اشتراك الإشعارات غير صالح."
+  },
+  "Liste des catégories désactivées attendue.": {
+    "fr": "Liste des catégories désactivées attendue.",
+    "en": "A list of switched-off categories is expected.",
+    "ar": "يُنتظر قائمة بالفئات المعطّلة."
   }
 }
