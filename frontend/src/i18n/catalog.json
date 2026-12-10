@@ -11778,5 +11778,65 @@
     "fr": "Une erreur se corrige par une annulation motivée : la ligne reste visible, barrée, et ne compte plus dans le solde.",
     "en": "A mistake is corrected by a cancellation with a reason: the line stays visible, crossed out, and no longer counts in the balance.",
     "ar": "يُصحَّح الخطأ بإلغاء مُعلَّل: يبقى السطر ظاهرًا مشطوبًا ولا يُحتسب في الرصيد."
+  },
+  "Bon retour": {
+    "fr": "Bon retour",
+    "en": "Welcome back",
+    "ar": "مرحبًا بعودتك"
+  },
+  "Connectez-vous pour accéder à votre espace.": {
+    "fr": "Connectez-vous pour accéder à votre espace.",
+    "en": "Sign in to access your space.",
+    "ar": "سجّل الدخول للوصول إلى فضائك."
+  },
+  "Masquer le mot de passe": {
+    "fr": "Masquer le mot de passe",
+    "en": "Hide password",
+    "ar": "إخفاء كلمة المرور"
+  },
+  "Afficher le mot de passe": {
+    "fr": "Afficher le mot de passe",
+    "en": "Show password",
+    "ar": "إظهار كلمة المرور"
+  },
+  "Vérifiez que c’est vous": {
+    "fr": "Vérifiez que c’est vous",
+    "en": "Confirm it's you",
+    "ar": "تأكد أنك أنت"
+  },
+  "Vérifier le code": {
+    "fr": "Vérifier le code",
+    "en": "Check the code",
+    "ar": "التحقق من الرمز"
+  },
+  "Étapes de connexion": {
+    "fr": "Étapes de connexion",
+    "en": "Sign-in steps",
+    "ar": "مراحل تسجيل الدخول"
+  },
+  "Identifiants": {
+    "fr": "Identifiants",
+    "en": "Credentials",
+    "ar": "بيانات الدخول"
+  },
+  "Vérification de sécurité": {
+    "fr": "Vérification de sécurité",
+    "en": "Security check",
+    "ar": "التحقق الأمني"
+  },
+  "Authentification": {
+    "fr": "Authentification",
+    "en": "Authentication",
+    "ar": "المصادقة"
+  },
+  "Code de vérification à 6 chiffres": {
+    "fr": "Code de vérification à 6 chiffres",
+    "en": "6-digit verification code",
+    "ar": "رمز تحقق من 6 أرقام"
+  },
+  "Chiffre": {
+    "fr": "Chiffre",
+    "en": "Digit",
+    "ar": "رقم"
   }
 }
