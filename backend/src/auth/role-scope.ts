@@ -14,7 +14,7 @@ export const seesFamilies = (roles: string[] | null | undefined) => Boolean(role
 
 /** A pupil record shown to a teacher: the family is removed. */
 export function withoutFamily<T extends Record<string, any>>(student: T): T {
-  return { ...student, parent: null, parentId: null };
+  return { ...student, parent: null, parentId: null, ...('guardians' in student ? { guardians: [] } : {}) };
 }
 
 /** Holds a role, from the account's main role or from its role list. */
@@ -24,14 +24,32 @@ export const holdsRole = (user: { role?: string | null; roles?: string[] | null 
 /** Local accounts holding a role (main role or one of their roles). */
 export const withRole = (role: string): Prisma.UserWhereInput => ({ OR: [{ role: role as any }, { roles: { has: role } }] });
 
-/** The signed-in parent's own children: verified e-mail equal to the parent record's e-mail. */
+/**
+ * The signed-in parent's own children: verified e-mail equal to the e-mail of the main parent, or of one of the
+ * other people responsible for the pupil (they see the child like the main parent; the main parent stays invoiced).
+ */
 export function ownChildren(requester: { email?: string; emailVerified?: boolean } | null | undefined): Prisma.StudentWhereInput | null {
   if (!requester?.email || !requester.emailVerified) return null;
-  return { parent: { is: { email: { equals: requester.email, mode: 'insensitive' } } } };
+  const email = { equals: requester.email, mode: 'insensitive' as const };
+  return { OR: [{ parent: { is: { email } } }, { guardians: { some: { parent: { email } } } }] };
 }
 
-export const isOwnChild = (student: { parent?: { email?: string | null } | null }, requester: { email?: string; emailVerified?: boolean } | null | undefined) =>
-  Boolean(requester?.email && requester.emailVerified && String(student.parent?.email || '').toLowerCase() === requester.email.toLowerCase());
+/** Load with a pupil so `isOwnChild` can be checked in memory. */
+export const familyEmails = {
+  parent: { select: { email: true } },
+  guardians: { select: { parent: { select: { email: true } } } },
+} as const;
+
+type Family = { parent?: { email?: string | null } | null; guardians?: { parent?: { email?: string | null } | null }[] };
+export const isOwnChild = (student: Family, requester: { email?: string; emailVerified?: boolean } | null | undefined) => {
+  const wanted = requester?.email && requester.emailVerified ? requester.email.toLowerCase() : '';
+  return Boolean(wanted) && (String(student.parent?.email || '').toLowerCase() === wanted
+    || Boolean(student.guardians?.some(row => String(row.parent?.email || '').toLowerCase() === wanted)));
+};
+
+/** The main parent's identity papers are for the main parent and the school only, never for another responsible person. */
+export const isMainParent = (student: { parent?: { email?: string | null } | null }, requester: { email?: string } | null | undefined) =>
+  Boolean(requester?.email) && String(student.parent?.email || '').toLowerCase() === String(requester!.email).toLowerCase();
 
 /** Classes taught by this account: as the main teacher or as one of the other teachers of the class. */
 export function taughtBy(email: string | null | undefined): Prisma.ClassroomWhereInput {

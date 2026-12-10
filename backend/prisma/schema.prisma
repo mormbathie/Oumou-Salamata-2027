@@ -204,6 +204,7 @@ model Parent {
   updatedAt   DateTime  @updatedAt
 
   students    Student[]
+  guardianships StudentGuardian[]
   documents   ParentDocument[]
 }
 
@@ -247,6 +248,7 @@ model Student {
   attendances   Attendance[]
   documents     StudentDocument[]
   discounts     StudentDiscount[]
+  guardians     StudentGuardian[]
 }
 
 model Enrollment {
@@ -794,4 +796,20 @@ model CashbookEntry {
 
   @@index([date])
   @@index([categoryId])
+}
+
+// Other people responsible for a pupil (father, mother, guardian) besides the main parent (Student.parentId),
+// who stays the one invoiced. A responsible person with a parent account sees the child like the main parent.
+model StudentGuardian {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parentId  String
+  parent    Parent   @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  relation  String
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@unique([studentId, parentId])
+  @@index([parentId])
 }

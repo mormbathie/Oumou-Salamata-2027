@@ -1,3 +1,4 @@
+import { ownChildren } from '../auth/role-scope';
 import {
   BadRequestException,
   Injectable,
@@ -39,7 +40,7 @@ export class DocumentsService {
 
   async assertParentOwnsStudent(studentId: string, user: any) {
     if (!user.email || !user.emailVerified) throw new ForbiddenException('Vérifiez votre adresse e-mail pour consulter les dossiers de vos enfants.');
-    const row = await this.prisma.student.findFirst({ where: { id: studentId, parent: { is: { email: { equals: user.email, mode: 'insensitive' } } } }, select: { id: true } });
+    const row = await this.prisma.student.findFirst({ where: { id: studentId, ...ownChildren(user)! }, select: { id: true } });
     if (!row) throw new NotFoundException('Document introuvable.');
   }
 

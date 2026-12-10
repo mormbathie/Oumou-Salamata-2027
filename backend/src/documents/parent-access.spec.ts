@@ -13,7 +13,9 @@ describe('Parent portal isolation', () => {
     const prisma: any = { student: { findFirst: jest.fn().mockResolvedValue(null) } };
     const service = new DocumentsService(prisma, { get: () => '/tmp' } as any);
     await expect(service.assertParentOwnsStudent('other-child', { email: 'parent@example.invalid', emailVerified: true })).rejects.toThrow('introuvable');
-    expect(prisma.student.findFirst).toHaveBeenCalledWith(expect.objectContaining({where:{id:'other-child',parent:{is:{email:{equals:'parent@example.invalid',mode:'insensitive'}}}}}));
+    const email={equals:'parent@example.invalid',mode:'insensitive'};
+    // The main parent or another person responsible for the pupil, by the same verified e-mail.
+    expect(prisma.student.findFirst).toHaveBeenCalledWith(expect.objectContaining({where:{id:'other-child',OR:[{parent:{is:{email}}},{guardians:{some:{parent:{email}}}}]}}));
   });
   it('rejects reading another family dossier', async () => {
     const prisma: any = { student: { findUnique: jest.fn().mockResolvedValue({ parent: { email: 'other@example.invalid' }, enrollments: [] }) } };

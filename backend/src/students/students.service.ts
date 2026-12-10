@@ -8,10 +8,12 @@ import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@pris
 import { ActingUser, actorStamp } from '../audit/actor';
 import { createHash, randomUUID } from 'node:crypto';
 import { normalizeEmail } from '../common/email';
-import { isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, teacherEmails, teaches } from '../auth/role-scope';
+import { familyEmails, isMainParent, isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, teacherEmails, teaches } from '../auth/role-scope';
 
 // Roles that see every pupil on their own: a teacher or parent holding one of them is not restricted.
 const ALL_PUPILS = ['ADMIN', 'DIRECTEUR', 'COMPTABLE'];
+
+type GuardianInput = { parentId?: string; relation?: string; data?: { firstName?: string; lastName?: string; phone?: string; email?: string; relation?: string } };
 
 @Injectable()
 export class StudentsService {
@@ -43,7 +45,7 @@ export class StudentsService {
     const isParent = roles.includes('PARENT') && !isTeacher && !roles.some((role) => ALL_PUPILS.includes(role));
     if (isParent) {
       if (!requester.email || !requester.emailVerified) throw new ForbiddenException('Vérifiez votre adresse e-mail pour accéder aux dossiers de vos enfants.');
-      where.parent = { is: { email: { equals: requester.email, mode: 'insensitive' } } };
+      where.AND = [ownChildren(requester)!];
     } else if (isTeacher) {
       if (!requester.email) return [];
       const assigned = await this.prisma.classroom.findMany({
@@ -67,6 +69,7 @@ export class StudentsService {
         parent: isTeacher
           ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } }
           : true,
+        guardians: { include: { parent: isTeacher ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } } : true }, orderBy: { createdAt: 'asc' } },
         enrollments: {
           where: { academicYear: { isCurrent: true } },
           include: {
@@ -103,6 +106,7 @@ export class StudentsService {
         parent: isTeacher
           ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } }
           : { include: { ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}) } },
+        guardians: { include: { parent: isTeacher ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } } : true }, orderBy: { createdAt: 'asc' } },
         ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}),
         enrollments: {
           include: { classroom: { include: teacherEmails }, academicYear: true },
@@ -131,9 +135,11 @@ export class StudentsService {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
 
-    if (isParent && String((student.parent as any)?.email || '').toLowerCase() !== String(requester.email || '').toLowerCase()) {
+    if (isParent && !isOwnChild(student as any, requester)) {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
+    // Another responsible person sees the child, not the main parent's identity papers.
+    if (isParent && !isMainParent(student as any, requester) && (student as any).parent?.documents) (student as any).parent = { ...(student as any).parent, documents: [] };
     const ownChild = isTeacher && roles.includes('PARENT') && isOwnChild(student as any, requester);
     if (isTeacher && !ownChild &&
         !student.enrollments.some((item) => teaches(item.classroom, requester.email))) {
@@ -167,7 +173,7 @@ export class StudentsService {
       where: { id },
       select: {
         id: true,
-        parent: { select: { email: true } },
+        ...familyEmails,
         enrollments: {
           select: { classroom: { select: teacherEmails } },
         },
@@ -178,7 +184,7 @@ export class StudentsService {
     // Union of the account's roles: each role opens the photos it would open on its own.
     const allowed = roles.some((role) => [...ALL_PUPILS, 'CONTROLEUR_PRESENCE'].includes(role)) ||
       (roles.includes('ENSEIGNANT') && student.enrollments.some((item) => teaches(item.classroom, requester.email))) ||
-      (roles.includes('PARENT') && Boolean(requester?.email) && String(student.parent?.email || '').toLowerCase() === String(requester.email).toLowerCase());
+      (roles.includes('PARENT') && isOwnChild(student, { ...requester, emailVerified: true }));
     if (!allowed) throw new NotFoundException('Élève introuvable.');
     return this.documents.studentPhoto(id);
   }
@@ -214,6 +220,8 @@ export class StudentsService {
     classroomId?: string;
     academicYearId?: string;
     parentId?: string;
+    /** Other people responsible for the pupil (father, mother, guardian), besides the main parent. */
+    guardians?: GuardianInput[];
     parentData?: {
       firstName: string;
       lastName: string;
@@ -289,6 +297,8 @@ export class StudentsService {
       },
       include: { parent: true },
     });
+    const guardians = await this.guardianRows(tx, data.guardians, data.lastName, parentId);
+    if (guardians.length) await tx.studentGuardian.createMany({ data: guardians.map(row => ({ ...row, studentId: student.id })) });
 
     // Handle Enrollment if classroomId provided
     if (data.classroomId) {
@@ -380,6 +390,29 @@ export class StudentsService {
       projectedBalance: invoice ? invoice.amount + delta - invoice.paidAmount : null };
   }
 
+  /** The other people responsible for a pupil: existing parents or new ones (found again by name and phone), never the main parent. */
+  private async guardianRows(tx: Prisma.TransactionClient, list: unknown, lastName: string, primaryParentId?: string | null) {
+    if (list === undefined || list === null) return [];
+    if (!Array.isArray(list)) throw new BadRequestException('Liste des responsables invalide.');
+    if (list.length > 4) throw new BadRequestException('Quatre autres responsables au plus par élève.');
+    const rows: { parentId: string; relation: string }[] = [];
+    for (const item of list as GuardianInput[]) {
+      const relation = String(item?.relation || item?.data?.relation || '').trim().slice(0, 40) || 'Tuteur';
+      let parentId = typeof item?.parentId === 'string' ? item.parentId : '';
+      if (parentId) {
+        if (!await tx.parent.findUnique({ where: { id: parentId }, select: { id: true } })) throw new BadRequestException('Responsable introuvable.');
+      } else {
+        const firstName = String(item?.data?.firstName || '').trim(), phone = String(item?.data?.phone || '').trim();
+        if (!firstName || !phone) throw new BadRequestException('Prénom et téléphone obligatoires pour chaque responsable.');
+        if (phone.replace(/\D/g, '').length < 7) throw new BadRequestException(`Téléphone du responsable ${firstName} invalide.`);
+        const parent = await findOrCreateParent(tx, { firstName, lastName: String(item.data!.lastName || '').trim() || lastName.trim(), phone, relation, email: normalizeEmail(item.data!.email) } as any);
+        parentId = parent.id;
+      }
+      if (parentId !== primaryParentId && !rows.some(row => row.parentId === parentId)) rows.push({ parentId, relation });
+    }
+    return rows;
+  }
+
   async update(id: string, data: any, actor: ActingUser) {
     const author = actorStamp(actor);
     const existing = await this.prisma.student.findUnique({ where: { id }, select: { id: true, parentId: true, dateOfBirth: true, enrollments: { where: { academicYear: { isCurrent: true } }, take: 1, select: { academicYearId: true, classroom: { select: { id: true, name: true, level: true, program: true, registrationFee: true, monthlyTuition: true } } } } } });
@@ -443,6 +476,20 @@ export class StudentsService {
         }
 
         await tx.student.update({ where: { id }, data: studentData });
+        if (Array.isArray(data.guardians)) {
+          // The whole list is sent: it replaces the previous one. Each change is recorded, it opens or closes access to the child.
+          const rows = await this.guardianRows(tx, data.guardians, next.lastName, studentData.parentId || current.parentId);
+          const before = await tx.studentGuardian.findMany({ where: { studentId: id }, include: { parent: { select: { firstName: true, lastName: true } } } });
+          const key = (row: { parentId: string; relation: string }) => `${row.parentId}|${row.relation}`;
+          if (before.map(key).sort().join() !== rows.map(key).sort().join()) {
+            await tx.studentGuardian.deleteMany({ where: { studentId: id } });
+            if (rows.length) await tx.studentGuardian.createMany({ data: rows.map(row => ({ ...row, studentId: id })) });
+            const names = await tx.parent.findMany({ where: { id: { in: rows.map(row => row.parentId) } }, select: { id: true, firstName: true, lastName: true } });
+            const label = (parentId: string, relation: string, people: { id?: string; firstName: string; lastName: string }[]) => { const person = people.find(item => item.id === parentId); return `${person ? `${person.firstName} ${person.lastName}` : parentId} (${relation})`; };
+            await tx.businessAudit.create({ data: { action: 'STUDENT_GUARDIANS_CHANGED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role,
+              details: JSON.stringify({ student: `${next.firstName} ${next.lastName}`, before: before.map(row => label(row.parentId, row.relation, [{ id: row.parentId, ...row.parent }])), after: rows.map(row => label(row.parentId, row.relation, names)) }) } });
+          }
+        }
         if (data.classroomId && classroom) {
           await tx.enrollment.upsert({ where: { studentId_academicYearId: { studentId: id, academicYearId: classroom.academicYearId } },
             update: { classroomId: classroom.id, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role },

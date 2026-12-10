@@ -9728,5 +9728,35 @@
     "fr": "Aucun solde en attente.",
     "en": "No outstanding balance.",
     "ar": "لا توجد أرصدة مستحقة."
+  },
+  "Autres responsables": {
+    "fr": "Autres responsables",
+    "en": "Other responsible people",
+    "ar": "أولياء أمور آخرون"
+  },
+  "Père, mère ou tuteur en plus du parent principal. Avec un compte parent à la même adresse e-mail, il voit l’enfant comme le parent principal. Les factures restent au nom du parent principal.": {
+    "fr": "Père, mère ou tuteur en plus du parent principal. Avec un compte parent à la même adresse e-mail, il voit l’enfant comme le parent principal. Les factures restent au nom du parent principal.",
+    "en": "Father, mother or guardian besides the main parent. With a parent account at the same e-mail address, they see the child like the main parent. Invoices stay in the main parent’s name.",
+    "ar": "الأب أو الأم أو الوصي إضافة إلى ولي الأمر الرئيسي. بحساب ولي أمر بنفس البريد الإلكتروني يرى الطفل مثل ولي الأمر الرئيسي. تبقى الفواتير باسم ولي الأمر الرئيسي."
+  },
+  "Comme l’élève": {
+    "fr": "Comme l’élève",
+    "en": "Same as the student",
+    "ar": "مثل التلميذ"
+  },
+  "Retirer ce responsable": {
+    "fr": "Retirer ce responsable",
+    "en": "Remove this person",
+    "ar": "إزالة هذا الولي"
+  },
+  "Père, Mère, Tuteur…": {
+    "fr": "Père, Mère, Tuteur…",
+    "en": "Father, Mother, Guardian…",
+    "ar": "أب، أم، وصي…"
+  },
+  "Ajouter un responsable": {
+    "fr": "Ajouter un responsable",
+    "en": "Add a responsible person",
+    "ar": "إضافة ولي أمر"
   }
 }

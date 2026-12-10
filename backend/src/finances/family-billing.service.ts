@@ -30,13 +30,18 @@ export class FamilyBillingService {
     return value.trim() || undefined;
   }
 
+  /** A parent's children: as main parent, or as another person responsible for the pupil. */
+  private children(parentId: string) {
+    return { OR: [{ parentId }, { guardians: { some: { parentId } } }] };
+  }
+
   /** The parent, each child with their open invoices. */
   async family(parentId: string) {
     const parent = await this.prisma.parent.findUnique({ where: { id: parentId }, select: { id: true, firstName: true, lastName: true, phone: true, email: true } });
     if (!parent) throw new NotFoundException('Parent introuvable.');
     const year = await this.prisma.academicYear.findFirst({ where: { isCurrent: true }, select: { id: true, name: true } });
     const children = await this.prisma.student.findMany({
-      where: { parentId, departure: { is: null } },
+      where: { ...this.children(parentId), departure: { is: null } },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
       select: { id: true, firstName: true, lastName: true, matricule: true,
         enrollments: { where: { academicYear: { isCurrent: true }, status: 'REGISTERED' }, take: 1, select: { classroom: { select: { name: true } } } },
@@ -108,7 +113,7 @@ export class FamilyBillingService {
       || new Set(items.map(item => item.id)).size !== items.length) throw new BadRequestException('Sélection de factures invalide.');
     const batchId = randomUUID();
     await this.prisma.$transaction(async tx => {
-      const owned = await tx.invoice.count({ where: { id: { in: items.map(item => item.id) }, cancelledAt: null, student: { parentId } } });
+      const owned = await tx.invoice.count({ where: { id: { in: items.map(item => item.id) }, cancelledAt: null, student: this.children(parentId) } });
       if (owned !== items.length) throw new BadRequestException('Une facture n’appartient pas à un enfant de cette famille.');
       const payments = await this.finances.settleInTransaction(tx, items, { paymentMethod, reference, notes }, author, batchId);
       const total = payments.reduce((sum, row) => sum + row.amount, 0);

@@ -98,8 +98,9 @@ export class InboxService implements OnModuleInit, OnModuleDestroy {
    * (the same rule as the parent space).
    */
   private async parentAccounts(studentIds: string[]) {
-    const students = await this.prisma.student.findMany({ where: { id: { in: studentIds } }, select: { parent: { select: { email: true } } } });
-    const emails = [...new Set(students.map(student => String(student.parent?.email || '').trim().toLowerCase()).filter(Boolean))];
+    // The main parent and the other people responsible for the pupil.
+    const students = await this.prisma.student.findMany({ where: { id: { in: studentIds } }, select: { parent: { select: { email: true } }, guardians: { select: { parent: { select: { email: true } } } } } });
+    const emails = [...new Set(students.flatMap(student => [student.parent?.email, ...student.guardians.map(row => row.parent.email)]).map(email => String(email || '').trim().toLowerCase()).filter(Boolean))];
     if (!emails.length) return [];
     return this.prisma.user.findMany({
       where: { keycloakId: { not: null }, OR: emails.map(email => ({ email: { equals: email, mode: 'insensitive' as const } })), AND: [{ OR: [{ role: 'PARENT' as any }, { roles: { has: 'PARENT' } }] }] },

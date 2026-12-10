@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { classesApi, parentsApi, studentsApi } from '../services/api';
+import { GuardiansEditor, guardiansFromStudent, guardiansPayload, type GuardianDraft } from '../components/GuardiansEditor';
 
 const studentDocuments: { value: string; label: string; accept: string }[] = [
   { value: 'BIRTH_CERTIFICATE', label: 'Extrait de naissance', accept: '.pdf,.jpg,.jpeg,.png,.webp' },
@@ -75,6 +76,7 @@ export const StudentsPage: React.FC = () => {
   const [studentPhoto, setStudentPhoto] = useState('');
   const [photoReloadKey, setPhotoReloadKey] = useState(0);
   const [studentQrCode, setStudentQrCode] = useState('');
+  const [newGuardians, setNewGuardians] = useState<GuardianDraft[]>([]);
   const [formData, setFormData] = useState({
     firstName: '', lastName: '', gender: 'MALE', dateOfBirth: '2019-01-01',
     placeOfBirth: '', bloodGroup: '', address: '', classroomId: '',
@@ -190,6 +192,7 @@ export const StudentsPage: React.FC = () => {
       address: selectedStudent.address || '',
       classroomId: selectedStudent.enrollments?.[0]?.classroomId || '',
       supplies: selectedStudent.supplies || false, fullDay: selectedStudent.fullDay || false, transportZone: selectedStudent.transportZone || null, karate: selectedStudent.karate || false, eveningClasses: selectedStudent.eveningClasses || false, emergencyContactName: selectedStudent.emergencyContactName || '', emergencyContactPhone: selectedStudent.emergencyContactPhone || '', healthNotes: selectedStudent.healthNotes || '', schoolItemsProvided: selectedStudent.schoolItemsProvided || '',
+      guardians: guardiansFromStudent(selectedStudent),
       parentData: {
         firstName: parent.firstName || '', lastName: parent.lastName || '',
         phone: parent.phone || '', email: parent.email || '', address: parent.address || '',
@@ -205,7 +208,7 @@ export const StudentsPage: React.FC = () => {
     if (!selectedStudent || !editData) return;
     setSavingDetails(true);
     try {
-      const updated = await studentsApi.update(selectedStudent.id, editData);
+      const updated = await studentsApi.update(selectedStudent.id, { ...editData, guardians: guardiansPayload(editData.guardians || []) });
       setSelectedStudent(updated);
       setEditingDetails(false);
       await loadData();
@@ -241,6 +244,7 @@ export const StudentsPage: React.FC = () => {
           address: formData.parentAddress.trim() || undefined,
         };
       }
+      if (newGuardians.length) payload.guardians = guardiansPayload(newGuardians);
       let created;
       try {
         created = await studentsApi.create(payload);
@@ -257,6 +261,7 @@ export const StudentsPage: React.FC = () => {
         created = await studentsApi.create({ ...payload, duplicateOverrideReason: reason.trim() });
       }
       setShowAddModal(false);
+      setNewGuardians([]);
       setFormData((previous) => ({ ...previous, firstName: '', lastName: '', parentFirstName: '', parentLastName: '', parentPhone: '', parentEmail: '', parentAddress: '', parentProfession: '', supplies: false, fullDay: false, transportZone: null, karate: false, eveningClasses: false, emergencyContactName: '', emergencyContactPhone: '', healthNotes: '', schoolItemsProvided: '', placeOfBirth: '', address: '', bloodGroup: '' }));
       await loadData();
       await handleOpenDetails(created.id, manager ? 'documents' : 'overview');
@@ -464,6 +469,7 @@ export const StudentsPage: React.FC = () => {
                 <label className="text-xs font-medium text-slate-700">{t("Profession")}<input value={formData.parentProfession} onChange={(e) => setFormData({ ...formData, parentProfession: e.target.value })} className={inputClass} /></label>
                 <label className="text-xs font-medium text-slate-700 sm:col-span-2">{t("Parent’s address")}<input value={formData.parentAddress} onChange={(e) => setFormData({ ...formData, parentAddress: e.target.value })} className={inputClass} /></label>
               </div>}</section>
+              <GuardiansEditor value={newGuardians} onChange={setNewGuardians} inputClass={inputClass} />
 
               <label className="flex items-start gap-2 border-t border-slate-100 pt-4 text-xs text-slate-700"><input type="checkbox" checked={formData.generateInvoice} onChange={(e) => setFormData({ ...formData, generateInvoice: e.target.checked })} className="mt-0.5 rounded text-emerald-600" />{t("Automatically create the enrollment fee invoice")}</label>
               <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end"><button type="button" onClick={() => setShowAddModal(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-600">{t("Cancel")}</button><button type="submit" disabled={!classes.length} className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">{t("Confirm enrollment")}</button></div>
@@ -513,11 +519,13 @@ export const StudentsPage: React.FC = () => {
                 <section className="border-t border-slate-100 pt-4"><h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-emerald-700">{t("Parent / guardian")}</h4><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {(['firstName', 'lastName', 'phone', 'email', 'relation', 'profession', 'address'] as const).map((field) => <label key={field} className="text-xs font-medium capitalize text-slate-700">{{firstName:t("First name"),lastName:t("Last name"),phone:t("Phone"),email:'E-mail',relation:t('Relationship'),profession:t("Profession"),address:t("Adresse")}[field]}<input type={field === 'email' ? 'email' : 'text'} value={field === 'relation' ? t(editData.parentData[field]) : editData.parentData[field]} onChange={(e) => setEditData({ ...editData, parentData: { ...editData.parentData, [field]: e.target.value } })} required={['firstName', 'lastName', 'phone'].includes(field)} className={inputClass} /></label>)}
                 </div></section>
+                <GuardiansEditor value={editData.guardians || []} onChange={rows => setEditData({ ...editData, guardians: rows })} inputClass={inputClass} />
                 <RegistrationFees studentId={selectedStudent.id} value={editData} classroomId={editData.classroomId || selectedStudent.enrollments?.[0]?.classroomId}/><SchoolOptions level={(classes.find(c=>c.id===editData.classroomId) || selectedStudent.enrollments?.[0]?.classroom)?.level} allowFullDay={supportsFullDay(classes.find(c=>c.id===editData.classroomId) || selectedStudent.enrollments?.[0]?.classroom)} value={editData} program={programFor(classes.find(c=>c.id===editData.classroomId) || selectedStudent.enrollments?.[0]?.classroom)} onChange={v=>setEditData((prev:any)=>({...prev,...v}))}/><div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end"><button type="button" onClick={() => setEditingDetails(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-600">{t("Cancel")}</button><button type="submit" disabled={savingDetails} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"><Save className="h-4 w-4" />{savingDetails ? t("Saving…") : t("Save changes")}</button></div>
               </form> : <>
                 <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-4"><div><span className="block text-slate-400">{t("Born")}</span><b className="text-slate-800">{new Date(selectedStudent.dateOfBirth).toLocaleDateString(locale())}</b></div><div><span className="block text-slate-400">{t("Place")}</span><b className="text-slate-800">{selectedStudent.placeOfBirth || t("Not provided")}</b></div><div><span className="block text-slate-400">{t("Class")}</span><b className="text-emerald-700">{selectedStudent.enrollments?.[0]?.classroom?.name || t("Unassigned")}</b></div><div><span className="block text-slate-400">{t("Blood type")}</span><b className="text-slate-800">{selectedStudent.bloodGroup || t("Not provided")}</b></div></div>
                 {manager && <div className="rounded-xl border border-slate-200 p-3 text-xs text-slate-600"><p>{t("Created by:")}<strong>{selectedStudent.createdByName || t("History unavailable")}</strong>{selectedStudent.createdByRole ? ` · ${roleLabel(selectedStudent.createdByRole)}` : ''}</p><p className="mt-1">{t("Class assigned by:")}<strong>{selectedStudent.enrollments?.[0]?.registeredByName || t("History unavailable")}</strong></p>{selectedStudent.updatedByName && <p className="mt-1">{t("Last updated by:")}<strong>{selectedStudent.updatedByName}</strong></p>}</div>}
                 {selectedStudent.parent && <div className="rounded-xl border border-slate-200 p-4"><h4 className="mb-2 text-xs font-bold uppercase text-slate-500">{t("Parent / legal guardian")}</h4><div className="flex flex-col gap-2 text-xs sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-slate-800">{selectedStudent.parent.firstName} {selectedStudent.parent.lastName} · {t(selectedStudent.parent.relation || 'Parent')}</p><p className="text-slate-500">{selectedStudent.parent.profession || t("Occupation not provided")}</p><p className="text-slate-500">{selectedStudent.parent.email || ''}</p></div><span className="inline-flex items-center gap-1 text-slate-600"><Phone className="h-3.5 w-3.5 text-emerald-600" />{selectedStudent.parent.phone}</span></div></div>}
+                {selectedStudent.guardians?.length > 0 && <div className="rounded-xl border border-slate-200 p-4"><h4 className="mb-2 text-xs font-bold uppercase text-slate-500">{t('Autres responsables')}</h4><ul className="space-y-2 text-xs">{selectedStudent.guardians.map((row: any) => <li key={row.id} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-slate-800">{row.parent?.firstName} {row.parent?.lastName} · {row.relation}</p>{row.parent?.email && <p className="text-slate-500">{row.parent.email}</p>}</div>{row.parent?.phone && <span className="inline-flex items-center gap-1 text-slate-600"><Phone className="h-3.5 w-3.5 text-emerald-600" />{row.parent.phone}</span>}</li>)}</ul></div>}
               </>}
               <button type="button" onClick={()=>printStudentInformation(selectedStudent)} className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white">{t('Print student information sheet')}</button>
               {!editingDetails && <SchoolOptions level={selectedStudent.enrollments?.[0]?.classroom?.level} allowFullDay={supportsFullDay(selectedStudent.enrollments?.[0]?.classroom)} value={selectedStudent} disabled program={programFor(selectedStudent.enrollments?.[0]?.classroom)} onChange={()=>{}}/>}

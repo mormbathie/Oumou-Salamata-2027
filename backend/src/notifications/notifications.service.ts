@@ -18,14 +18,22 @@ export class NotificationsService {
 
   // ── Recipients ────────────────────────────────────────────────────────────────
 
-  /** The parent of each pupil who can receive WhatsApp (their WhatsApp number, else their phone), unless they refused. */
+  /**
+   * The parent of each pupil, then the other people responsible for them, who can receive WhatsApp (their
+   * WhatsApp number, else their phone), unless they refused. The same number is offered once.
+   */
   private async recipientsByStudent(studentIds: string[]) {
-    const students = await this.prisma.student.findMany({ where: { id: { in: [...new Set(studentIds)] } }, select: { id: true, parent: { select: parentSelect } } });
+    const students = await this.prisma.student.findMany({ where: { id: { in: [...new Set(studentIds)] } }, select: { id: true, parent: { select: parentSelect },
+      guardians: { select: { relation: true, parent: { select: parentSelect } }, orderBy: { createdAt: 'asc' } } } });
     const result = new Map<string, Recipient[]>();
     for (const student of students) {
-      const parent = student.parent;
-      const phone = parent && !parent.whatsappOptOut ? whatsappNumber(parent.whatsappPhone) || whatsappNumber(parent.phone) : null;
-      result.set(student.id, parent && phone ? [{ parentId: parent.id, parentName: `${parent.firstName} ${parent.lastName}`, relation: parent.relation, phone }] : []);
+      const people = [...(student.parent ? [{ ...student.parent }] : []), ...(student.guardians || []).map(row => ({ ...row.parent, relation: row.relation || row.parent.relation }))];
+      const recipients: Recipient[] = [];
+      for (const parent of people) {
+        const phone = !parent.whatsappOptOut ? whatsappNumber(parent.whatsappPhone) || whatsappNumber(parent.phone) : null;
+        if (phone && !recipients.some(row => row.phone === phone)) recipients.push({ parentId: parent.id, parentName: `${parent.firstName} ${parent.lastName}`, relation: parent.relation, phone });
+      }
+      result.set(student.id, recipients);
     }
     return result;
   }
