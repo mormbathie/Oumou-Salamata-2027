@@ -198,6 +198,8 @@ model Parent {
   address     String?
   profession  String?
   relation    String?   @default("Parent") // "Père", "Mère", "Tuteur"
+  whatsappPhone  String? // WhatsApp number when it differs from the main phone
+  whatsappOptOut Boolean  @default(false) // The parent does not want WhatsApp messages
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -721,4 +723,26 @@ model ChatMessage {
   createdAt      DateTime         @default(now())
 
   @@index([conversationId, createdAt])
+}
+
+// Additive log of WhatsApp messages prepared for parents. The app only opens WhatsApp with a pre-filled
+// text (free wa.me link); the staff member sends it from the school's phone. Nothing is sent by the server.
+model WhatsAppMessageLog {
+  id             String   @id @default(uuid())
+  kind           String // ABSENCE, LATE, PAYMENT, REMINDER, ANNOUNCEMENT
+  referenceId    String? // Attendance, payment or invoice concerned; announcement batch
+  studentId      String?
+  parentId       String?
+  recipientPhone String
+  message        String
+  dedupeKey      String   @unique
+  openCount      Int      @default(1)
+  actorId        String
+  actorName      String
+  actorRole      String
+  createdAt      DateTime @default(now())
+  openedAt       DateTime @default(now())
+
+  @@index([referenceId])
+  @@index([studentId, openedAt])
 }

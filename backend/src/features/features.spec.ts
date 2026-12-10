@@ -11,6 +11,7 @@ import { AttendanceController } from '../attendance/attendance.controller';
 import { StaffAttendanceController } from '../staff-attendance/staff-attendance.controller';
 import { RequestsController } from '../requests/requests.controller';
 import { ChatController } from '../chat/chat.controller';
+import { NotificationsController } from '../notifications/notifications.controller';
 import { DataTransferController } from '../data-transfer/data-transfer.controller';
 import { FinancesController } from '../finances/finances.controller';
 import { DiscountsController } from '../finances/discounts.controller';
@@ -29,15 +30,15 @@ describe('Optional modules', () => {
   it('never lets money or the core records be switched off', () => {
     const keys = FEATURES.map(feature => feature.key);
     expect(keys.filter(key => ALWAYS_ON.includes(key))).toEqual([]);
-    expect(keys).toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'dataTransfer']);
+    expect(keys).toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'whatsapp', 'dataTransfer']);
     for (const controller of [FinancesController, DiscountsController, SuppliesController, FeeSettingsController, StudentsController]) {
       expect(Reflect.getMetadata(FEATURE_KEY, controller)).toBeUndefined();
     }
   });
 
   it('tags the routes of each optional module', () => {
-    expect([ClassListsController, GradesController, AttendanceController, StaffAttendanceController, RequestsController, ChatController, DataTransferController].map(c => Reflect.getMetadata(FEATURE_KEY, c)))
-      .toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'dataTransfer']);
+    expect([ClassListsController, GradesController, AttendanceController, StaffAttendanceController, RequestsController, ChatController, NotificationsController, DataTransferController].map(c => Reflect.getMetadata(FEATURE_KEY, c)))
+      .toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'whatsapp', 'dataTransfer']);
   });
 
   it('uses defaults and stored choices; unknown keys are never blocked', async () => {
@@ -46,7 +47,7 @@ describe('Optional modules', () => {
     expect(service.isEnabled('grades')).toBe(false);
     expect(service.isEnabled('attendance')).toBe(true);
     expect(service.isEnabled('autoTuition')).toBe(true);
-    expect(service.states()).toEqual({ classLists: true, grades: false, attendance: true, staffAttendance: true, requests: true, messages: true, dataTransfer: true });
+    expect(service.states()).toEqual({ classLists: true, grades: false, attendance: true, staffAttendance: true, requests: true, messages: true, whatsapp: true, dataTransfer: true });
   });
 
   it('records each change with its author and rejects unknown or money modules', async () => {

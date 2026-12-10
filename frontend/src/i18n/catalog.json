@@ -7863,5 +7863,320 @@
     "fr": "Écrivez un message.",
     "en": "Write a message.",
     "ar": "اكتب رسالة."
+  },
+  "({0} fois)": {
+    "fr": "({0} fois)",
+    "en": "({0} times)",
+    "ar": "({0} مرات)"
+  },
+  "Absences du jour": {
+    "fr": "Absences du jour",
+    "en": "Today’s absences",
+    "ar": "غيابات اليوم"
+  },
+  "Absent(e)": {
+    "fr": "Absent(e)",
+    "en": "Absent",
+    "ar": "غائب"
+  },
+  "Annonce": {
+    "fr": "Annonce",
+    "en": "Announcement",
+    "ar": "إعلان"
+  },
+  "Aucun message.": {
+    "fr": "Aucun message.",
+    "en": "No messages.",
+    "ar": "لا توجد رسائل."
+  },
+  "Aucun numéro WhatsApp valide pour ce parent (ou il refuse les messages). Vérifiez sa fiche dans « Parents ».": {
+    "fr": "Aucun numéro WhatsApp valide pour ce parent (ou il refuse les messages). Vérifiez sa fiche dans « Parents ».",
+    "en": "No valid WhatsApp number for this parent (or they refuse messages). Check their record in “Parents”.",
+    "ar": "لا يوجد رقم واتساب صالح لولي الأمر هذا (أو أنه يرفض الرسائل). تحقق من بطاقته في «أولياء الأمور»."
+  },
+  "Aucune absence ni aucun retard enregistré pour cette date.": {
+    "fr": "Aucune absence ni aucun retard enregistré pour cette date.",
+    "en": "No absence or lateness recorded for this date.",
+    "ar": "لا يوجد غياب أو تأخر مسجّل في هذا التاريخ."
+  },
+  "Chaque bouton ouvre WhatsApp avec le message déjà écrit pour le bon parent ; vous n’avez plus qu’à appuyer sur « Envoyer ». Gratuit, depuis le WhatsApp de l’école.": {
+    "fr": "Chaque bouton ouvre WhatsApp avec le message déjà écrit pour le bon parent ; vous n’avez plus qu’à appuyer sur « Envoyer ». Gratuit, depuis le WhatsApp de l’école.",
+    "en": "Each button opens WhatsApp with the message already written for the right parent; you just press “Send”. Free, from the school’s WhatsApp.",
+    "ar": "كل زر يفتح واتساب والرسالة مكتوبة لولي الأمر المعني؛ ما عليك إلا الضغط على «إرسال». مجانًا، من واتساب المدرسة."
+  },
+  "Choisir une classe": {
+    "fr": "Choisir une classe",
+    "en": "Choose a class",
+    "ar": "اختر قسمًا"
+  },
+  "Choisissez une classe.": {
+    "fr": "Choisissez une classe.",
+    "en": "Choose a class.",
+    "ar": "اختر قسمًا."
+  },
+  "Copier le message": {
+    "fr": "Copier le message",
+    "en": "Copy the message",
+    "ar": "نسخ الرسالة"
+  },
+  "Copier les numéros": {
+    "fr": "Copier les numéros",
+    "en": "Copy the numbers",
+    "ar": "نسخ الأرقام"
+  },
+  "Copié": {
+    "fr": "Copié",
+    "en": "Copied",
+    "ar": "تم النسخ"
+  },
+  "Destinataires": {
+    "fr": "Destinataires",
+    "en": "Recipients",
+    "ar": "المستلمون"
+  },
+  "Destinataires invalides.": {
+    "fr": "Destinataires invalides.",
+    "en": "Invalid recipients.",
+    "ar": "مستلمون غير صالحين."
+  },
+  "Déjà ouvert le {0}": {
+    "fr": "Déjà ouvert le {0}",
+    "en": "Already opened on {0}",
+    "ar": "فُتحت سابقًا في {0}"
+  },
+  "Déjà ouvert par {0} le {1}": {
+    "fr": "Déjà ouvert par {0} le {1}",
+    "en": "Already opened by {0} on {1}",
+    "ar": "فتحها {0} سابقًا في {1}"
+  },
+  "Enregistrement impossible.": {
+    "fr": "Enregistrement impossible.",
+    "en": "Could not save.",
+    "ar": "تعذّر الحفظ."
+  },
+  "Envoyer sur WhatsApp": {
+    "fr": "Envoyer sur WhatsApp",
+    "en": "Send on WhatsApp",
+    "ar": "إرسال عبر واتساب"
+  },
+  "Ex. : Réunion des parents samedi 23 novembre à 10 h dans la grande salle.": {
+    "fr": "Ex. : Réunion des parents samedi 23 novembre à 10 h dans la grande salle.",
+    "en": "e.g. Parents’ meeting on Saturday 23 November at 10 am in the main hall.",
+    "ar": "مثال: اجتماع أولياء الأمور يوم السبت 23 نوفمبر الساعة 10 في القاعة الكبرى."
+  },
+  "Facture active avec solde à payer requise.": {
+    "fr": "Facture active avec solde à payer requise.",
+    "en": "An active invoice with a balance due is required.",
+    "ar": "يلزم وجود فاتورة سارية برصيد مستحق."
+  },
+  "Filtrer par type": {
+    "fr": "Filtrer par type",
+    "en": "Filter by type",
+    "ar": "تصفية حسب النوع"
+  },
+  "Impossible de charger le journal.": {
+    "fr": "Impossible de charger le journal.",
+    "en": "Could not load the log.",
+    "ar": "تعذّر تحميل السجل."
+  },
+  "Impossible de charger les absences.": {
+    "fr": "Impossible de charger les absences.",
+    "en": "Could not load the absences.",
+    "ar": "تعذّر تحميل الغيابات."
+  },
+  "Impossible de charger les classes.": {
+    "fr": "Impossible de charger les classes.",
+    "en": "Could not load the classes.",
+    "ar": "تعذّر تحميل الأقسام."
+  },
+  "Impossible de préparer l’annonce.": {
+    "fr": "Impossible de préparer l’annonce.",
+    "en": "Could not prepare the announcement.",
+    "ar": "تعذّر تحضير الإعلان."
+  },
+  "Journal": {
+    "fr": "Journal",
+    "en": "Log",
+    "ar": "السجل"
+  },
+  "Justifié": {
+    "fr": "Justifié",
+    "en": "Excused",
+    "ar": "مبرَّر"
+  },
+  "La liste vient de l’appel (feuille de présence ou clôture du scan). Faites l’appel avant de prévenir les parents : un élève corrigé en « présent » disparaît de la liste.": {
+    "fr": "La liste vient de l’appel (feuille de présence ou clôture du scan). Faites l’appel avant de prévenir les parents : un élève corrigé en « présent » disparaît de la liste.",
+    "en": "The list comes from the roll call (attendance sheet or closed scan). Take the roll before telling parents: a pupil corrected to “present” leaves the list.",
+    "ar": "تأتي القائمة من المناداة (ورقة الحضور أو إغلاق المسح). قم بالمناداة قبل إبلاغ أولياء الأمور: التلميذ المصحَّح إلى «حاضر» يختفي من القائمة."
+  },
+  "Le message doit contenir au moins 10 caractères.": {
+    "fr": "Le message doit contenir au moins 10 caractères.",
+    "en": "The message must contain at least 10 characters.",
+    "ar": "يجب أن تحتوي الرسالة على 10 أحرف على الأقل."
+  },
+  "Le parent refuse les messages WhatsApp": {
+    "fr": "Le parent refuse les messages WhatsApp",
+    "en": "The parent refuses WhatsApp messages",
+    "ar": "ولي الأمر يرفض رسائل واتساب"
+  },
+  "Message WhatsApp": {
+    "fr": "Message WhatsApp",
+    "en": "WhatsApp message",
+    "ar": "رسالة واتساب"
+  },
+  "Messages WhatsApp": {
+    "fr": "Messages WhatsApp",
+    "en": "WhatsApp messages",
+    "ar": "رسائل واتساب"
+  },
+  "Messages WhatsApp aux parents": {
+    "fr": "Messages WhatsApp aux parents",
+    "en": "WhatsApp messages to parents",
+    "ar": "رسائل واتساب لأولياء الأمور"
+  },
+  "Messages ouverts dans WhatsApp par le personnel (300 derniers).": {
+    "fr": "Messages ouverts dans WhatsApp par le personnel (300 derniers).",
+    "en": "Messages opened in WhatsApp by staff (last 300).",
+    "ar": "الرسائل التي فتحها الموظفون في واتساب (آخر 300)."
+  },
+  "Messages préremplis (absence, reçu, relance, annonce) ouverts dans WhatsApp depuis le téléphone de l’école. Rien n’est envoyé automatiquement.": {
+    "fr": "Messages préremplis (absence, reçu, relance, annonce) ouverts dans WhatsApp depuis le téléphone de l’école. Rien n’est envoyé automatiquement.",
+    "en": "Pre-filled messages (absence, receipt, reminder, announcement) opened in WhatsApp from the school’s phone. Nothing is sent automatically.",
+    "ar": "رسائل جاهزة (غياب، وصل، تذكير، إعلان) تُفتح في واتساب من هاتف المدرسة. لا يُرسَل شيء تلقائيًا."
+  },
+  "Numéro WhatsApp (si différent du téléphone)": {
+    "fr": "Numéro WhatsApp (si différent du téléphone)",
+    "en": "WhatsApp number (if different from the phone)",
+    "ar": "رقم واتساب (إن كان مختلفًا عن الهاتف)"
+  },
+  "Numéro WhatsApp invalide : un mobile sénégalais (77 123 45 67) ou un numéro international avec son indicatif (+33…).": {
+    "fr": "Numéro WhatsApp invalide : un mobile sénégalais (77 123 45 67) ou un numéro international avec son indicatif (+33…).",
+    "en": "Invalid WhatsApp number: a Senegalese mobile (77 123 45 67) or an international number with its country code (+33…).",
+    "ar": "رقم واتساب غير صالح: هاتف محمول سنغالي (77 123 45 67) أو رقم دولي مع رمز البلد (+33…)."
+  },
+  "Numéro WhatsApp invalide.": {
+    "fr": "Numéro WhatsApp invalide.",
+    "en": "Invalid WhatsApp number.",
+    "ar": "رقم واتساب غير صالح."
+  },
+  "Ouvrir WhatsApp": {
+    "fr": "Ouvrir WhatsApp",
+    "en": "Open WhatsApp",
+    "ar": "فتح واتساب"
+  },
+  "Ouvrir WhatsApp pour +{0}": {
+    "fr": "Ouvrir WhatsApp pour +{0}",
+    "en": "Open WhatsApp for +{0}",
+    "ar": "فتح واتساب للرقم +{0}"
+  },
+  "Paiement introuvable ou annulé.": {
+    "fr": "Paiement introuvable ou annulé.",
+    "en": "Payment not found or cancelled.",
+    "ar": "الدفعة غير موجودة أو ملغاة."
+  },
+  "Par": {
+    "fr": "Par",
+    "en": "By",
+    "ar": "بواسطة"
+  },
+  "Parents d’une classe": {
+    "fr": "Parents d’une classe",
+    "en": "Parents of a class",
+    "ar": "أولياء أمور قسم"
+  },
+  "Pour beaucoup de parents, le plus rapide est une liste de diffusion ou un groupe dans WhatsApp Business : copiez le message et les numéros. Sinon, cliquez sur chaque parent ci-dessous ; ceux déjà contactés sont marqués.": {
+    "fr": "Pour beaucoup de parents, le plus rapide est une liste de diffusion ou un groupe dans WhatsApp Business : copiez le message et les numéros. Sinon, cliquez sur chaque parent ci-dessous ; ceux déjà contactés sont marqués.",
+    "en": "For many parents, a broadcast list or a group in WhatsApp Business is quickest: copy the message and the numbers. Otherwise click each parent below; those already contacted are marked.",
+    "ar": "لعدد كبير من أولياء الأمور، الأسرع هو قائمة بث أو مجموعة في واتساب للأعمال: انسخ الرسالة والأرقام. وإلا فاضغط على كل ولي أمر أدناه؛ ومن تم التواصل معه يكون مُعلَّمًا."
+  },
+  "Préparer les messages": {
+    "fr": "Préparer les messages",
+    "en": "Prepare the messages",
+    "ar": "تحضير الرسائل"
+  },
+  "Refuse les messages WhatsApp": {
+    "fr": "Refuse les messages WhatsApp",
+    "en": "Refuses WhatsApp messages",
+    "ar": "يرفض رسائل واتساب"
+  },
+  "Relance": {
+    "fr": "Relance",
+    "en": "Reminder",
+    "ar": "تذكير"
+  },
+  "Relance WhatsApp": {
+    "fr": "Relance WhatsApp",
+    "en": "WhatsApp reminder",
+    "ar": "تذكير عبر واتساب"
+  },
+  "Retard": {
+    "fr": "Retard",
+    "en": "Lateness",
+    "ar": "تأخر"
+  },
+  "Tous les parents": {
+    "fr": "Tous les parents",
+    "en": "All parents",
+    "ar": "جميع أولياء الأمور"
+  },
+  "Tous les types": {
+    "fr": "Tous les types",
+    "en": "All types",
+    "ar": "جميع الأنواع"
+  },
+  "Type de message invalide.": {
+    "fr": "Type de message invalide.",
+    "en": "Invalid message type.",
+    "ar": "نوع الرسالة غير صالح."
+  },
+  "WhatsApp : {0}": {
+    "fr": "WhatsApp : {0}",
+    "en": "WhatsApp: {0}",
+    "ar": "واتساب: {0}"
+  },
+  "WhatsApp s’ouvre avec le message déjà écrit : vérifiez-le, modifiez-le si besoin, puis appuyez sur « Envoyer ». Aucun frais, aucun envoi automatique.": {
+    "fr": "WhatsApp s’ouvre avec le message déjà écrit : vérifiez-le, modifiez-le si besoin, puis appuyez sur « Envoyer ». Aucun frais, aucun envoi automatique.",
+    "en": "WhatsApp opens with the message already written: check it, edit it if needed, then press “Send”. No cost, nothing sent automatically.",
+    "ar": "يفتح واتساب والرسالة مكتوبة: راجعها وعدّلها إن لزم، ثم اضغط «إرسال». بلا تكلفة ولا إرسال تلقائي."
+  },
+  "ouvert {0} fois": {
+    "fr": "ouvert {0} fois",
+    "en": "opened {0} times",
+    "ar": "فُتحت {0} مرات"
+  },
+  "{0} famille(s) à prévenir": {
+    "fr": "{0} famille(s) à prévenir",
+    "en": "{0} family(ies) to tell",
+    "ar": "{0} عائلة يجب إبلاغها"
+  },
+  "{0} parent(s) joignable(s) sur WhatsApp": {
+    "fr": "{0} parent(s) joignable(s) sur WhatsApp",
+    "en": "{0} parent(s) reachable on WhatsApp",
+    "ar": "{0} ولي أمر يمكن التواصل معه عبر واتساب"
+  },
+  "{0} élève(s)": {
+    "fr": "{0} élève(s)",
+    "en": "{0} pupil(s)",
+    "ar": "{0} تلميذ"
+  },
+  "{0} élève(s) absent(s) ou en retard": {
+    "fr": "{0} élève(s) absent(s) ou en retard",
+    "en": "{0} pupil(s) absent or late",
+    "ar": "{0} تلميذ غائب أو متأخر"
+  },
+  "{0} élève(s) sans numéro WhatsApp valide :": {
+    "fr": "{0} élève(s) sans numéro WhatsApp valide :",
+    "en": "{0} pupil(s) without a valid WhatsApp number:",
+    "ar": "{0} تلميذ دون رقم واتساب صالح:"
+  },
+  "{0}/{1} caractères": {
+    "fr": "{0}/{1} caractères",
+    "en": "{0}/{1} characters",
+    "ar": "{0}/{1} حرف"
+  },
+  "Élève / parent": {
+    "fr": "Élève / parent",
+    "en": "Pupil / parent",
+    "ar": "التلميذ / ولي الأمر"
   }
 }

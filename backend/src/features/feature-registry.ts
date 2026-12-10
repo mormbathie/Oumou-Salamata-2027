@@ -11,6 +11,7 @@ export const FEATURES: FeatureDefinition[] = [
   { key: 'staffAttendance', category: 'Présences', label: 'Pointage des enseignants', description: 'Badges et pointage des arrivées et départs des enseignants.', defaultEnabled: true },
   { key: 'requests', category: 'Communication', label: 'Demandes', description: 'Demandes adressées à la direction ou à une personne (remise, annulation, dépense, absence…), avec leur réponse.', defaultEnabled: true },
   { key: 'messages', category: 'Communication', label: 'Messagerie', description: 'Messages entre les comptes, groupes et support des administrateurs. Les enseignants n’écrivent jamais aux parents.', defaultEnabled: true },
+  { key: 'whatsapp', category: 'Communication', label: 'Messages WhatsApp aux parents', description: 'Messages préremplis (absence, reçu, relance, annonce) ouverts dans WhatsApp depuis le téléphone de l’école. Rien n’est envoyé automatiquement.', defaultEnabled: true },
   { key: 'dataTransfer', category: 'Administration', label: 'Import / export Excel', description: 'Export complet et import de données au format Excel ou CSV.', defaultEnabled: true },
 ];
 

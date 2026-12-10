@@ -58,6 +58,7 @@ export const Layout: React.FC = () => {
     { to: '/staff-attendance', feature: 'staffAttendance', label: t("Teacher Attendance"), icon: navigationVisuals['/staff-attendance'].icon, roles: ['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE'] },
     { to: '/messages', feature: 'messages', label: t('Messagerie'), icon: navigationVisuals['/messages'].icon, roles: roleNames },
     { to: '/requests', feature: 'requests', label: t('Demandes'), icon: navigationVisuals['/requests'].icon, roles: roleNames },
+    { to: '/notifications', feature: 'whatsapp', label: t('Messages WhatsApp'), icon: navigationVisuals['/notifications'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE'] },
     { to: '/features', label: t('Modules et fonctionnalités'), icon: navigationVisuals['/features'].icon, roles: ['ADMIN'] },
     { to: '/data-transfer', feature: 'dataTransfer', label: t("Import / Export"), icon: navigationVisuals['/data-transfer'].icon, roles: ['ADMIN'] },
     { to: '/fee-settings', label: 'Paramètres des tarifs', icon: navigationVisuals['/fee-settings'].icon, roles: ['ADMIN','DIRECTEUR'] },

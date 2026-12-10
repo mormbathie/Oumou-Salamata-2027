@@ -1,8 +1,21 @@
 import { findOrCreateParent } from './parent-identity';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { DocumentsService } from '../documents/documents.service';
 import { normalizeEmail } from '../common/email';
+import { whatsappNumber } from '../notifications/whatsapp-templates';
+
+/** WhatsApp number (kept as typed, checked) and refusal of WhatsApp messages, when they are sent. */
+function whatsappFields(data: any) {
+  const fields: { whatsappPhone?: string | null; whatsappOptOut?: boolean } = {};
+  if (data?.whatsappPhone !== undefined) {
+    const value = String(data.whatsappPhone ?? '').trim();
+    if (value && !whatsappNumber(value)) throw new BadRequestException('Numéro WhatsApp invalide : un mobile sénégalais (77 123 45 67) ou un numéro international avec son indicatif (+33…).');
+    fields.whatsappPhone = value || null;
+  }
+  if (data?.whatsappOptOut !== undefined) fields.whatsappOptOut = data.whatsappOptOut === true || data.whatsappOptOut === 'true';
+  return fields;
+}
 
 @Injectable()
 export class ParentsService {
@@ -78,7 +91,7 @@ export class ParentsService {
   async update(id: string, data: any) {
     return this.prisma.parent.update({
       where: { id },
-      data: { ...data, ...(data.email !== undefined ? { email: normalizeEmail(data.email) } : {}) },
+      data: { ...data, ...(data.email !== undefined ? { email: normalizeEmail(data.email) } : {}), ...whatsappFields(data) },
     });
   }
 

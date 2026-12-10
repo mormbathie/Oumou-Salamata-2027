@@ -159,6 +159,14 @@ export const classesApi = {
 // Live refresh, bell notifications and phone notifications.
 export type LiveSnapshot = { version: string; areas: Record<string, number>; unread: number; messages?: number };
 export type Contact = { id: string; name: string; roles: string[]; label: string; photo: string | null };
+export const notificationsApi = {
+  journal: (params?: { kind?: string; studentId?: string }) => api.get('/notifications', { params }).then((r) => r.data),
+  absences: (date: string) => api.get('/notifications/absences', { params: { date } }).then((r) => r.data),
+  payment: (paymentId: string) => api.get(`/notifications/payments/${paymentId}`).then((r) => r.data),
+  reminder: (invoiceId: string) => api.get(`/notifications/invoices/${invoiceId}/reminder`).then((r) => r.data),
+  announcement: (data: { audience: string; classroomId?: string; message: string }) => api.post('/notifications/announcements', data).then((r) => r.data),
+  logOpened: (data: { kind: string; referenceId?: string; phone: string; studentId?: string; parentId?: string; message: string }) => api.post('/notifications/opened', data).then((r) => r.data),
+};
 export type ChatMember = { userId: string; name: string; roles: string[]; readAt: string | null; photo: string | null };
 export type ChatConversation = { id: string; kind: 'DIRECT' | 'GROUP' | 'SUPPORT'; title: string; lastMessageAt: string; members: ChatMember[]; canManage: boolean; unread?: number; last?: { authorId: string; authorName: string; body: string; createdAt: string } | null };
 export type ChatMessage = { id: string; authorId: string; authorName: string; body: string; deleted: boolean; createdAt: string; mine: boolean };

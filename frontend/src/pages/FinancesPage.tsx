@@ -19,9 +19,13 @@ import {
   X,
   Building,
   School,
-  Sparkles
+  Sparkles,
+  MessageCircle
 } from 'lucide-react';
-import { financesApi, classesApi } from '../services/api';
+import { financesApi, classesApi, notificationsApi } from '../services/api';
+import { WhatsAppModal, type WhatsAppMessage } from '../components/WhatsAppLinks';
+import { useFeatures } from '../auth/FeaturesContext';
+import { translateMessage } from '../i18n/index';
 import { printPaymentReceipt } from '../utils/receipt';
 
 export const FinancesPage: React.FC = () => {
@@ -99,6 +103,13 @@ export const FinancesPage: React.FC = () => {
   useEffect(()=>{void financesApi.autoStatus().then(setAutoStatus).catch(()=>{});},[]);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [currentReceiptPayment, setCurrentReceiptPayment] = useState<any>(null);
+  // A receipt prepared for WhatsApp: the parent's button opens WhatsApp with the text already written.
+  const [whatsappMessage, setWhatsappMessage] = useState<WhatsAppMessage | null>(null);
+  const whatsappEnabled = useFeatures().isEnabled('whatsapp');
+  const whatsappReceipt = async (payment: any) => {
+    try { setWhatsappMessage(await notificationsApi.payment(payment.id)); }
+    catch (error: any) { alert(error.response?.data?.message ? translateMessage(error.response.data.message) : error.message); }
+  };
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [settlementInvoices, setSettlementInvoices] = useState<any[]>([]);
@@ -269,6 +280,7 @@ export const FinancesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {whatsappMessage && <WhatsAppModal message={whatsappMessage} onClose={() => setWhatsappMessage(null)} />}
       {/* Top Banner & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -773,6 +785,14 @@ export const FinancesPage: React.FC = () => {
                 className="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs hover:bg-white"
               >
                 {t("Close")}</button>
+              {whatsappEnabled && currentReceiptPayment.payment?.id && !currentReceiptPayment.payment.cancelledAt && <button
+                type="button"
+                onClick={() => { setShowReceiptModal(false); void whatsappReceipt(currentReceiptPayment.payment); }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-semibold shadow-md"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>{t('Envoyer sur WhatsApp')}</span>
+              </button>}
               <button
                 type="button"
                 onClick={handlePrintReceipt}
