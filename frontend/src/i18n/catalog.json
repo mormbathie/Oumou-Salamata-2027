@@ -9598,5 +9598,20 @@
     "fr": "{0} Mo",
     "en": "{0} MB",
     "ar": "{0} م.ب"
+  },
+  "Éteindre la lampe": {
+    "fr": "Éteindre la lampe",
+    "en": "Turn off the torch",
+    "ar": "إطفاء المصباح"
+  },
+  "Lampe": {
+    "fr": "Lampe",
+    "en": "Torch",
+    "ar": "المصباح"
+  },
+  "Zoom": {
+    "fr": "Zoom",
+    "en": "Zoom",
+    "ar": "تكبير"
   }
 }
