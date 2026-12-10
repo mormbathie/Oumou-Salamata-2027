@@ -1,4 +1,4 @@
-import { Inbox, MessageCircle, MessagesSquare, ToggleRight, ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound, Wallet, DatabaseBackup } from 'lucide-react';
+import { Baby, Inbox, MessageCircle, MessagesSquare, ToggleRight, ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound, Wallet, DatabaseBackup } from 'lucide-react';
 
 // A kimono collar, sleeves and belt: a distinct symbol for the school uniform sale.
 const KimonoIcon = createLucideIcon('Kimono', [
@@ -25,6 +25,7 @@ export const navigationVisuals = {
   '/finance-control': { icon: ShieldCheck, color: 'text-amber-300 bg-amber-400/10 border-amber-400/15', light: 'text-amber-700 bg-amber-50 border-amber-100' },
   '/registration-report': { icon: ChartColumnIncreasing, color: 'text-amber-300 bg-amber-400/10 border-amber-400/15', light: 'text-amber-700 bg-amber-50 border-amber-100' },
   '/teacher-badge': { icon: Fingerprint, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
+  '/preschool': { icon: Baby, color: 'text-pink-300 bg-pink-400/10 border-pink-400/15', light: 'text-pink-700 bg-pink-50 border-pink-100' },
   '/grades': { icon: BookOpenCheck, color: 'text-violet-300 bg-violet-400/10 border-violet-400/15', light: 'text-violet-700 bg-violet-50 border-violet-100' },
   '/attendance': { icon: ClipboardCheck, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
   '/attendance/scan': { icon: ScanQrCode, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
@@ -45,7 +46,7 @@ export const navigationVisuals = {
 } as const;
 export const navigationCategories = [
   { id: 'overview', label: 'Vue d’ensemble', routes: ['/'] },
-  { id: 'school', label: 'Scolarité & familles', routes: ['/students', '/parents', '/parent-portal', '/classes', '/class-lists', '/grades', '/academic-transition'] },
+  { id: 'school', label: 'Scolarité & familles', routes: ['/students', '/parents', '/parent-portal', '/classes', '/class-lists', '/preschool', '/grades', '/academic-transition'] },
   { id: 'finance', label: 'Comptabilité', routes: ['/finances', '/cashbook', '/discounts', '/refunds', '/registration-report', '/finance-control'] },
   { id: 'activities', label: 'Activités & équipements', routes: ['/karate', '/kimono', '/supplies'] },
   { id: 'attendance', label: 'Présences & personnel', routes: ['/attendance', '/attendance/scan', '/staff-attendance', '/teacher-badge'] },

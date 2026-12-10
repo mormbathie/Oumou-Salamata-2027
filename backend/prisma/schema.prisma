@@ -249,6 +249,14 @@ model Student {
   documents     StudentDocument[]
   discounts     StudentDiscount[]
   guardians     StudentGuardian[]
+  // Preschool: allergies and current treatment (shown to the teachers), people allowed to collect the child,
+  // pick-up register, daily notebook and infirmary visits.
+  allergies        String?
+  medicalTreatment String?
+  pickupPersons    PickupPerson[]
+  pickupLogs       PickupLog[]
+  preschoolDiary   PreschoolDiary[]
+  preschoolHealthLogs PreschoolHealthLog[]
 }
 
 model Enrollment {
@@ -812,4 +820,81 @@ model StudentGuardian {
 
   @@unique([studentId, parentId])
   @@index([parentId])
+}
+
+// People allowed to collect a preschool child (besides the main parent).
+model PickupPerson {
+  id            String      @id @default(uuid())
+  studentId     String
+  student       Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  fullName      String
+  relation      String
+  phone         String?
+  idNumber      String?
+  notes         String?
+  active        Boolean     @default(true)
+  createdByName String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  logs          PickupLog[]
+
+  @@index([studentId])
+}
+
+// Who collected a preschool child, and when. Someone not on the list is flagged (authorized = false).
+model PickupLog {
+  id             String        @id @default(uuid())
+  studentId      String
+  student        Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  pickupPersonId String?
+  pickupPerson   PickupPerson? @relation(fields: [pickupPersonId], references: [id], onDelete: SetNull)
+  personName     String
+  relation       String?
+  authorized     Boolean
+  note           String?
+  pickedUpAt     DateTime      @default(now())
+  actorId        String
+  actorName      String
+  createdAt      DateTime      @default(now())
+
+  @@index([studentId, pickedUpAt])
+  @@index([pickedUpAt])
+}
+
+// Daily notebook of a preschool child, shared with the family.
+model PreschoolDiary {
+  id         String   @id @default(uuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date       DateTime
+  meal       String? // ALL, MOST, LITTLE, NOTHING
+  nap        String? // YES, SHORT, NO
+  mood       String? // HAPPY, CALM, TIRED, UPSET
+  activities String?
+  health     String?
+  message    String? // message to the parents
+  actorId    String
+  actorName  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([studentId, date])
+  @@index([date])
+}
+
+// Infirmary visit of a preschool child.
+model PreschoolHealthLog {
+  id             String   @id @default(uuid())
+  studentId      String
+  student        Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  occurredAt     DateTime
+  reason         String
+  care           String?
+  medication     String?
+  parentNotified Boolean  @default(false)
+  actorId        String
+  actorName      String
+  createdAt      DateTime @default(now())
+
+  @@index([studentId, occurredAt])
 }

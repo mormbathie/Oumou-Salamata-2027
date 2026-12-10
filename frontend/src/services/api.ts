@@ -250,6 +250,20 @@ export const externalImportApi = {
   run: (kind: string, body: ImportBody) => api.post(`/external-import/${kind}/run`, body, { timeout: 900000 }).then(r => r.data as ImportRun),
 };
 
+export const preschoolApi = {
+  pupils: (params: { classroomId?: string; section?: string } = {}) => api.get('/preschool/pupils', { params }).then((r) => r.data),
+  board: (date?: string, classroomId?: string) => api.get('/preschool/pickups/board', { params: { date, classroomId } }).then((r) => r.data),
+  logPickup: (data: { studentId: string; pickupPersonId?: string; parent?: boolean; personName?: string; relation?: string; note?: string }) => api.post('/preschool/pickups', data).then((r) => r.data),
+  persons: (studentId: string) => api.get(`/preschool/pickup-persons/${studentId}`).then((r) => r.data),
+  createPerson: (data: any) => api.post('/preschool/pickup-persons', data).then((r) => r.data),
+  updatePerson: (id: string, data: any) => api.patch(`/preschool/pickup-persons/${id}`, data).then((r) => r.data),
+  diary: (date: string, classroomId?: string) => api.get('/preschool/diary', { params: { date, classroomId } }).then((r) => r.data),
+  saveDiary: (date: string, entries: any[]) => api.put('/preschool/diary', { date, entries }).then((r) => r.data),
+  forParent: () => api.get('/preschool/parent').then((r) => r.data),
+  updateHealth: (studentId: string, data: any) => api.put(`/preschool/health/${studentId}`, data).then((r) => r.data),
+  healthLogs: (studentId?: string) => api.get('/preschool/health-logs', { params: { studentId } }).then((r) => r.data),
+  createHealthLog: (data: any) => api.post('/preschool/health-logs', data).then((r) => r.data),
+};
 export type BackupList = { backups: Array<{ id: string; source: 'server' | 'copy'; label: string; date: string; size: number }>; serverAvailable: boolean; keepCopies: number; busy: string | null };
 export const backupsApi = {
   list: () => api.get('/backups').then(r => r.data as BackupList),

@@ -12,6 +12,10 @@ export const FEATURES: FeatureDefinition[] = [
   { key: 'requests', category: 'Communication', label: 'Demandes', description: 'Demandes adressées à la direction ou à une personne (remise, annulation, dépense, absence…), avec leur réponse.', defaultEnabled: true },
   { key: 'messages', category: 'Communication', label: 'Messagerie', description: 'Messages entre les comptes, groupes et support des administrateurs. Les enseignants n’écrivent jamais aux parents.', defaultEnabled: true },
   { key: 'whatsapp', category: 'Communication', label: 'Messages WhatsApp aux parents', description: 'Messages préremplis (absence, reçu, relance, annonce) ouverts dans WhatsApp depuis le téléphone de l’école. Rien n’est envoyé automatiquement.', defaultEnabled: true },
+  { key: 'preschool', category: 'Préscolaire', label: 'Préscolaire', description: 'Page des élèves de la maternelle (TPS, PS, MS, GS).', defaultEnabled: true },
+  { key: 'preschool.pickups', parent: 'preschool', category: 'Préscolaire', label: 'Personnes autorisées et sorties', description: 'Qui peut récupérer chaque enfant, et registre de qui l’a récupéré.', defaultEnabled: true },
+  { key: 'preschool.diary', parent: 'preschool', category: 'Préscolaire', label: 'Cahier de liaison', description: 'Repas, sieste, humeur, activités et message du jour, visibles par les parents.', defaultEnabled: true },
+  { key: 'preschool.health', parent: 'preschool', category: 'Préscolaire', label: 'Santé et allergies', description: 'Allergies, traitements, contacts d’urgence et passages à l’infirmerie.', defaultEnabled: true },
   { key: 'dataTransfer', category: 'Administration', label: 'Import / export Excel', description: 'Export complet et import de données au format Excel ou CSV.', defaultEnabled: true },
 ];
 

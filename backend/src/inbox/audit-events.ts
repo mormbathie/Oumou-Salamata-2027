@@ -36,12 +36,15 @@ const ADMIN_LABELS: Record<string, string> = {
   RECEIPT_STAMP_SAVED: 'Cachet et signature des reçus modifiés', STUDENT_GUARDIANS_CHANGED: 'Responsables d’un élève modifiés',
   CASHBOOK_ENTRY_CREATED: 'Dépense ou entrée enregistrée', CASHBOOK_ENTRY_UPDATED: 'Dépense ou entrée corrigée', CASHBOOK_ENTRY_CANCELLED: 'Dépense ou entrée annulée',
   CASHBOOK_CATEGORY_CREATED: 'Catégorie de dépenses créée', CASHBOOK_CATEGORY_UPDATED: 'Catégorie de dépenses modifiée',
+  PRESCHOOL_PICKUP_UNLISTED: 'Enfant récupéré par une personne hors liste', PRESCHOOL_PICKUP_PERSON_ADDED: 'Personne autorisée ajoutée (maternelle)',
+  PRESCHOOL_PICKUP_PERSON_CHANGED: 'Personne autorisée modifiée (maternelle)', PRESCHOOL_HEALTH_PROFILE_UPDATED: 'Fiche santé d’un enfant modifiée',
 };
 const ADMIN_LINKS: Record<string, string> = {
   FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
   ACADEMIC_YEAR_ACTIVATED: '/academic-transition', STAFF_DOOR_CONFIGURED: '/staff-attendance', SUPPLY_ARTICLE_CREATE: '/supplies', SUPPLY_ARTICLE_UPDATE: '/supplies',
   INVOICE_PERIOD_CONFIRMED: '/finances', CLASS_TEACHERS_CHANGED: '/classes', RECEIPT_STAMP_SAVED: '/school-information', STUDENT_GUARDIANS_CHANGED: '/students',
   CASHBOOK_ENTRY_CREATED: '/cashbook', CASHBOOK_ENTRY_UPDATED: '/cashbook', CASHBOOK_ENTRY_CANCELLED: '/cashbook', CASHBOOK_CATEGORY_CREATED: '/cashbook', CASHBOOK_CATEGORY_UPDATED: '/cashbook',
+  PRESCHOOL_PICKUP_UNLISTED: '/preschool', PRESCHOOL_PICKUP_PERSON_ADDED: '/preschool', PRESCHOOL_PICKUP_PERSON_CHANGED: '/preschool', PRESCHOOL_HEALTH_PROFILE_UPDATED: '/preschool',
 };
 const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances',
   CASHBOOK_ENTRY_CREATED: 'finances', CASHBOOK_ENTRY_UPDATED: 'finances', CASHBOOK_ENTRY_CANCELLED: 'finances', CASHBOOK_CATEGORY_CREATED: 'finances', CASHBOOK_CATEGORY_UPDATED: 'finances' };

@@ -9758,5 +9758,410 @@
     "fr": "Ajouter un responsable",
     "en": "Add a responsible person",
     "ar": "إضافة ولي أمر"
+  },
+  "A bien mangé": {
+    "fr": "A bien mangé",
+    "en": "Ate well",
+    "ar": "أكل جيدًا"
+  },
+  "A dormi": {
+    "fr": "A dormi",
+    "en": "Slept",
+    "ar": "نام"
+  },
+  "A peu mangé": {
+    "fr": "A peu mangé",
+    "en": "Ate little",
+    "ar": "أكل قليلًا"
+  },
+  "A tout mangé": {
+    "fr": "A tout mangé",
+    "en": "Ate everything",
+    "ar": "أكل كل شيء"
+  },
+  "Activité du jour pour tous (Entrée)": {
+    "fr": "Activité du jour pour tous (Entrée)",
+    "en": "Today's activity for everyone (Enter)",
+    "ar": "نشاط اليوم للجميع (إدخال)"
+  },
+  "Activités": {
+    "fr": "Activités",
+    "en": "Activities",
+    "ar": "الأنشطة"
+  },
+  "Ajout impossible.": {
+    "fr": "Ajout impossible.",
+    "en": "Unable to add.",
+    "ar": "تعذّرت الإضافة."
+  },
+  "Allergie : {0}": {
+    "fr": "Allergie : {0}",
+    "en": "Allergy: {0}",
+    "ar": "حساسية: {0}"
+  },
+  "Allergies": {
+    "fr": "Allergies",
+    "en": "Allergies",
+    "ar": "الحساسية"
+  },
+  "Allergies et traitements ({0})": {
+    "fr": "Allergies et traitements ({0})",
+    "en": "Allergies and treatments ({0})",
+    "ar": "الحساسية والعلاجات ({0})"
+  },
+  "Aucun enfant dans cette classe.": {
+    "fr": "Aucun enfant dans cette classe.",
+    "en": "No child in this class.",
+    "ar": "لا يوجد طفل في هذا القسم."
+  },
+  "Aucun enfant.": {
+    "fr": "Aucun enfant.",
+    "en": "No child.",
+    "ar": "لا يوجد طفل."
+  },
+  "Aucune allergie ni traitement enregistré. La direction complète la fiche santé depuis l’onglet « Élèves par section ».": {
+    "fr": "Aucune allergie ni traitement enregistré. La direction complète la fiche santé depuis l’onglet « Élèves par section ».",
+    "en": "No allergy or treatment recorded. The management fills in the health record from the “Pupils by section” tab.",
+    "ar": "لا توجد حساسية ولا علاج مسجل. تُكمل الإدارة البطاقة الصحية من تبويب «التلاميذ حسب القسم»."
+  },
+  "Aucune autre personne.": {
+    "fr": "Aucune autre personne.",
+    "en": "No other person.",
+    "ar": "لا يوجد شخص آخر."
+  },
+  "Aucune autre personne. Contactez le secrétariat pour en ajouter.": {
+    "fr": "Aucune autre personne. Contactez le secrétariat pour en ajouter.",
+    "en": "No other person. Contact the office to add one.",
+    "ar": "لا يوجد شخص آخر. اتصل بالأمانة لإضافة شخص."
+  },
+  "Aucune page pour le moment.": {
+    "fr": "Aucune page pour le moment.",
+    "en": "No page yet.",
+    "ar": "لا توجد صفحة حاليًا."
+  },
+  "Aucune personne autorisée": {
+    "fr": "Aucune personne autorisée",
+    "en": "No authorised person",
+    "ar": "لا يوجد شخص مأذون له"
+  },
+  "Autre personne…": {
+    "fr": "Autre personne…",
+    "en": "Other person…",
+    "ar": "شخص آخر…"
+  },
+  "Cahier de liaison": {
+    "fr": "Cahier de liaison",
+    "en": "Daily notebook",
+    "ar": "دفتر المتابعة"
+  },
+  "Cahier enregistré ({0} enfant(s)). Les parents le voient dans leur espace.": {
+    "fr": "Cahier enregistré ({0} enfant(s)). Les parents le voient dans leur espace.",
+    "en": "Notebook saved ({0} child(ren)). Parents see it in their area.",
+    "ar": "تم حفظ الدفتر ({0} طفل). يراه الأولياء في فضائهم."
+  },
+  "Calme": {
+    "fr": "Calme",
+    "en": "Calm",
+    "ar": "هادئ"
+  },
+  "Chercher un enfant…": {
+    "fr": "Chercher un enfant…",
+    "en": "Search for a child…",
+    "ar": "البحث عن طفل…"
+  },
+  "Choisir un enfant…": {
+    "fr": "Choisir un enfant…",
+    "en": "Choose a child…",
+    "ar": "اختر طفلًا…"
+  },
+  "Contact d’urgence": {
+    "fr": "Contact d’urgence",
+    "en": "Emergency contact",
+    "ar": "جهة الاتصال في حالات الطوارئ"
+  },
+  "Contrarié": {
+    "fr": "Contrarié",
+    "en": "Upset",
+    "ar": "منزعج"
+  },
+  "Courte sieste": {
+    "fr": "Courte sieste",
+    "en": "Short nap",
+    "ar": "قيلولة قصيرة"
+  },
+  "Dernières sorties": {
+    "fr": "Dernières sorties",
+    "en": "Latest pick-ups",
+    "ar": "آخر الخروجات"
+  },
+  "Enfant": {
+    "fr": "Enfant",
+    "en": "Child",
+    "ar": "الطفل"
+  },
+  "Enfant, parent, matricule…": {
+    "fr": "Enfant, parent, matricule…",
+    "en": "Child, parent, ID number…",
+    "ar": "الطفل، الولي، الرقم التسلسلي…"
+  },
+  "Enregistrer la journée": {
+    "fr": "Enregistrer la journée",
+    "en": "Save the day",
+    "ar": "حفظ اليوم"
+  },
+  "Enregistrer la sortie": {
+    "fr": "Enregistrer la sortie",
+    "en": "Record the pick-up",
+    "ar": "تسجيل الخروج"
+  },
+  "Ex. arachide, lait…": {
+    "fr": "Ex. arachide, lait…",
+    "en": "E.g. peanuts, milk…",
+    "ar": "مثال: فول سوداني، حليب…"
+  },
+  "Fatigué": {
+    "fr": "Fatigué",
+    "en": "Tired",
+    "ar": "متعب"
+  },
+  "Fiche santé enregistrée.": {
+    "fr": "Fiche santé enregistrée.",
+    "en": "Health record saved.",
+    "ar": "تم حفظ البطاقة الصحية."
+  },
+  "Humeur": {
+    "fr": "Humeur",
+    "en": "Mood",
+    "ar": "المزاج"
+  },
+  "Joyeux": {
+    "fr": "Joyeux",
+    "en": "Happy",
+    "ar": "سعيد"
+  },
+  "Le parent de la fiche est toujours autorisé. Ajoutez ici les autres personnes (tante, grand frère, chauffeur…).": {
+    "fr": "Le parent de la fiche est toujours autorisé. Ajoutez ici les autres personnes (tante, grand frère, chauffeur…).",
+    "en": "The parent on the record is always authorised. Add other people here (aunt, older brother, driver…).",
+    "ar": "الولي المسجل مأذون له دائمًا. أضف هنا الأشخاص الآخرين (عمة، أخ أكبر، سائق…)."
+  },
+  "Lien (tante, chauffeur…) *": {
+    "fr": "Lien (tante, chauffeur…) *",
+    "en": "Relationship (aunt, driver…) *",
+    "ar": "صلة القرابة (عمة، سائق…) *"
+  },
+  "Lien avec l’enfant": {
+    "fr": "Lien avec l’enfant",
+    "en": "Relationship to the child",
+    "ar": "صلة القرابة بالطفل"
+  },
+  "Maternelle : toute petite, petite, moyenne et grande section.": {
+    "fr": "Maternelle : toute petite, petite, moyenne et grande section.",
+    "en": "Nursery school: toddler, lower, middle and upper sections.",
+    "ar": "الروضة: القسم التمهيدي والصغير والمتوسط والكبير."
+  },
+  "Message aux parents": {
+    "fr": "Message aux parents",
+    "en": "Message to the parents",
+    "ar": "رسالة إلى الأولياء"
+  },
+  "Motif (fièvre, chute…) *": {
+    "fr": "Motif (fièvre, chute…) *",
+    "en": "Reason (fever, fall…) *",
+    "ar": "السبب (حمى، سقوط…) *"
+  },
+  "Médicament (avec accord du parent)": {
+    "fr": "Médicament (avec accord du parent)",
+    "en": "Medication (with the parent's consent)",
+    "ar": "الدواء (بموافقة الولي)"
+  },
+  "Nom de la personne *": {
+    "fr": "Nom de la personne *",
+    "en": "Person's name *",
+    "ar": "اسم الشخص *"
+  },
+  "N° de pièce d’identité": {
+    "fr": "N° de pièce d’identité",
+    "en": "ID document number",
+    "ar": "رقم وثيقة الهوية"
+  },
+  "Né(e) le {0} ({1}) · {2}": {
+    "fr": "Né(e) le {0} ({1}) · {2}",
+    "en": "Born on {0} ({1}) · {2}",
+    "ar": "مولود(ة) في {0} ({1}) · {2}"
+  },
+  "N’a pas mangé": {
+    "fr": "N’a pas mangé",
+    "en": "Did not eat",
+    "ar": "لم يأكل"
+  },
+  "Parent non prévenu": {
+    "fr": "Parent non prévenu",
+    "en": "Parent not informed",
+    "ar": "لم يُبلَّغ الولي"
+  },
+  "Parent prévenu": {
+    "fr": "Parent prévenu",
+    "en": "Parent informed",
+    "ar": "تم إبلاغ الولي"
+  },
+  "Pas de sieste": {
+    "fr": "Pas de sieste",
+    "en": "No nap",
+    "ar": "بدون قيلولة"
+  },
+  "Passage à l’infirmerie": {
+    "fr": "Passage à l’infirmerie",
+    "en": "Infirmary visit",
+    "ar": "زيارة المصحة"
+  },
+  "Personne non inscrite — {0}": {
+    "fr": "Personne non inscrite — {0}",
+    "en": "Person not on the list — {0}",
+    "ar": "شخص غير مسجل — {0}"
+  },
+  "Personnes autorisées à récupérer l’enfant": {
+    "fr": "Personnes autorisées à récupérer l’enfant",
+    "en": "People allowed to collect the child",
+    "ar": "الأشخاص المأذون لهم باستلام الطفل"
+  },
+  "Pour toute la classe :": {
+    "fr": "Pour toute la classe :",
+    "en": "For the whole class:",
+    "ar": "لكل القسم:"
+  },
+  "Prénom et nom *": {
+    "fr": "Prénom et nom *",
+    "en": "First and last name *",
+    "ar": "الاسم واللقب *"
+  },
+  "Préscolaire": {
+    "fr": "Préscolaire",
+    "en": "Preschool",
+    "ar": "التعليم ما قبل المدرسي"
+  },
+  "Qui a donné l’accord ? (ex. appel de la maman à 16h) *": {
+    "fr": "Qui a donné l’accord ? (ex. appel de la maman à 16h) *",
+    "en": "Who gave permission? (e.g. mother's call at 4 pm) *",
+    "ar": "من أعطى الموافقة؟ (مثال: اتصال الأم على الساعة 16) *"
+  },
+  "Remarques": {
+    "fr": "Remarques",
+    "en": "Remarks",
+    "ar": "ملاحظات"
+  },
+  "Repas": {
+    "fr": "Repas",
+    "en": "Meal",
+    "ar": "الوجبة"
+  },
+  "Récupéré(e) à {0} par {1}": {
+    "fr": "Récupéré(e) à {0} par {1}",
+    "en": "Collected at {0} by {1}",
+    "ar": "تم استلامه على الساعة {0} من طرف {1}"
+  },
+  "Rétablir": {
+    "fr": "Rétablir",
+    "en": "Restore",
+    "ar": "استعادة"
+  },
+  "Santé": {
+    "fr": "Santé",
+    "en": "Health",
+    "ar": "الصحة"
+  },
+  "Santé (ex. un peu de fièvre)": {
+    "fr": "Santé (ex. un peu de fièvre)",
+    "en": "Health (e.g. slight fever)",
+    "ar": "الصحة (مثال: حمى خفيفة)"
+  },
+  "Santé et allergies": {
+    "fr": "Santé et allergies",
+    "en": "Health and allergies",
+    "ar": "الصحة والحساسية"
+  },
+  "Section": {
+    "fr": "Section",
+    "en": "Section",
+    "ar": "القسم"
+  },
+  "Seule la direction modifie la fiche santé.": {
+    "fr": "Seule la direction modifie la fiche santé.",
+    "en": "Only the management changes the health record.",
+    "ar": "الإدارة وحدها تعدّل البطاقة الصحية."
+  },
+  "Sieste": {
+    "fr": "Sieste",
+    "en": "Nap",
+    "ar": "القيلولة"
+  },
+  "Soins donnés": {
+    "fr": "Soins donnés",
+    "en": "Care given",
+    "ar": "العلاج المقدم"
+  },
+  "Sorties du {0} — {1}/{2} enfant(s) récupéré(s)": {
+    "fr": "Sorties du {0} — {1}/{2} enfant(s) récupéré(s)",
+    "en": "Pick-ups on {0} — {1}/{2} child(ren) collected",
+    "ar": "خروجات يوم {0} — {1}/{2} طفل تم استلامه"
+  },
+  "Sorties et personnes autorisées": {
+    "fr": "Sorties et personnes autorisées",
+    "en": "Pick-ups and authorised people",
+    "ar": "الخروج والأشخاص المأذون لهم"
+  },
+  "Toute petite section": {
+    "fr": "Toute petite section",
+    "en": "Toddler section",
+    "ar": "القسم التمهيدي"
+  },
+  "Toutes les sections": {
+    "fr": "Toutes les sections",
+    "en": "All sections",
+    "ar": "كل المستويات"
+  },
+  "Traitement : {0}": {
+    "fr": "Traitement : {0}",
+    "en": "Treatment: {0}",
+    "ar": "العلاج: {0}"
+  },
+  "Traitement en cours": {
+    "fr": "Traitement en cours",
+    "en": "Current treatment",
+    "ar": "العلاج الحالي"
+  },
+  "Urgence : {0}": {
+    "fr": "Urgence : {0}",
+    "en": "Emergency: {0}",
+    "ar": "الطوارئ: {0}"
+  },
+  "Vérifiez avec le parent avant de laisser partir l’enfant. Cette sortie sera signalée à la direction.": {
+    "fr": "Vérifiez avec le parent avant de laisser partir l’enfant. Cette sortie sera signalée à la direction.",
+    "en": "Check with the parent before letting the child leave. This pick-up will be reported to the management.",
+    "ar": "تحقق مع الولي قبل ترك الطفل يغادر. سيتم إبلاغ الإدارة بهذا الخروج."
+  },
+  "pièce {0}": {
+    "fr": "pièce {0}",
+    "en": "ID {0}",
+    "ar": "وثيقة {0}"
+  },
+  "{0} allergie(s)": {
+    "fr": "{0} allergie(s)",
+    "en": "{0} allergy(ies)",
+    "ar": "{0} حساسية"
+  },
+  "{0} garçon(s) · {1} fille(s)": {
+    "fr": "{0} garçon(s) · {1} fille(s)",
+    "en": "{0} boy(s) · {1} girl(s)",
+    "ar": "{0} ولد · {1} بنت"
+  },
+  "{0} personne(s) autorisée(s)": {
+    "fr": "{0} personne(s) autorisée(s)",
+    "en": "{0} authorised person(s)",
+    "ar": "{0} شخص مأذون له"
+  },
+  "Élèves par section": {
+    "fr": "Élèves par section",
+    "en": "Pupils by section",
+    "ar": "التلاميذ حسب القسم"
   }
 }
