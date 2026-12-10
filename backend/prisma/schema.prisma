@@ -15,6 +15,8 @@ enum Role {
   PARENT
   CONTROLEUR_PRESENCE
   OUSTAZ // Quran teacher: his halkhas and the memorization of their pupils
+  SURVEILLANT_INTERNAT // boarding house supervisor: boarders, rooms, roll call, leaves, infirmary, pocket money
+  ASSOCIATION_PARENTS // parents' association office: the APE cash book only
 }
 
 enum Gender {
@@ -264,6 +266,14 @@ model Student {
   quranCircle      QuranCircle? @relation(fields: [quranCircleId], references: [id], onDelete: SetNull)
   quranLevel       String?
   quranMemorization QuranMemorization[]
+  // Boarding: set by the direction, with no effect on the tariffs.
+  isBoarder         Boolean @default(false)
+  boardingBed       BoardingBed?
+  boardingLeaves    BoardingLeave[]
+  boardingVisits    BoardingVisit[]
+  boardingRollCalls BoardingRollCall[]
+  boardingHealth    BoardingHealthLog[]
+  pocketMoney       PocketMoneyEntry[]
 }
 
 model Enrollment {
@@ -948,4 +958,119 @@ model QuranMemorization {
 
   @@unique([studentId, surah])
   @@index([status])
+}
+
+// ── Boarding house: rooms, beds, evening roll call, leaves, visits, infirmary and pocket money ──
+model BoardingRoom {
+  id             String       @id @default(uuid())
+  name           String       @unique
+  building       String?
+  gender         Gender
+  supervisorName String?
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  beds           BoardingBed[]
+}
+
+model BoardingBed {
+  id         String       @id @default(uuid())
+  roomId     String
+  room       BoardingRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  label      String
+  studentId  String?      @unique
+  student    Student?     @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  assignedAt DateTime?
+  createdAt  DateTime     @default(now())
+
+  @@unique([roomId, label])
+}
+
+model BoardingLeave {
+  id               String    @id @default(uuid())
+  studentId        String
+  student          Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  kind             String // WEEKEND, HOLIDAY, MEDICAL, FAMILY, OTHER
+  departedAt       DateTime
+  expectedReturnAt DateTime
+  returnedAt       DateTime?
+  pickupName       String
+  pickupRelation   String?
+  pickupPhone      String?
+  notes            String?
+  actorId          String
+  actorName        String
+  actorRole        String
+  returnActorName  String?
+  createdAt        DateTime  @default(now())
+
+  @@index([studentId, departedAt])
+  @@index([returnedAt])
+}
+
+model BoardingVisit {
+  id          String   @id @default(uuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  visitorName String
+  relation    String?
+  phone       String?
+  visitedAt   DateTime
+  notes       String?
+  actorId     String
+  actorName   String
+  createdAt   DateTime @default(now())
+
+  @@index([studentId, visitedAt])
+}
+
+model BoardingRollCall {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  status    String // PRESENT, ABSENT, ON_LEAVE, SICK
+  notes     String?
+  actorId   String
+  actorName String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, date])
+  @@index([date])
+}
+
+model BoardingHealthLog {
+  id             String   @id @default(uuid())
+  studentId      String
+  student        Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  occurredAt     DateTime
+  reason         String
+  care           String?
+  medication     String?
+  parentNotified Boolean  @default(false)
+  actorId        String
+  actorName      String
+  createdAt      DateTime @default(now())
+
+  @@index([studentId, occurredAt])
+}
+
+// Pocket money kept for a boarder: never mixed with the school's payments, cash or closings.
+// A wrong line is cancelled with a reason, never deleted; cancelled lines do not count in the balance.
+model PocketMoneyEntry {
+  id                 String    @id @default(uuid())
+  studentId          String
+  student            Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount             Int // positive: deposit, negative: withdrawal
+  label              String
+  actorId            String
+  actorName          String
+  actorRole          String
+  createdAt          DateTime  @default(now())
+  cancelledAt        DateTime?
+  cancellationReason String?
+  cancelledByName    String?
+
+  @@index([studentId, createdAt])
 }

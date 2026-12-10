@@ -2,7 +2,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FAMILY_ROLES } from '../auth/role-scope';
 import { rolesText } from '../inbox/inbox-events';
 
-const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
+const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'ASSOCIATION_PARENTS'];
 /** Whom a parent can write to or ask: the administration and the accountant (the roles that see the families). */
 export const PARENT_CONTACTS = FAMILY_ROLES;
 

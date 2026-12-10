@@ -18,6 +18,7 @@ import { ExternalImportModule } from './external-import/external-import.module';
 import { BackupsModule } from './backups/backups.module';
 import { PreschoolModule } from './preschool/preschool.module';
 import { IslamicModule } from './islamic/islamic.module';
+import { BoardingModule } from './boarding/boarding.module';
 import { FinancesModule } from './finances/finances.module';
 import { GradesModule } from './grades/grades.module';
 import { AttendanceModule } from './attendance/attendance.module';
@@ -54,6 +55,7 @@ import { AppService } from './app.service';
     BackupsModule,
     PreschoolModule,
     IslamicModule,
+    BoardingModule,
     GradesModule,
     AttendanceModule,
     DashboardModule,

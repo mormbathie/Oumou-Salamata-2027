@@ -41,6 +41,14 @@
       {
         "name": "OUSTAZ",
         "description": "Oustaz : halkhas et mémorisation du Coran"
+      },
+      {
+        "name": "SURVEILLANT_INTERNAT",
+        "description": "Surveillant de l’internat"
+      },
+      {
+        "name": "ASSOCIATION_PARENTS",
+        "description": "Bureau de l’association des parents (APE)"
       }
     ]
   },

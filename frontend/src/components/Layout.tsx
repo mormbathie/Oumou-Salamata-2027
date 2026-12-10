@@ -17,7 +17,7 @@ import { LiveProvider } from '../live/LiveContext';
 import { installBackButton, registerBackCloser } from '../live/backButton';
 import { roleLabel } from '../i18n';
 
-const roleNames = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
+const roleNames = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'ASSOCIATION_PARENTS'];
 
 export const Layout: React.FC = () => {
   const { user, logout, hasRole } = useAuth();
@@ -64,6 +64,7 @@ export const Layout: React.FC = () => {
     { to: '/preschool', feature: 'preschool', label: t('Préscolaire'), icon: navigationVisuals['/preschool'].icon, roles: ['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'CONTROLEUR_PRESENCE'] },
     { to: '/islamic-life', feature: 'islamicLife', label: t('Vie islamique'), icon: navigationVisuals['/islamic-life'].icon, roles: roleNames },
     { to: '/quran', feature: 'quranReader', label: t('Le Saint Coran'), icon: navigationVisuals['/quran'].icon, roles: roleNames },
+    { to: '/boarding', feature: 'boarding', label: t('Internat'), icon: navigationVisuals['/boarding'].icon, roles: ['ADMIN', 'DIRECTEUR', 'SURVEILLANT_INTERNAT'] },
     { to: '/quran-circles', feature: 'quranCircles', label: t('Halkhas coraniques'), icon: navigationVisuals['/quran-circles'].icon, roles: ['ADMIN', 'DIRECTEUR', 'OUSTAZ'] },
     { to: '/quran-memorization', feature: 'quranMemorization', label: t('Mémorisation du Coran'), icon: navigationVisuals['/quran-memorization'].icon, roles: ['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'OUSTAZ'] },
     { to: '/class-lists', feature: 'classLists', label: t('Listes nominatives'), icon: navigationVisuals['/class-lists'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT'] },
@@ -83,8 +84,8 @@ export const Layout: React.FC = () => {
 
   const groups = navigationCategories.map(category => ({ ...category, items: category.routes.map(route => navItems.find(item => item.to === route)).filter((item): item is typeof navItems[number] => Boolean(item)) })).filter(category => category.items.length);
 
-  const mobileShortNames: Record<string, string> = { '/': 'Accueil', '/parent-portal': 'Mes enfants', '/students': 'Élèves', '/finances': 'Paiements', '/attendance/scan': 'Scanner', '/attendance': 'Présences', '/grades': 'Notes', '/profile': 'Profil', '/teacher-badge': 'Badger', '/quran-memorization': 'Hifz', '/quran': 'Coran', '/islamic-life': 'Prières' };
-  const mobilePriority = activeRole === 'PARENT' ? ['/parent-portal', '/students', '/profile'] : activeRole === 'ENSEIGNANT' ? ['/teacher-badge', '/students', '/grades', '/profile'] : activeRole === 'CONTROLEUR_PRESENCE' ? ['/attendance/scan', '/attendance', '/profile'] : activeRole === 'OUSTAZ' ? ['/quran-memorization', '/quran', '/islamic-life', '/profile'] : ['/', '/students', '/finances', '/attendance/scan', '/attendance', '/profile'];
+  const mobileShortNames: Record<string, string> = { '/': 'Accueil', '/parent-portal': 'Mes enfants', '/students': 'Élèves', '/finances': 'Paiements', '/attendance/scan': 'Scanner', '/attendance': 'Présences', '/grades': 'Notes', '/profile': 'Profil', '/teacher-badge': 'Badger', '/quran-memorization': 'Hifz', '/quran': 'Coran', '/islamic-life': 'Prières', '/boarding': 'Internat' };
+  const mobilePriority = activeRole === 'PARENT' ? ['/parent-portal', '/students', '/profile'] : activeRole === 'ENSEIGNANT' ? ['/teacher-badge', '/students', '/grades', '/profile'] : activeRole === 'CONTROLEUR_PRESENCE' ? ['/attendance/scan', '/attendance', '/profile'] : activeRole === 'SURVEILLANT_INTERNAT' ? ['/boarding', '/islamic-life', '/profile'] : activeRole === 'OUSTAZ' ? ['/quran-memorization', '/quran', '/islamic-life', '/profile'] : ['/', '/students', '/finances', '/attendance/scan', '/attendance', '/profile'];
   const mobileTabs = mobilePriority
     .map(to => navItems.find(item => item.to === to)).filter((item): item is typeof navItems[number] => Boolean(item)).slice(0, 4);
   const currentPage = navItems.find(item => item.to === pathname);

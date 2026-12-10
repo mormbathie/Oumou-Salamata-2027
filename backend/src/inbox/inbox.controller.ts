@@ -8,7 +8,7 @@ import { InboxService } from './inbox.service';
 import { LiveChanges } from './live-changes';
 import { PushService } from './push.service';
 
-const EVERYONE = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
+const EVERYONE = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'ASSOCIATION_PARENTS'];
 
 @ApiTags('Notifications de l’application')
 @Controller()

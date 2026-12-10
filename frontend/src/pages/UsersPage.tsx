@@ -26,6 +26,8 @@ const roleOptions = [
   { value: 'PARENT', label: 'Parent' },
   { value: 'CONTROLEUR_PRESENCE', label: t("Attendance officer") },
   { value: 'OUSTAZ', label: t('Oustaz') },
+  { value: 'SURVEILLANT_INTERNAT', label: t('Surveillant de l’internat') },
+  { value: 'ASSOCIATION_PARENTS', label: t('Bureau de l’APE') },
 ];
 
 /** Several roles per account: the account gets the rights of each role it holds. */

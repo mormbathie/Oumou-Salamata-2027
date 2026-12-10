@@ -40,6 +40,7 @@ const ADMIN_LABELS: Record<string, string> = {
   PRESCHOOL_PICKUP_PERSON_CHANGED: 'Personne autorisée modifiée (maternelle)', PRESCHOOL_HEALTH_PROFILE_UPDATED: 'Fiche santé d’un enfant modifiée',
   QURAN_CIRCLE_CREATED: 'Halkha créée', QURAN_CIRCLE_UPDATED: 'Halkha modifiée', QURAN_CIRCLE_PUPILS_ASSIGNED: 'Élèves affectés à une halkha', OUSTAZ_HALKHAS_UPDATED: 'Halkhas d’un oustaz modifiées',
   HIJRI_ADJUSTMENT_CHANGED: 'Calendrier hégirien décalé',
+  STUDENT_BOARDING_CHANGED: 'Élève passé interne ou externe', POCKET_MONEY_CANCELLED: 'Opération d’argent de poche annulée',
 };
 const ADMIN_LINKS: Record<string, string> = {
   FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
@@ -48,6 +49,7 @@ const ADMIN_LINKS: Record<string, string> = {
   CASHBOOK_ENTRY_CREATED: '/cashbook', CASHBOOK_ENTRY_UPDATED: '/cashbook', CASHBOOK_ENTRY_CANCELLED: '/cashbook', CASHBOOK_CATEGORY_CREATED: '/cashbook', CASHBOOK_CATEGORY_UPDATED: '/cashbook',
   PRESCHOOL_PICKUP_UNLISTED: '/preschool', PRESCHOOL_PICKUP_PERSON_ADDED: '/preschool', PRESCHOOL_PICKUP_PERSON_CHANGED: '/preschool', PRESCHOOL_HEALTH_PROFILE_UPDATED: '/preschool',
   QURAN_CIRCLE_CREATED: '/quran-circles', QURAN_CIRCLE_UPDATED: '/quran-circles', QURAN_CIRCLE_PUPILS_ASSIGNED: '/quran-circles', OUSTAZ_HALKHAS_UPDATED: '/quran-circles', HIJRI_ADJUSTMENT_CHANGED: '/islamic-life',
+  STUDENT_BOARDING_CHANGED: '/boarding', POCKET_MONEY_CANCELLED: '/boarding',
 };
 const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances',
   CASHBOOK_ENTRY_CREATED: 'finances', CASHBOOK_ENTRY_UPDATED: 'finances', CASHBOOK_ENTRY_CANCELLED: 'finances', CASHBOOK_CATEGORY_CREATED: 'finances', CASHBOOK_CATEGORY_UPDATED: 'finances' };
@@ -62,7 +64,7 @@ const SECURITY: Record<string, string> = {
 /** Payments recorded together: announced once by their audit, never one by one. */
 export const GROUPED_PAYMENT_ACTIONS = ['PAYMENT_BATCH_SETTLED', 'FAMILY_PAYMENT_SETTLED', 'TUITION_YEAR_PAID'];
 // EXTERNAL_IMPORT is announced by the import itself, once, with its counts.
-const SILENT = new Set(['EXTERNAL_IMPORT', 'STUDENT_QURAN_LEVEL_UPDATED', 'TUITION_AUTO_STARTED', 'REQUEST_CREATED', 'REQUEST_DECIDED', 'REQUEST_CANCELLED']);
+const SILENT = new Set(['EXTERNAL_IMPORT', 'STUDENT_QURAN_LEVEL_UPDATED', 'POCKET_MONEY_DEPOSIT', 'POCKET_MONEY_WITHDRAWAL', 'TUITION_AUTO_STARTED', 'REQUEST_CREATED', 'REQUEST_DECIDED', 'REQUEST_CANCELLED']);
 
 /** Turns a recorded business action into the notification of the accounts it concerns. */
 export async function auditEvent(db: Db, audit: Audit): Promise<InboxEvent | null> {

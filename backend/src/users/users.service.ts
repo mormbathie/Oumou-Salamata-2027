@@ -17,7 +17,7 @@ import { ActingUser, actorStamp } from '../audit/actor';
 import { announce, rolesText } from '../inbox/inbox-events';
 import { SchoolMailService } from '../finances/school-mail.service';
 
-const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
+const APP_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'ASSOCIATION_PARENTS'];
 const SCHOOL_NAME = 'École Abou Oubayda As Sakina';
 
 /** One or several roles: `roles` (list) or the former single `role`, kept in priority order (the first is the main one). */
@@ -443,7 +443,9 @@ export class UsersService {
           name: roleName,
           description: roleName === 'CONTROLEUR_PRESENCE'
             ? 'Contrôle des présences par scan des QR codes'
-            : roleName === 'OUSTAZ' ? 'Oustaz : halkhas et mémorisation du Coran' : roleName,
+            : roleName === 'OUSTAZ' ? 'Oustaz : halkhas et mémorisation du Coran'
+            : roleName === 'SURVEILLANT_INTERNAT' ? 'Surveillant de l’internat'
+            : roleName === 'ASSOCIATION_PARENTS' ? 'Bureau de l’association des parents (APE)' : roleName,
         }),
       });
     } catch (error) {

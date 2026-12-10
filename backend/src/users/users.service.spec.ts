@@ -116,7 +116,7 @@ describe('UsersService roles, phone and sessions', () => {
     expect(requestedRoles({ roles: ['parent', 'ENSEIGNANT', 'COMPTABLE'] })).toEqual(['COMPTABLE', 'ENSEIGNANT', 'PARENT']);
     expect(requestedRoles({ role: 'DIRECTEUR' })).toEqual(['DIRECTEUR']);
     expect(() => requestedRoles({ roles: [] })).toThrow(BadRequestException);
-    expect(() => requestedRoles({ roles: ['SURVEILLANT_INTERNAT'] })).toThrow(BadRequestException);
+    expect(() => requestedRoles({ roles: ['PIRATE'] })).toThrow(BadRequestException);
   });
 
   it('adds and removes only the roles that changed', async () => {

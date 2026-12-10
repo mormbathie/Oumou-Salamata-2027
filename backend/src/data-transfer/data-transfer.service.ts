@@ -12,6 +12,7 @@ export const BUSINESS_MODELS = [
   'Grade', 'ReportCard', 'Invoice', 'Payment', 'Attendance', 'StaffAttendance',
   'SchoolHoliday', 'SchoolCalendarSettings', 'StudentDocument', 'ParentDocument', 'FeatureFlag',
   'PickupPerson', 'PreschoolDiary', 'PreschoolHealthLog', 'QuranMemorization', 'QuranCircleTeacher',
+  'BoardingRoom', 'BoardingBed', 'BoardingLeave', 'BoardingVisit', 'BoardingRollCall', 'BoardingHealthLog',
 ] as const;
 
 export const EXPORT_MODELS = [...BUSINESS_MODELS, ...READ_ONLY_MODELS] as const;

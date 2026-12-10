@@ -42,7 +42,7 @@ export type InboxEvent = {
 export const inboxEvents = new EventEmitter();
 inboxEvents.setMaxListeners(5);
 
-export const ROLE_LABELS: Record<string, string> = { ADMIN: 'administrateur', DIRECTEUR: 'directeur', COMPTABLE: 'comptable', ENSEIGNANT: 'enseignant', PARENT: 'parent', CONTROLEUR_PRESENCE: 'contrôleur des présences', OUSTAZ: 'oustaz' };
+export const ROLE_LABELS: Record<string, string> = { ADMIN: 'administrateur', DIRECTEUR: 'directeur', COMPTABLE: 'comptable', ENSEIGNANT: 'enseignant', PARENT: 'parent', CONTROLEUR_PRESENCE: 'contrôleur des présences', OUSTAZ: 'oustaz', SURVEILLANT_INTERNAT: 'surveillant de l’internat', ASSOCIATION_PARENTS: 'bureau de l’APE' };
 export const rolesText = (roles?: string[] | null) => (roles || []).map(role => ROLE_LABELS[String(role).toUpperCase()] || String(role).toLowerCase()).join(', ');
 
 /** "iPhone · Safari", "Windows · Chrome"… from a browser identification string. */

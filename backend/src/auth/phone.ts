@@ -21,7 +21,7 @@ export function phoneLogin(value: unknown): string | null {
 }
 
 /** Staff roles: only these accounts sign in with the phone number saved on their account. */
-export const STAFF_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'CONTROLEUR_PRESENCE', 'OUSTAZ'];
+export const STAFF_ROLES = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'CONTROLEUR_PRESENCE', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'ASSOCIATION_PARENTS'];
 
 export function isStaff(user: { role?: string | null; roles?: string[] | null } | null | undefined) {
   const roles = user?.roles?.length ? user.roles : user?.role ? [user.role] : [];

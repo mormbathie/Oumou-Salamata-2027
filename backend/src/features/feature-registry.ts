@@ -20,6 +20,10 @@ export const FEATURES: FeatureDefinition[] = [
   { key: 'quranReader', category: 'Vie islamique', label: 'Le Saint Coran', description: 'Lecture du Coran : pages du Mushaf de Médine, texte arabe, traduction française et récitation.', defaultEnabled: true },
   { key: 'quranCircles', category: 'Vie islamique', label: 'Halkhas coraniques', description: 'Halkhas de l’école, élèves de chaque halkha et oustaz qui en a la charge.', defaultEnabled: true },
   { key: 'quranMemorization', category: 'Vie islamique', label: 'Mémorisation du Coran', description: 'Sourates apprises par élève, progression par classe ou halkha et fiche à imprimer (le bulletin ne change pas).', defaultEnabled: true },
+  { key: 'boarding', category: 'Internat', label: 'Internat', description: 'Internes (cochés par la direction, sans effet sur les tarifs), chambres, lits et argent de poche.', defaultEnabled: true },
+  { key: 'boarding.rollCall', parent: 'boarding', category: 'Internat', label: 'Appel du soir', description: 'Présence des internes le soir.', defaultEnabled: true },
+  { key: 'boarding.leaves', parent: 'boarding', category: 'Internat', label: 'Sorties et visites', description: 'Sorties autorisées, retours et visites des parents.', defaultEnabled: true },
+  { key: 'boarding.health', parent: 'boarding', category: 'Internat', label: 'Santé (infirmerie)', description: 'Passages à l’infirmerie et soins donnés.', defaultEnabled: true },
   { key: 'dataTransfer', category: 'Administration', label: 'Import / export Excel', description: 'Export complet et import de données au format Excel ou CSV.', defaultEnabled: true },
 ];
 

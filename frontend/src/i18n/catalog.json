@@ -11028,5 +11028,650 @@
     "fr": "Élèves suivis",
     "en": "Pupils followed",
     "ar": "التلاميذ المتابَعون"
+  },
+  "Ajouter un lit": {
+    "fr": "Ajouter un lit",
+    "en": "Add a bed",
+    "ar": "إضافة سرير"
+  },
+  "Annulée le {0} par {1} : {2}": {
+    "fr": "Annulée le {0} par {1} : {2}",
+    "en": "Cancelled on {0} by {1}: {2}",
+    "ar": "أُلغيت في {0} من طرف {1}: {2}"
+  },
+  "Appel de ce soir": {
+    "fr": "Appel de ce soir",
+    "en": "Tonight's roll call",
+    "ar": "نداء هذا المساء"
+  },
+  "Appel du soir": {
+    "fr": "Appel du soir",
+    "en": "Evening roll call",
+    "ar": "النداء المسائي"
+  },
+  "Appel enregistré.": {
+    "fr": "Appel enregistré.",
+    "en": "Roll call saved.",
+    "ar": "تم تسجيل النداء."
+  },
+  "Argent de poche": {
+    "fr": "Argent de poche",
+    "en": "Pocket money",
+    "ar": "مصروف الجيب"
+  },
+  "Argent de poche gardé": {
+    "fr": "Argent de poche gardé",
+    "en": "Pocket money held",
+    "ar": "مصروف الجيب المحفوظ"
+  },
+  "Aucun argent en garde.": {
+    "fr": "Aucun argent en garde.",
+    "en": "No money held.",
+    "ar": "لا يوجد مال محفوظ."
+  },
+  "Aucun interne.": {
+    "fr": "Aucun interne.",
+    "en": "No boarders.",
+    "ar": "لا يوجد تلاميذ داخليون."
+  },
+  "Aucun passage enregistré.": {
+    "fr": "Aucun passage enregistré.",
+    "en": "No visit recorded.",
+    "ar": "لم يُسجَّل أي تردد."
+  },
+  "Aucune chambre. Créez la première ci-dessus.": {
+    "fr": "Aucune chambre. Créez la première ci-dessus.",
+    "en": "No rooms. Create the first one above.",
+    "ar": "لا توجد غرف. أنشئ الغرفة الأولى أعلاه."
+  },
+  "Aucune chambre. La direction doit créer les chambres.": {
+    "fr": "Aucune chambre. La direction doit créer les chambres.",
+    "en": "No rooms. The management must create the rooms.",
+    "ar": "لا توجد غرف. على الإدارة إنشاء الغرف."
+  },
+  "Aucune opération.": {
+    "fr": "Aucune opération.",
+    "en": "No transactions.",
+    "ar": "لا توجد عمليات."
+  },
+  "Aucune sortie.": {
+    "fr": "Aucune sortie.",
+    "en": "No leaves.",
+    "ar": "لا توجد خرجات."
+  },
+  "Aucune visite.": {
+    "fr": "Aucune visite.",
+    "en": "No visits.",
+    "ar": "لا توجد زيارات."
+  },
+  "Bâtiment": {
+    "fr": "Bâtiment",
+    "en": "Building",
+    "ar": "المبنى"
+  },
+  "Chambre créée.": {
+    "fr": "Chambre créée.",
+    "en": "Room created.",
+    "ar": "تم إنشاء الغرفة."
+  },
+  "Chambres et lits": {
+    "fr": "Chambres et lits",
+    "en": "Rooms and beds",
+    "ar": "الغرف والأسرّة"
+  },
+  "Choisir un élève…": {
+    "fr": "Choisir un élève…",
+    "en": "Choose a pupil…",
+    "ar": "اختر تلميذًا…"
+  },
+  "Cocher interne": {
+    "fr": "Cocher interne",
+    "en": "Mark as boarder",
+    "ar": "تحديد كداخلي"
+  },
+  "Cocher les internes": {
+    "fr": "Cocher les internes",
+    "en": "Mark boarders",
+    "ar": "تحديد التلاميذ الداخليين"
+  },
+  "Cocher {0} élève(s) comme interne(s) ? Leurs factures ne changent pas.": {
+    "fr": "Cocher {0} élève(s) comme interne(s) ? Leurs factures ne changent pas.",
+    "en": "Mark {0} pupil(s) as boarder(s)? Their invoices do not change.",
+    "ar": "تحديد {0} تلميذ(ة) كداخليين؟ لن تتغير فواتيرهم."
+  },
+  "Compte d’un interne": {
+    "fr": "Compte d’un interne",
+    "en": "Boarder's account",
+    "ar": "حساب تلميذ داخلي"
+  },
+  "Contact": {
+    "fr": "Contact",
+    "en": "Contact",
+    "ar": "جهة الاتصال"
+  },
+  "Date et heure": {
+    "fr": "Date et heure",
+    "en": "Date and time",
+    "ar": "التاريخ والساعة"
+  },
+  "Dernières visites": {
+    "fr": "Dernières visites",
+    "en": "Latest visits",
+    "ar": "آخر الزيارات"
+  },
+  "Dossier santé :": {
+    "fr": "Dossier santé :",
+    "en": "Health record:",
+    "ar": "الملف الصحي:"
+  },
+  "Déposé par…": {
+    "fr": "Déposé par…",
+    "en": "Deposited by…",
+    "ar": "أودعه…"
+  },
+  "Dépôt": {
+    "fr": "Dépôt",
+    "en": "Deposit",
+    "ar": "إيداع"
+  },
+  "Dépôt enregistré.": {
+    "fr": "Dépôt enregistré.",
+    "en": "Deposit recorded.",
+    "ar": "تم تسجيل الإيداع."
+  },
+  "Désélectionner les résultats": {
+    "fr": "Désélectionner les résultats",
+    "en": "Deselect results",
+    "ar": "إلغاء تحديد النتائج"
+  },
+  "En sortie": {
+    "fr": "En sortie",
+    "en": "On leave",
+    "ar": "في خرجة"
+  },
+  "En sortie · retour {0}": {
+    "fr": "En sortie · retour {0}",
+    "en": "On leave · back {0}",
+    "ar": "في خرجة · العودة {0}"
+  },
+  "Enregistrer la visite": {
+    "fr": "Enregistrer la visite",
+    "en": "Save the visit",
+    "ar": "تسجيل الزيارة"
+  },
+  "Enregistrer l’appel": {
+    "fr": "Enregistrer l’appel",
+    "en": "Save the roll call",
+    "ar": "تسجيل النداء"
+  },
+  "Externe": {
+    "fr": "Externe",
+    "en": "Day pupil",
+    "ar": "خارجي"
+  },
+  "Externes seulement": {
+    "fr": "Externes seulement",
+    "en": "Day pupils only",
+    "ar": "الخارجيون فقط"
+  },
+  "Familiale": {
+    "fr": "Familiale",
+    "en": "Family",
+    "ar": "عائلية"
+  },
+  "Impossible de charger les internes.": {
+    "fr": "Impossible de charger les internes.",
+    "en": "Unable to load the boarders.",
+    "ar": "تعذر تحميل التلاميذ الداخليين."
+  },
+  "Infirmerie aujourd’hui": {
+    "fr": "Infirmerie aujourd’hui",
+    "en": "Infirmary today",
+    "ar": "المصحة اليوم"
+  },
+  "Interne": {
+    "fr": "Interne",
+    "en": "Boarder",
+    "ar": "داخلي"
+  },
+  "Internes": {
+    "fr": "Internes",
+    "en": "Boarders",
+    "ar": "الداخليون"
+  },
+  "Internes et externes": {
+    "fr": "Internes et externes",
+    "en": "Boarders and day pupils",
+    "ar": "الداخليون والخارجيون"
+  },
+  "Internes seulement": {
+    "fr": "Internes seulement",
+    "en": "Boarders only",
+    "ar": "الداخليون فقط"
+  },
+  "Les internes sont les élèves cochés « interne » par la direction et inscrits cette année ({0} élève(s)). Cocher un élève ne change aucun tarif.": {
+    "fr": "Les internes sont les élèves cochés « interne » par la direction et inscrits cette année ({0} élève(s)). Cocher un élève ne change aucun tarif.",
+    "en": "Boarders are the pupils marked \"boarder\" by the management and enrolled this year ({0} pupil(s)). Marking a pupil changes no fee.",
+    "ar": "التلاميذ الداخليون هم المحددون «داخلي» من طرف الإدارة والمسجلون هذه السنة ({0} تلميذ). تحديد تلميذ لا يغيّر أي تعريفة."
+  },
+  "Lien avec l’élève": {
+    "fr": "Lien avec l’élève",
+    "en": "Relationship to the pupil",
+    "ar": "صلة القرابة بالتلميذ"
+  },
+  "Liste des internes": {
+    "fr": "Liste des internes",
+    "en": "List of boarders",
+    "ar": "قائمة التلاميذ الداخليين"
+  },
+  "Lit": {
+    "fr": "Lit",
+    "en": "Bed",
+    "ar": "السرير"
+  },
+  "Lit {0}": {
+    "fr": "Lit {0}",
+    "en": "Bed {0}",
+    "ar": "سرير {0}"
+  },
+  "Lits libres": {
+    "fr": "Lits libres",
+    "en": "Free beds",
+    "ar": "الأسرّة الشاغرة"
+  },
+  "L’argent de poche est tenu à part : il n’entre ni dans les paiements de l’école, ni dans la caisse. Une erreur se corrige par une annulation motivée ; l’historique reste visible.": {
+    "fr": "L’argent de poche est tenu à part : il n’entre ni dans les paiements de l’école, ni dans la caisse. Une erreur se corrige par une annulation motivée ; l’historique reste visible.",
+    "en": "Pocket money is kept separately: it is never part of school payments or the cash desk. A mistake is corrected by a cancellation with a reason; the history stays visible.",
+    "ar": "يُمسك مصروف الجيب على حدة: لا يدخل في مدفوعات المدرسة ولا في الصندوق. يُصحَّح الخطأ بإلغاء مُعلَّل، ويبقى السجل ظاهرًا."
+  },
+  "Malade": {
+    "fr": "Malade",
+    "en": "Sick",
+    "ar": "مريض"
+  },
+  "Motif (achat, sortie…)": {
+    "fr": "Motif (achat, sortie…)",
+    "en": "Reason (purchase, outing…)",
+    "ar": "السبب (شراء، خرجة…)"
+  },
+  "Motif (fièvre, blessure…)": {
+    "fr": "Motif (fièvre, blessure…)",
+    "en": "Reason (fever, injury…)",
+    "ar": "السبب (حمى، إصابة…)"
+  },
+  "Motif de l’annulation (5 caractères au moins) :": {
+    "fr": "Motif de l’annulation (5 caractères au moins) :",
+    "en": "Reason for the cancellation (at least 5 characters):",
+    "ar": "سبب الإلغاء (5 أحرف على الأقل):"
+  },
+  "Médicale": {
+    "fr": "Médicale",
+    "en": "Medical",
+    "ar": "طبية"
+  },
+  "Médicaments (nom, dose)": {
+    "fr": "Médicaments (nom, dose)",
+    "en": "Medicines (name, dose)",
+    "ar": "الأدوية (الاسم، الجرعة)"
+  },
+  "Nom (ex. Chambre 1)": {
+    "fr": "Nom (ex. Chambre 1)",
+    "en": "Name (e.g. Room 1)",
+    "ar": "الاسم (مثال: الغرفة 1)"
+  },
+  "Nom complet": {
+    "fr": "Nom complet",
+    "en": "Full name",
+    "ar": "الاسم الكامل"
+  },
+  "Nom du nouveau lit": {
+    "fr": "Nom du nouveau lit",
+    "en": "Name of the new bed",
+    "ar": "اسم السرير الجديد"
+  },
+  "Nom, classe, chambre…": {
+    "fr": "Nom, classe, chambre…",
+    "en": "Name, class, room…",
+    "ar": "الاسم، القسم، الغرفة…"
+  },
+  "Nom, matricule, classe…": {
+    "fr": "Nom, matricule, classe…",
+    "en": "Name, ID number, class…",
+    "ar": "الاسم، الرقم التسلسلي، القسم…"
+  },
+  "Nombre de lits": {
+    "fr": "Nombre de lits",
+    "en": "Number of beds",
+    "ar": "عدد الأسرّة"
+  },
+  "Non inscrit cette année": {
+    "fr": "Non inscrit cette année",
+    "en": "Not enrolled this year",
+    "ar": "غير مسجل هذه السنة"
+  },
+  "Noter une visite": {
+    "fr": "Noter une visite",
+    "en": "Record a visit",
+    "ar": "تسجيل زيارة"
+  },
+  "Notes (motif, autorisation…)": {
+    "fr": "Notes (motif, autorisation…)",
+    "en": "Notes (reason, permission…)",
+    "ar": "ملاحظات (السبب، الإذن…)"
+  },
+  "Nouvelle chambre": {
+    "fr": "Nouvelle chambre",
+    "en": "New room",
+    "ar": "غرفة جديدة"
+  },
+  "Nouvelle sortie": {
+    "fr": "Nouvelle sortie",
+    "en": "New leave",
+    "ar": "خرجة جديدة"
+  },
+  "Opération": {
+    "fr": "Opération",
+    "en": "Transaction",
+    "ar": "العملية"
+  },
+  "Opération annulée.": {
+    "fr": "Opération annulée.",
+    "en": "Transaction cancelled.",
+    "ar": "تم إلغاء العملية."
+  },
+  "Passage enregistré.": {
+    "fr": "Passage enregistré.",
+    "en": "Visit recorded.",
+    "ar": "تم تسجيل التردد."
+  },
+  "Passer en externe": {
+    "fr": "Passer en externe",
+    "en": "Make day pupil",
+    "ar": "تحويل إلى خارجي"
+  },
+  "Passer {0} élève(s) en externe ? Leurs lits seront libérés ; leurs factures ne changent pas.": {
+    "fr": "Passer {0} élève(s) en externe ? Leurs lits seront libérés ; leurs factures ne changent pas.",
+    "en": "Make {0} pupil(s) day pupils? Their beds will be freed; their invoices do not change.",
+    "ar": "تحويل {0} تلميذ(ة) إلى خارجيين؟ ستُخلى أسرّتهم ولن تتغير فواتيرهم."
+  },
+  "Père, mère, oncle…": {
+    "fr": "Père, mère, oncle…",
+    "en": "Father, mother, uncle…",
+    "ar": "الأب، الأم، العم…"
+  },
+  "Registre de santé": {
+    "fr": "Registre de santé",
+    "en": "Health register",
+    "ar": "سجل الصحة"
+  },
+  "Remarque": {
+    "fr": "Remarque",
+    "en": "Remark",
+    "ar": "ملاحظة"
+  },
+  "Rentré le {0}": {
+    "fr": "Rentré le {0}",
+    "en": "Back on {0}",
+    "ar": "عاد في {0}"
+  },
+  "Responsable : {0}": {
+    "fr": "Responsable : {0}",
+    "en": "In charge: {0}",
+    "ar": "المسؤول: {0}"
+  },
+  "Retour enregistré.": {
+    "fr": "Retour enregistré.",
+    "en": "Return recorded.",
+    "ar": "تم تسجيل العودة."
+  },
+  "Retour prévu": {
+    "fr": "Retour prévu",
+    "en": "Expected return",
+    "ar": "العودة المتوقعة"
+  },
+  "Retour prévu : {0}": {
+    "fr": "Retour prévu : {0}",
+    "en": "Expected return: {0}",
+    "ar": "العودة المتوقعة: {0}"
+  },
+  "Retour à l’internat": {
+    "fr": "Retour à l’internat",
+    "en": "Back at the boarding house",
+    "ar": "العودة إلى الداخلية"
+  },
+  "Retrait": {
+    "fr": "Retrait",
+    "en": "Withdrawal",
+    "ar": "سحب"
+  },
+  "Retrait enregistré.": {
+    "fr": "Retrait enregistré.",
+    "en": "Withdrawal recorded.",
+    "ar": "تم تسجيل السحب."
+  },
+  "Récupéré par": {
+    "fr": "Récupéré par",
+    "en": "Picked up by",
+    "ar": "استلمه"
+  },
+  "Régime": {
+    "fr": "Régime",
+    "en": "Regime",
+    "ar": "النظام"
+  },
+  "Sans lit": {
+    "fr": "Sans lit",
+    "en": "No bed",
+    "ar": "بدون سرير"
+  },
+  "Santé (infirmerie)": {
+    "fr": "Santé (infirmerie)",
+    "en": "Health (infirmary)",
+    "ar": "الصحة (المصحة)"
+  },
+  "Seulement en cours": {
+    "fr": "Seulement en cours",
+    "en": "Ongoing only",
+    "ar": "الجارية فقط"
+  },
+  "Seuls les élèves inscrits cette année peuvent être cochés internes. Les tarifs et les factures ne changent pas.": {
+    "fr": "Seuls les élèves inscrits cette année peuvent être cochés internes. Les tarifs et les factures ne changent pas.",
+    "en": "Only pupils enrolled this year can be marked as boarders. Fees and invoices do not change.",
+    "ar": "لا يمكن تحديد التلميذ كداخلي إلا إذا كان مسجلًا هذه السنة. التعريفات والفواتير لا تتغير."
+  },
+  "Solde disponible :": {
+    "fr": "Solde disponible :",
+    "en": "Available balance:",
+    "ar": "الرصيد المتاح:"
+  },
+  "Soldes en garde": {
+    "fr": "Soldes en garde",
+    "en": "Balances held",
+    "ar": "الأرصدة المحفوظة"
+  },
+  "Sortie enregistrée.": {
+    "fr": "Sortie enregistrée.",
+    "en": "Leave recorded.",
+    "ar": "تم تسجيل الخرجة."
+  },
+  "Sorties et visites": {
+    "fr": "Sorties et visites",
+    "en": "Leaves and visits",
+    "ar": "الخرجات والزيارات"
+  },
+  "Supprimer la chambre": {
+    "fr": "Supprimer la chambre",
+    "en": "Delete the room",
+    "ar": "حذف الغرفة"
+  },
+  "Supprimer le lit": {
+    "fr": "Supprimer le lit",
+    "en": "Delete the bed",
+    "ar": "حذف السرير"
+  },
+  "Supprimer {0} ?": {
+    "fr": "Supprimer {0} ?",
+    "en": "Delete {0}?",
+    "ar": "حذف {0}؟"
+  },
+  "Surveillant(e) responsable": {
+    "fr": "Surveillant(e) responsable",
+    "en": "Supervisor in charge",
+    "ar": "المشرف(ة) المسؤول(ة)"
+  },
+  "Sélectionner tous les résultats": {
+    "fr": "Sélectionner tous les résultats",
+    "en": "Select all results",
+    "ar": "تحديد كل النتائج"
+  },
+  "Tous les autres présents": {
+    "fr": "Tous les autres présents",
+    "en": "All others present",
+    "ar": "الباقون حاضرون"
+  },
+  "Tout sélectionner": {
+    "fr": "Tout sélectionner",
+    "en": "Select all",
+    "ar": "تحديد الكل"
+  },
+  "Toutes les sorties": {
+    "fr": "Toutes les sorties",
+    "en": "All leaves",
+    "ar": "كل الخرجات"
+  },
+  "Urgence": {
+    "fr": "Urgence",
+    "en": "Emergency",
+    "ar": "الطوارئ"
+  },
+  "Vacances": {
+    "fr": "Vacances",
+    "en": "Holidays",
+    "ar": "العطلة"
+  },
+  "Visite enregistrée.": {
+    "fr": "Visite enregistrée.",
+    "en": "Visit recorded.",
+    "ar": "تم تسجيل الزيارة."
+  },
+  "Visiteur": {
+    "fr": "Visiteur",
+    "en": "Visitor",
+    "ar": "الزائر"
+  },
+  "Week-end": {
+    "fr": "Week-end",
+    "en": "Weekend",
+    "ar": "نهاية الأسبوع"
+  },
+  "aucun retard": {
+    "fr": "aucun retard",
+    "en": "no late returns",
+    "ar": "لا تأخير"
+  },
+  "en retard": {
+    "fr": "en retard",
+    "en": "late",
+    "ar": "متأخر"
+  },
+  "passage(s)": {
+    "fr": "passage(s)",
+    "en": "visit(s)",
+    "ar": "تردد"
+  },
+  "pointé par {0}": {
+    "fr": "pointé par {0}",
+    "en": "checked by {0}",
+    "ar": "سجّله {0}"
+  },
+  "pour tous les internes": {
+    "fr": "pour tous les internes",
+    "en": "for all boarders",
+    "ar": "لكل التلاميذ الداخليين"
+  },
+  "présents · {0} absent(s)": {
+    "fr": "présents · {0} absent(s)",
+    "en": "present · {0} absent",
+    "ar": "حاضرون · {0} غائب"
+  },
+  "{0} affiché(s)": {
+    "fr": "{0} affiché(s)",
+    "en": "{0} shown",
+    "ar": "{0} معروض"
+  },
+  "{0} garçons · {1} filles": {
+    "fr": "{0} garçons · {1} filles",
+    "en": "{0} boys · {1} girls",
+    "ar": "{0} ذكور · {1} إناث"
+  },
+  "{0} interne(s) sans lit :": {
+    "fr": "{0} interne(s) sans lit :",
+    "en": "{0} boarder(s) without a bed:",
+    "ar": "{0} تلميذ داخلي بدون سرير:"
+  },
+  "{0} interne(s) · {1} externe(s)": {
+    "fr": "{0} interne(s) · {1} externe(s)",
+    "en": "{0} boarder(s) · {1} day pupil(s)",
+    "ar": "{0} داخلي · {1} خارجي"
+  },
+  "{0} libre(s)/{1}": {
+    "fr": "{0} libre(s)/{1}",
+    "en": "{0} free/{1}",
+    "ar": "{0} شاغر/{1}"
+  },
+  "{0} non pointé(s)": {
+    "fr": "{0} non pointé(s)",
+    "en": "{0} not checked",
+    "ar": "{0} غير مسجل"
+  },
+  "{0} occupés sur {1}": {
+    "fr": "{0} occupés sur {1}",
+    "en": "{0} taken out of {1}",
+    "ar": "{0} مشغول من {1}"
+  },
+  "{0} retour(s) en retard": {
+    "fr": "{0} retour(s) en retard",
+    "en": "{0} late return(s)",
+    "ar": "{0} عودة متأخرة"
+  },
+  "{0} sélectionné(s)": {
+    "fr": "{0} sélectionné(s)",
+    "en": "{0} selected",
+    "ar": "{0} محدد"
+  },
+  "{0} · parti le {1} avec {2}": {
+    "fr": "{0} · parti le {1} avec {2}",
+    "en": "{0} · left on {1} with {2}",
+    "ar": "{0} · خرج في {1} مع {2}"
+  },
+  "À l’internat": {
+    "fr": "À l’internat",
+    "en": "At the boarding house",
+    "ar": "في الداخلية"
+  },
+  "Élève interne": {
+    "fr": "Élève interne",
+    "en": "Boarder",
+    "ar": "التلميذ الداخلي"
+  },
+  "Élèves actuellement en sortie": {
+    "fr": "Élèves actuellement en sortie",
+    "en": "Pupils currently on leave",
+    "ar": "التلاميذ في خرجة حاليًا"
+  },
+  "Élèves cochés comme internes.": {
+    "fr": "Élèves cochés comme internes.",
+    "en": "Pupils marked as boarders.",
+    "ar": "تم تحديد التلاميذ كداخليين."
+  },
+  "Élèves passés en externe.": {
+    "fr": "Élèves passés en externe.",
+    "en": "Pupils made day pupils.",
+    "ar": "تم تحويل التلاميذ إلى خارجيين."
+  },
+  "— Lit libre —": {
+    "fr": "— Lit libre —",
+    "en": "— Free bed —",
+    "ar": "— سرير شاغر —"
   }
 }
