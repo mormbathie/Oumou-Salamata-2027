@@ -34,13 +34,17 @@ const ADMIN_LABELS: Record<string, string> = {
   STAFF_DOOR_CONFIGURED: 'Badge de la porte du personnel modifié', SUPPLY_ARTICLE_CREATE: 'Article de fournitures créé', SUPPLY_ARTICLE_UPDATE: 'Article de fournitures modifié',
   INVOICE_PERIOD_CONFIRMED: 'Mois d’une facture confirmé', CLASS_TEACHERS_CHANGED: 'Professeurs d’une classe modifiés',
   RECEIPT_STAMP_SAVED: 'Cachet et signature des reçus modifiés',
+  CASHBOOK_ENTRY_CREATED: 'Dépense ou entrée enregistrée', CASHBOOK_ENTRY_UPDATED: 'Dépense ou entrée corrigée', CASHBOOK_ENTRY_CANCELLED: 'Dépense ou entrée annulée',
+  CASHBOOK_CATEGORY_CREATED: 'Catégorie de dépenses créée', CASHBOOK_CATEGORY_UPDATED: 'Catégorie de dépenses modifiée',
 };
 const ADMIN_LINKS: Record<string, string> = {
   FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
   ACADEMIC_YEAR_ACTIVATED: '/academic-transition', STAFF_DOOR_CONFIGURED: '/staff-attendance', SUPPLY_ARTICLE_CREATE: '/supplies', SUPPLY_ARTICLE_UPDATE: '/supplies',
   INVOICE_PERIOD_CONFIRMED: '/finances', CLASS_TEACHERS_CHANGED: '/classes', RECEIPT_STAMP_SAVED: '/school-information',
+  CASHBOOK_ENTRY_CREATED: '/cashbook', CASHBOOK_ENTRY_UPDATED: '/cashbook', CASHBOOK_ENTRY_CANCELLED: '/cashbook', CASHBOOK_CATEGORY_CREATED: '/cashbook', CASHBOOK_CATEGORY_UPDATED: '/cashbook',
 };
-const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances' };
+const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances',
+  CASHBOOK_ENTRY_CREATED: 'finances', CASHBOOK_ENTRY_UPDATED: 'finances', CASHBOOK_ENTRY_CANCELLED: 'finances', CASHBOOK_CATEGORY_CREATED: 'finances', CASHBOOK_CATEGORY_UPDATED: 'finances' };
 // Account and sign-in matters: the administrators only.
 const SECURITY: Record<string, string> = {
   USER_SESSIONS_REVOKED: 'Sessions d’un utilisateur fermées', USERNAME_SENT: 'Identifiant envoyé par e-mail', ACCOUNT_PIN_SET: 'Code de verrouillage choisi',

@@ -754,3 +754,44 @@ model WhatsAppMessageLog {
   @@index([referenceId])
   @@index([studentId, openedAt])
 }
+
+// Cash book: the school's expenses and other money in or out that is not a family payment. A separate
+// register: it never touches payments, cash days or cash closings.
+model CashbookCategory {
+  id        String          @id @default(uuid())
+  name      String
+  direction String // OUT (expense) or IN (income)
+  fields    String          @default("[]") // JSON: [{ key, label, type: text|number|date|select, required, options[] }]
+  archived  Boolean         @default(false)
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  entries   CashbookEntry[]
+}
+
+model CashbookEntry {
+  id                 String           @id @default(uuid())
+  number             String           @unique // DEP-2026-XXXXXX or ENT-2026-XXXXXX
+  categoryId         String
+  category           CashbookCategory @relation(fields: [categoryId], references: [id])
+  direction          String // copied from the category at entry time
+  amount             Int
+  date               DateTime
+  label              String
+  paymentMethod      String // CASH, WAVE, ORANGE_MONEY, BANK, CHECK, OTHER
+  details            String           @default("[]") // JSON snapshot [{ key, label, value }] of the category fields
+  createdById        String
+  createdByName      String
+  createdByRole      String
+  createdAt          DateTime         @default(now())
+  cancelledAt        DateTime?
+  cancellationReason String?
+  cancelledByName    String?
+  // Last correction (the previous values are kept in BusinessAudit, action CASHBOOK_ENTRY_UPDATED).
+  editedAt           DateTime?
+  editedByName       String?
+  editCount          Int              @default(0)
+
+  @@index([date])
+  @@index([categoryId])
+}

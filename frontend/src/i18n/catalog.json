@@ -8563,5 +8563,395 @@
     "fr": "Ce paiement est annulé : il ne peut plus servir de justificatif.",
     "en": "This payment is cancelled: it can no longer be used as proof.",
     "ar": "هذا الدفع ملغى: لم يعد صالحًا كإثبات."
+  },
+  "15 champs au maximum par catégorie.": {
+    "fr": "15 champs au maximum par catégorie.",
+    "en": "15 fields at most per category.",
+    "ar": "15 حقلًا كحد أقصى لكل فئة."
+  },
+  "Afficher les opérations annulées": {
+    "fr": "Afficher les opérations annulées",
+    "en": "Show cancelled entries",
+    "ar": "عرض العمليات الملغاة"
+  },
+  "Ajouter un champ": {
+    "fr": "Ajouter un champ",
+    "en": "Add a field",
+    "ar": "إضافة حقل"
+  },
+  "Annuler cette opération": {
+    "fr": "Annuler cette opération",
+    "en": "Cancel this entry",
+    "ar": "إلغاء هذه العملية"
+  },
+  "Annuler l’opération {0} ({1}) ?\nElle restera visible mais ne comptera plus dans les totaux.\n\nMotif :": {
+    "fr": "Annuler l’opération {0} ({1}) ?\nElle restera visible mais ne comptera plus dans les totaux.\n\nMotif :",
+    "en": "Cancel entry {0} ({1})?\nIt will stay visible but no longer count in the totals.\n\nReason:",
+    "ar": "إلغاء العملية {0} ({1})؟\nستبقى ظاهرة لكنها لن تُحتسب في المجاميع.\n\nالسبب:"
+  },
+  "Annulée le {0} par {1}": {
+    "fr": "Annulée le {0} par {1}",
+    "en": "Cancelled on {0} by {1}",
+    "ar": "أُلغيت في {0} من طرف {1}"
+  },
+  "Archiver": {
+    "fr": "Archiver",
+    "en": "Archive",
+    "ar": "أرشفة"
+  },
+  "Au": {
+    "fr": "Au",
+    "en": "To",
+    "ar": "إلى"
+  },
+  "Aucun champ": {
+    "fr": "Aucun champ",
+    "en": "No field",
+    "ar": "لا يوجد حقل"
+  },
+  "Aucune catégorie active de ce type. Un administrateur ou le directeur peut en créer dans « Catégories et champs ».": {
+    "fr": "Aucune catégorie active de ce type. Un administrateur ou le directeur peut en créer dans « Catégories et champs ».",
+    "en": "No active category of this kind. An administrator or the director can create one in “Categories and fields”.",
+    "ar": "لا توجد فئة نشطة من هذا النوع. يمكن للمسؤول أو المدير إنشاؤها في « الفئات والحقول »."
+  },
+  "Aucune modification.": {
+    "fr": "Aucune modification.",
+    "en": "No change.",
+    "ar": "لا يوجد أي تعديل."
+  },
+  "Aucune opération sur cette période.": {
+    "fr": "Aucune opération sur cette période.",
+    "en": "No entry for this period.",
+    "ar": "لا توجد عمليات في هذه الفترة."
+  },
+  "Autre": {
+    "fr": "Autre",
+    "en": "Other",
+    "ar": "أخرى"
+  },
+  "Catégorie *": {
+    "fr": "Catégorie *",
+    "en": "Category *",
+    "ar": "الفئة *"
+  },
+  "Catégorie introuvable.": {
+    "fr": "Catégorie introuvable.",
+    "en": "Category not found.",
+    "ar": "الفئة غير موجودة."
+  },
+  "Catégories et champs": {
+    "fr": "Catégories et champs",
+    "en": "Categories and fields",
+    "ar": "الفئات والحقول"
+  },
+  "Catégories et champs de formulaire": {
+    "fr": "Catégories et champs de formulaire",
+    "en": "Categories and form fields",
+    "ar": "الفئات وحقول الاستمارة"
+  },
+  "Ce mois": {
+    "fr": "Ce mois",
+    "en": "This month",
+    "ar": "هذا الشهر"
+  },
+  "Ce qu’on demande à chaque saisie dans cette catégorie pour expliquer l’opération (ex. « Employé », « N° de facture »). Modifier un champ ne change pas les opérations déjà enregistrées.": {
+    "fr": "Ce qu’on demande à chaque saisie dans cette catégorie pour expliquer l’opération (ex. « Employé », « N° de facture »). Modifier un champ ne change pas les opérations déjà enregistrées.",
+    "en": "What is asked at each entry in this category to explain it (e.g. “Employee”, “Invoice no.”). Changing a field does not alter entries already recorded.",
+    "ar": "ما يُطلب عند كل إدخال في هذه الفئة لشرح العملية (مثل « الموظف »، « رقم الفاتورة »). تعديل حقل لا يغيّر العمليات المسجلة سابقًا."
+  },
+  "Cette opération est déjà annulée.": {
+    "fr": "Cette opération est déjà annulée.",
+    "en": "This entry is already cancelled.",
+    "ar": "هذه العملية ملغاة مسبقًا."
+  },
+  "Cette opération vient d’être annulée. Actualisez la liste.": {
+    "fr": "Cette opération vient d’être annulée. Actualisez la liste.",
+    "en": "This entry has just been cancelled. Refresh the list.",
+    "ar": "أُلغيت هذه العملية للتو. حدّث القائمة."
+  },
+  "Champs du formulaire": {
+    "fr": "Champs du formulaire",
+    "en": "Form fields",
+    "ar": "حقول الاستمارة"
+  },
+  "Choisissez une catégorie active.": {
+    "fr": "Choisissez une catégorie active.",
+    "en": "Choose an active category.",
+    "ar": "اختر فئة نشطة."
+  },
+  "Choix séparés par des virgules : Caisse, Banque, Directrice": {
+    "fr": "Choix séparés par des virgules : Caisse, Banque, Directrice",
+    "en": "Choices separated by commas: Cash desk, Bank, Director",
+    "ar": "خيارات مفصولة بفواصل: الصندوق، البنك، المديرة"
+  },
+  "Date *": {
+    "fr": "Date *",
+    "en": "Date *",
+    "ar": "التاريخ *"
+  },
+  "Du": {
+    "fr": "Du",
+    "en": "From",
+    "ar": "من"
+  },
+  "Dépense": {
+    "fr": "Dépense",
+    "en": "Expense",
+    "ar": "مصروف"
+  },
+  "Dépenses": {
+    "fr": "Dépenses",
+    "en": "Expenses",
+    "ar": "المصاريف"
+  },
+  "Dépenses et autres mouvements": {
+    "fr": "Dépenses et autres mouvements",
+    "en": "Expenses and other movements",
+    "ar": "المصاريف والحركات الأخرى"
+  },
+  "Dépenses et entrées": {
+    "fr": "Dépenses et entrées",
+    "en": "Expenses and income",
+    "ar": "المصاريف والمداخيل"
+  },
+  "Enregistrer la catégorie": {
+    "fr": "Enregistrer la catégorie",
+    "en": "Save the category",
+    "ar": "حفظ الفئة"
+  },
+  "Enregistrer la modification": {
+    "fr": "Enregistrer la modification",
+    "en": "Save the change",
+    "ar": "حفظ التعديل"
+  },
+  "Entrée": {
+    "fr": "Entrée",
+    "en": "Income",
+    "ar": "مدخول"
+  },
+  "Entrées": {
+    "fr": "Entrées",
+    "en": "Income",
+    "ar": "المداخيل"
+  },
+  "Ex. Salaires et primes": {
+    "fr": "Ex. Salaires et primes",
+    "en": "E.g. Salaries and bonuses",
+    "ar": "مثال: الرواتب والمكافآت"
+  },
+  "Filtre invalide.": {
+    "fr": "Filtre invalide.",
+    "en": "Invalid filter.",
+    "ar": "مرشّح غير صالح."
+  },
+  "Indiquez le motif de l’annulation.": {
+    "fr": "Indiquez le motif de l’annulation.",
+    "en": "Give the reason for the cancellation.",
+    "ar": "اذكر سبب الإلغاء."
+  },
+  "Indiquez s’il s’agit d’une dépense ou d’une entrée.": {
+    "fr": "Indiquez s’il s’agit d’une dépense ou d’une entrée.",
+    "en": "Say whether it is an expense or income.",
+    "ar": "حدّد هل هو مصروف أم مدخول."
+  },
+  "La date ne peut pas être dans le futur.": {
+    "fr": "La date ne peut pas être dans le futur.",
+    "en": "The date cannot be in the future.",
+    "ar": "لا يمكن أن يكون التاريخ في المستقبل."
+  },
+  "La modification est enregistrée à votre nom ; les anciennes valeurs restent dans l’historique.": {
+    "fr": "La modification est enregistrée à votre nom ; les anciennes valeurs restent dans l’historique.",
+    "en": "The change is recorded in your name; the old values stay in the history.",
+    "ar": "يُسجَّل التعديل باسمك؛ وتبقى القيم القديمة في السجل."
+  },
+  "Les champs doivent être une liste.": {
+    "fr": "Les champs doivent être une liste.",
+    "en": "Fields must be a list.",
+    "ar": "يجب أن تكون الحقول قائمة."
+  },
+  "Libellé trop long (200 caractères au maximum).": {
+    "fr": "Libellé trop long (200 caractères au maximum).",
+    "en": "Label too long (200 characters at most).",
+    "ar": "الوصف طويل جدًا (200 حرف كحد أقصى)."
+  },
+  "Libellé, n°, saisi par…": {
+    "fr": "Libellé, n°, saisi par…",
+    "en": "Label, no., entered by…",
+    "ar": "الوصف، الرقم، أدخله…"
+  },
+  "Liste de choix": {
+    "fr": "Liste de choix",
+    "en": "Choice list",
+    "ar": "قائمة اختيارات"
+  },
+  "Modifier cette opération": {
+    "fr": "Modifier cette opération",
+    "en": "Edit this entry",
+    "ar": "تعديل هذه العملية"
+  },
+  "Modifiée le {0} par {1}": {
+    "fr": "Modifiée le {0} par {1}",
+    "en": "Edited on {0} by {1}",
+    "ar": "عُدّلت في {0} من طرف {1}"
+  },
+  "Modifiée {0} fois, la dernière fois le {1} par {2}": {
+    "fr": "Modifiée {0} fois, la dernière fois le {1} par {2}",
+    "en": "Edited {0} times, last on {1} by {2}",
+    "ar": "عُدّلت {0} مرات، آخرها في {1} من طرف {2}"
+  },
+  "Mois précédent": {
+    "fr": "Mois précédent",
+    "en": "Previous month",
+    "ar": "الشهر السابق"
+  },
+  "Montant (F CFA) *": {
+    "fr": "Montant (F CFA) *",
+    "en": "Amount (F CFA) *",
+    "ar": "المبلغ (فرنك) *"
+  },
+  "Montant invalide (nombre entier de F CFA).": {
+    "fr": "Montant invalide (nombre entier de F CFA).",
+    "en": "Invalid amount (whole number of F CFA).",
+    "ar": "مبلغ غير صالح (عدد صحيح بالفرنك)."
+  },
+  "Nom de catégorie obligatoire (60 caractères au maximum).": {
+    "fr": "Nom de catégorie obligatoire (60 caractères au maximum).",
+    "en": "Category name required (60 characters at most).",
+    "ar": "اسم الفئة إلزامي (60 حرفًا كحد أقصى)."
+  },
+  "Nom de la catégorie *": {
+    "fr": "Nom de la catégorie *",
+    "en": "Category name *",
+    "ar": "اسم الفئة *"
+  },
+  "Nom du champ": {
+    "fr": "Nom du champ",
+    "en": "Field name",
+    "ar": "اسم الحقل"
+  },
+  "Nombre": {
+    "fr": "Nombre",
+    "en": "Number",
+    "ar": "عدد"
+  },
+  "Nouvelle catégorie": {
+    "fr": "Nouvelle catégorie",
+    "en": "New category",
+    "ar": "فئة جديدة"
+  },
+  "Nouvelle dépense": {
+    "fr": "Nouvelle dépense",
+    "en": "New expense",
+    "ar": "مصروف جديد"
+  },
+  "Nouvelle entrée": {
+    "fr": "Nouvelle entrée",
+    "en": "New income",
+    "ar": "مدخول جديد"
+  },
+  "Nouvelle entrée d’argent": {
+    "fr": "Nouvelle entrée d’argent",
+    "en": "New money income",
+    "ar": "مدخول مالي جديد"
+  },
+  "Obligatoire": {
+    "fr": "Obligatoire",
+    "en": "Required",
+    "ar": "إلزامي"
+  },
+  "Opération introuvable.": {
+    "fr": "Opération introuvable.",
+    "en": "Entry not found.",
+    "ar": "العملية غير موجودة."
+  },
+  "Opérations": {
+    "fr": "Opérations",
+    "en": "Entries",
+    "ar": "العمليات"
+  },
+  "Par catégorie": {
+    "fr": "Par catégorie",
+    "en": "By category",
+    "ar": "حسب الفئة"
+  },
+  "Précisions": {
+    "fr": "Précisions",
+    "en": "Details",
+    "ar": "تفاصيل"
+  },
+  "Période invalide.": {
+    "fr": "Période invalide.",
+    "en": "Invalid period.",
+    "ar": "فترة غير صالحة."
+  },
+  "Période…": {
+    "fr": "Période…",
+    "en": "Period…",
+    "ar": "فترة…"
+  },
+  "Recherche": {
+    "fr": "Recherche",
+    "en": "Search",
+    "ar": "بحث"
+  },
+  "Réactiver": {
+    "fr": "Réactiver",
+    "en": "Reactivate",
+    "ar": "إعادة التفعيل"
+  },
+  "Solde": {
+    "fr": "Solde",
+    "en": "Balance",
+    "ar": "الرصيد"
+  },
+  "Supprimer le champ": {
+    "fr": "Supprimer le champ",
+    "en": "Remove the field",
+    "ar": "حذف الحقل"
+  },
+  "Texte": {
+    "fr": "Texte",
+    "en": "Text",
+    "ar": "نص"
+  },
+  "Tout": {
+    "fr": "Tout",
+    "en": "All",
+    "ar": "الكل"
+  },
+  "Tout l’argent qui sort (salaires, achats, factures…) ou qui entre en dehors des paiements des familles (dons, ventes…). Chaque catégorie a ses propres champs pour expliquer l’opération.": {
+    "fr": "Tout l’argent qui sort (salaires, achats, factures…) ou qui entre en dehors des paiements des familles (dons, ventes…). Chaque catégorie a ses propres champs pour expliquer l’opération.",
+    "en": "All money going out (salaries, purchases, bills…) or coming in outside family payments (donations, sales…). Each category has its own fields to explain the entry.",
+    "ar": "كل الأموال الخارجة (رواتب، مشتريات، فواتير…) أو الداخلة خارج مدفوعات العائلات (تبرعات، مبيعات…). لكل فئة حقولها الخاصة لشرح العملية."
+  },
+  "Une catégorie archivée n’apparaît plus dans les nouvelles saisies ; ses opérations restent dans l’historique.": {
+    "fr": "Une catégorie archivée n’apparaît plus dans les nouvelles saisies ; ses opérations restent dans l’historique.",
+    "en": "An archived category no longer appears for new entries; its entries stay in the history.",
+    "ar": "لا تظهر الفئة المؤرشفة في الإدخالات الجديدة؛ وتبقى عملياتها في السجل."
+  },
+  "Une opération annulée ne se modifie plus.": {
+    "fr": "Une opération annulée ne se modifie plus.",
+    "en": "A cancelled entry can no longer be edited.",
+    "ar": "لا يمكن تعديل عملية ملغاة."
+  },
+  "Virement / banque": {
+    "fr": "Virement / banque",
+    "en": "Transfer / bank",
+    "ar": "تحويل / بنك"
+  },
+  "archivée": {
+    "fr": "archivée",
+    "en": "archived",
+    "ar": "مؤرشفة"
+  },
+  "saisi par {0}": {
+    "fr": "saisi par {0}",
+    "en": "entered by {0}",
+    "ar": "أدخله {0}"
+  },
+  "{0} opération(s)": {
+    "fr": "{0} opération(s)",
+    "en": "{0} entry(ies)",
+    "ar": "{0} عملية"
   }
 }

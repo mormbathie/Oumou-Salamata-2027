@@ -11,6 +11,7 @@ import { FinanceControlPage } from './pages/FinanceControlPage';
 import { ActivityPaymentsPage } from './pages/ActivityPaymentsPage';
 import { SchoolInformationPage } from './pages/SchoolInformationPage';
 import { ReceiptVerificationPage } from './pages/ReceiptVerificationPage';
+import { CashbookPage } from './pages/CashbookPage';
 import { t } from "./i18n/index";
 import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -86,6 +87,7 @@ export const App: React.FC = () => (
           <Route path="refunds" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><RefundsPage /></RequireRoles>} />
           <Route path="discounts" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DiscountsPage /></RequireRoles>} />
           <Route path="finance-control" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinanceControlPage /></RequireRoles>} />
+          <Route path="cashbook" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><CashbookPage /></RequireRoles>} />
           <Route path="registration-report" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><RegistrationReportPage /></RequireRoles>} />
           <Route path="teacher-badge" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ENSEIGNANT']}><TeacherBadgePage /></RequireRoles></RequireFeature>} />
           <Route path="finances" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinancesPage /></RequireRoles>} />
