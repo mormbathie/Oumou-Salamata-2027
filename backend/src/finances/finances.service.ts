@@ -1,5 +1,5 @@
-import { readPolicy } from '../fee-settings/fee-policy';
-import { invoiceWhere, financialTotals, receiptTotals, type InvoiceQuery } from './invoice-reporting';
+import { defaultOptions, readPolicy } from '../fee-settings/fee-policy';
+import { invoiceWhere, financialTotals, receiptTotals, monthLabel, type InvoiceQuery } from './invoice-reporting';
 import { TuitionBillingService } from './tuition-billing.service';
 import { cashDay, openCashDay } from './cash-day';
 import { schoolFees, optionTariffs } from '../school/school-options';
@@ -286,7 +286,8 @@ export class FinancesService {
 
   async createActivityInvoice(data: { studentId: string; category: string; month?: string }, actor: ActingUser) {
     const author = actorStamp(actor);
-    if (!['KIMONO', 'KARATE'].includes(data.category)) throw new BadRequestException('Catégorie invalide.');
+    if (!['KIMONO', 'KARATE', 'TRANSPORT', 'EVENING'].includes(data.category)) throw new BadRequestException('Catégorie invalide.');
+    const monthly = data.category !== 'KIMONO';
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id = ${data.studentId} FOR UPDATE`);
       const student = await tx.student.findUnique({ where: { id: data.studentId }, include: {
@@ -294,18 +295,23 @@ export class FinancesService {
       } });
       const enrollment = student?.enrollments[0];
       if (!student || !enrollment || student.status !== 'ACTIVE') throw new BadRequestException('Élève actif inscrit requis.');
-      if (['TPS', 'PS'].includes(enrollment.classroom.level)) throw new BadRequestException('Karaté et Kimono interdits en TPS et PS.');
+      if (['KIMONO', 'KARATE'].includes(data.category) && ['TPS', 'PS'].includes(enrollment.classroom.level)) throw new BadRequestException('Karaté et Kimono interdits en TPS et PS.');
       if (data.category === 'KARATE' && !student.karate) throw new BadRequestException('L’option Karaté doit être active.');
-      if (data.category === 'KARATE' && (!data.month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month))) throw new BadRequestException('Mois requis au format AAAA-MM.');
-      const billingKey = `${data.category}:${student.id}:${enrollment.academicYearId}:${data.category === 'KARATE' ? data.month : 'once'}`;
-      const prices=(await readPolicy(tx,enrollment.academicYearId))?.options || optionTariffs;
-      const amount = data.category === 'KIMONO' ? prices.kimono : prices.karateMonthly;
+      if (data.category === 'TRANSPORT' && !student.transportZone) throw new BadRequestException('Indiquez d’abord la zone de transport de l’élève dans son dossier.');
+      if (data.category === 'EVENING' && !student.eveningClasses) throw new BadRequestException('L’option Cours du soir doit être active dans le dossier de l’élève.');
+      if (monthly && (!data.month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month))) throw new BadRequestException('Mois requis au format AAAA-MM.');
+      const billingKey = `${data.category}:${student.id}:${enrollment.academicYearId}:${monthly ? data.month : 'once'}`;
+      const prices: any = { ...defaultOptions, ...optionTariffs, ...((await readPolicy(tx, enrollment.academicYearId))?.options || {}) };
+      const amount = data.category === 'KIMONO' ? prices.kimono : data.category === 'KARATE' ? prices.karateMonthly
+        : data.category === 'EVENING' ? prices.eveningMonthly : prices[`transport${student.transportZone}`];
+      if (!Number.isSafeInteger(amount) || amount <= 0) throw new BadRequestException('Tarif introuvable : vérifiez les tarifs des options.');
+      const month = monthly ? monthLabel(data.month!) : '';
+      const title = { KIMONO: 'Vente Kimono', KARATE: `Karaté ${data.month}`, TRANSPORT: `Transport ${month} (zone ${student.transportZone})`, EVENING: `Cours du soir ${month}` }[data.category as 'KIMONO'];
       // The unique key protects concurrent submissions, not only clicks in the UI.
       return tx.invoice.upsert({ where: { billingKey }, update: {}, create: {
         billingKey, category: data.category, studentId: student.id, academicYearId: enrollment.academicYearId,
         invoiceNumber: 'FAC-' + new Date().getFullYear() + '-' + randomUUID().slice(0, 12).toUpperCase(),
-        title: data.category === 'KIMONO' ? 'Vente Kimono' : `Karaté ${data.month}`,
-        type: InvoiceType.OTHER, amount, paidAmount: 0, balance: amount, dueDate: new Date(), status: InvoiceStatus.UNPAID,
+        title, type: data.category === 'TRANSPORT' ? InvoiceType.TRANSPORT : InvoiceType.OTHER, amount, paidAmount: 0, balance: amount, dueDate: new Date(), status: InvoiceStatus.UNPAID,
         createdById: author.id, createdByName: author.name, createdByRole: author.role,
       }, include: { student: true, payments: { orderBy: { paymentDate: 'desc' } } } });
     });

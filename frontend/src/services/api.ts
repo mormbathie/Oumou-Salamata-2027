@@ -229,12 +229,12 @@ export const receiptsApi = {
 };
 
 export type CashField = { key: string; label: string; type: 'text' | 'number' | 'date' | 'select'; required: boolean; options: string[] };
-export type CashCategory = { id: string; name: string; direction: 'IN' | 'OUT'; fields: CashField[]; archived: boolean; sortOrder: number; entryCount: number };
+export type CashCategory = { id: string; name: string; direction: 'IN' | 'OUT'; fields: CashField[]; archived: boolean; sortOrder: number; entryCount: number; fundKey?: string | null };
 export type CashEntry = { id: string; number: string; categoryId: string; category: { name: string }; direction: 'IN' | 'OUT'; amount: number; date: string; label: string; paymentMethod: string;
   details: { key: string; label: string; value: string }[]; createdByName: string; createdAt: string; cancelledAt: string | null; cancellationReason: string | null; cancelledByName: string | null;
-  editedAt: string | null; editedByName: string | null; editCount: number };
+  editedAt: string | null; editedByName: string | null; editCount: number; fundKey?: string | null };
 export type CashQuery = { from?: string; to?: string; categoryId?: string; direction?: string; search?: string; includeCancelled?: string };
-type CashEntryInput = { categoryId: string; amount: number; date: string; label?: string; paymentMethod: string; values: Record<string, string> };
+type CashEntryInput = { categoryId: string; amount: number; date: string; label?: string; paymentMethod: string; values: Record<string, string>; fundKey?: string | null };
 
 /** Expenses and other money in or out (a register apart from family payments and cash closings). */
 // Data kept elsewhere (Excel lists, another software): checked line by line, imported through the school's own rules.
@@ -338,6 +338,32 @@ export const cashbookApi = {
   updateEntry: (id: string, data: CashEntryInput) => api.patch<CashEntry>(`/cashbook/entries/${id}`, data).then((r) => r.data),
   cancelEntry: (id: string, reason: string) => api.post<CashEntry>(`/cashbook/entries/${id}/cancel`, { reason }).then((r) => r.data),
   export: (params: CashQuery) => api.get('/cashbook/export', { params, responseType: 'blob' }).then((r) => r.data as Blob),
+};
+
+/** Pots of the monthly report (same keys as backend/src/monthly-report/funds.ts). */
+export const FUND_OPTIONS: { key: string; label: string }[] = [
+  { key: 'MENSUALITES', label: 'Mensualités' }, { key: 'JOURNEE_CONTINUE', label: 'Journée continue' }, { key: 'INSCRIPTIONS', label: 'Inscriptions' },
+  { key: 'HIFZ', label: 'Hifz (daara)' }, { key: 'KARATE', label: 'Karaté' }, { key: 'TRANSPORT', label: 'Transport' },
+  { key: 'COURS_DU_SOIR', label: 'Cours du soir' }, { key: 'FOURNITURES', label: 'Fournitures' }, { key: 'AUTRES', label: 'Autres' },
+];
+
+export const monthlyReportApi = {
+  meta: () => api.get('/monthly-report/meta').then((r) => r.data),
+  report: (month: string, academicYearId?: string) => api.get('/monthly-report/report', { params: { month, academicYearId } }).then((r) => r.data),
+  export: (month: string, academicYearId?: string) => api.get('/monthly-report/report/export', { params: { month, academicYearId }, responseType: 'blob' }).then((r) => r.data as Blob),
+  close: (month: string, note?: string) => api.post(`/monthly-report/report/${month}/close`, { note }).then((r) => r.data),
+  reopen: (month: string, reason: string) => api.post(`/monthly-report/report/${month}/reopen`, { reason }).then((r) => r.data),
+  grid: (params: { academicYearId?: string; classroomId?: string; kind?: string }) => api.get('/monthly-report/grid', { params }).then((r) => r.data),
+  advances: (academicYearId?: string) => api.get('/monthly-report/advances', { params: { academicYearId } }).then((r) => r.data),
+  recordAdvance: (data: { studentId: string; month: string; amount: number; paymentMethod: string; paymentDate: string; reference?: string; clientRequestId?: string }) => api.post('/monthly-report/advances', data).then((r) => r.data),
+  employees: () => api.get('/monthly-report/employees').then((r) => r.data),
+  createEmployee: (data: any) => api.post('/monthly-report/employees', data).then((r) => r.data),
+  importEmployees: (file: File, apply: boolean, startMonth: string) => { const form = new FormData(); form.append('file', file); return api.post('/monthly-report/employees/import', form, { params: { apply, startMonth } }).then((r) => r.data); },
+  updateEmployee: (id: string, data: any) => api.patch(`/monthly-report/employees/${id}`, data).then((r) => r.data),
+  addRate: (id: string, data: { fromMonth: string; amount: number; reason: string }) => api.post(`/monthly-report/employees/${id}/rates`, data).then((r) => r.data),
+  payroll: (month: string) => api.get('/monthly-report/payroll', { params: { month } }).then((r) => r.data),
+  paySalary: (data: { employeeId: string; month: string; amount: number; paidOn: string; paymentMethod: string; note?: string }) => api.post('/monthly-report/salary-payments', data).then((r) => r.data),
+  cancelSalary: (id: string, reason: string) => api.post(`/monthly-report/salary-payments/${id}/cancel`, { reason }).then((r) => r.data),
 };
 
 export const financesApi = {

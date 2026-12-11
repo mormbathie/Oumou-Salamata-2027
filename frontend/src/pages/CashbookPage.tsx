@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveReload } from '../live/LiveContext';
 import { ArrowDownCircle, ArrowUpCircle, Ban, Download, FolderCog, Pencil, Plus, Trash2, Wallet, X } from 'lucide-react';
-import { cashbookApi } from '../services/api';
+import { cashbookApi, FUND_OPTIONS } from '../services/api';
 import type { CashCategory, CashEntry, CashField, CashQuery } from '../services/api';
 import { useAuth } from '../auth/AuthContext';
 import { locale, t, translateMessage } from '../i18n';
@@ -14,6 +14,7 @@ const frDate = (value: string) => new Date(value).toLocaleDateString(locale(), {
 const input = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm';
 const button = 'inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const TYPE_LABELS: Record<CashField['type'], string> = { text: 'Texte', number: 'Nombre', date: 'Date', select: 'Liste de choix' };
+const fundName = (key?: string | null) => FUND_OPTIONS.find(fund => fund.key === key)?.label || '';
 const METHODS: Record<string, string> = { CASH: 'Espèces', WAVE: 'Wave', ORANGE_MONEY: 'Orange Money', BANK: 'Virement / banque', CHECK: 'Chèque', OTHER: 'Autre' };
 
 function periodOf(preset: string) {
@@ -124,7 +125,7 @@ export function CashbookPage() {
           <span className={`mt-0.5 rounded-full p-1.5 ${entry.direction === 'IN' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{entry.direction === 'IN' ? <ArrowDownCircle className="h-4 w-4"/> : <ArrowUpCircle className="h-4 w-4"/>}</span>
           <div className="min-w-0 flex-1">
             <p className={`font-semibold text-slate-900 ${entry.cancelledAt ? 'line-through' : ''}`}>{entry.label}</p>
-            <p className="text-xs text-slate-500">{frDate(entry.date)} · {entry.category.name} · {t(METHODS[entry.paymentMethod] || entry.paymentMethod)} · {entry.number} · {t('saisi par {0}', [entry.createdByName])}</p>
+            <p className="text-xs text-slate-500">{frDate(entry.date)} · {entry.category.name}{entry.fundKey ? ` (${t(fundName(entry.fundKey))})` : ''} · {t(METHODS[entry.paymentMethod] || entry.paymentMethod)} · {entry.number} · {t('saisi par {0}', [entry.createdByName])}</p>
             {entry.details.length > 0 && <div className="mt-1.5 flex flex-wrap gap-1">{entry.details.map(detail => <span key={detail.key} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700"><span className="text-slate-500">{detail.label} :</span> {detail.value}</span>)}</div>}
             {entry.editedAt && <p className="mt-1 text-xs text-amber-700">{(entry.editCount || 0) > 1 ? t('Modifiée {0} fois, la dernière fois le {1} par {2}', [entry.editCount, new Date(entry.editedAt).toLocaleDateString(locale()), entry.editedByName]) : t('Modifiée le {0} par {1}', [new Date(entry.editedAt).toLocaleDateString(locale()), entry.editedByName])}</p>}
             {entry.cancelledAt && <p className="mt-1 text-xs font-semibold text-rose-700">{t('Annulée le {0} par {1}', [new Date(entry.cancelledAt).toLocaleDateString(locale()), entry.cancelledByName])} — {entry.cancellationReason}</p>}
@@ -159,6 +160,7 @@ function EntryModal({ direction, categories, entry, onClose, onSaved }: { direct
   const [date, setDate] = useState(entry ? entry.date.slice(0, 10) : today());
   const [label, setLabel] = useState(entry?.label || '');
   const [paymentMethod, setPaymentMethod] = useState(entry?.paymentMethod || 'CASH');
+  const [fundKey, setFundKey] = useState(entry?.fundKey || '');
   const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries((entry?.details || []).map(detail => [detail.key, detail.value])));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -168,8 +170,8 @@ function EntryModal({ direction, categories, entry, onClose, onSaved }: { direct
   const submit = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      if (entry) await cashbookApi.updateEntry(entry.id, { categoryId, amount: amountValue, date, label, paymentMethod, values });
-      else await cashbookApi.createEntry({ categoryId, amount: amountValue, date, label, paymentMethod, values });
+      if (entry) await cashbookApi.updateEntry(entry.id, { categoryId, amount: amountValue, date, label, paymentMethod, values, fundKey: fundKey || null });
+      else await cashbookApi.createEntry({ categoryId, amount: amountValue, date, label, paymentMethod, values, fundKey: fundKey || null });
       onSaved();
     }
     catch (e: any) { setError(failure(e, 'Enregistrement impossible.')); }
@@ -192,6 +194,10 @@ function EntryModal({ direction, categories, entry, onClose, onSaved }: { direct
         </div>
         <label className="block font-medium text-slate-700">{t('Libellé')}<input value={label} onChange={e => setLabel(e.target.value)} maxLength={200} placeholder={category?.name || 'Description courte'} className={`${input} mt-1`}/></label>
         <label className="block font-medium text-slate-700">{t('Mode de paiement')}<select value={paymentMethod} onChange={e => setPaymentMethod(e.target.value)} className={`${input} mt-1`}>{Object.entries(METHODS).map(([value, text]) => <option key={value} value={value}>{t(text)}</option>)}</select></label>
+        <label className="block font-medium text-slate-700">{t('Caisse du bilan du mois')}<select value={fundKey} onChange={e => setFundKey(e.target.value)} className={`${input} mt-1`}>
+          <option value="">{t('Celle de la catégorie : {0}', [fundName(category?.fundKey) || t(direction === 'IN' ? 'Autres' : 'Mensualités')])}</option>
+          {FUND_OPTIONS.map(fund => <option key={fund.key} value={fund.key}>{t(fund.label)}</option>)}
+        </select></label>
         {category && category.fields.length > 0 && <fieldset className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
           <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{t('Précisions')} — {category.name}</legend>
           {category.fields.map(item => <label key={item.key} htmlFor={`f-${item.key}`} className="block font-medium text-slate-700">{item.label}{item.required ? ' *' : ''}{field(item)}</label>)}
@@ -210,7 +216,7 @@ const toDraft = (fields: CashField[]): DraftField[] => fields.map(field => ({ ..
 const fromDraft = (fields: DraftField[]) => fields.map(({ optionsText, ...field }) => ({ ...field, options: field.type === 'select' ? String(optionsText || '').split(',').map(option => option.trim()).filter(Boolean) : [] }));
 
 function CategoriesModal({ categories, onClose, onChanged }: { categories: CashCategory[]; onClose: () => void; onChanged: () => void }) {
-  const [editing, setEditing] = useState<{ id?: string; name: string; direction: 'IN' | 'OUT'; fields: DraftField[] } | null>(null);
+  const [editing, setEditing] = useState<{ id?: string; name: string; direction: 'IN' | 'OUT'; fields: DraftField[]; fundKey?: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const groups = useMemo(() => (['OUT', 'IN'] as const).map(direction => ({ direction, rows: categories.filter(c => c.direction === direction) })), [categories]);
@@ -219,7 +225,7 @@ function CategoriesModal({ categories, onClose, onChanged }: { categories: CashC
     if (!editing) return;
     setBusy(true); setError('');
     try {
-      const payload = { name: editing.name, fields: fromDraft(editing.fields) as CashField[] };
+      const payload = { name: editing.name, fields: fromDraft(editing.fields) as CashField[], fundKey: editing.fundKey || null };
       if (editing.id) await cashbookApi.updateCategory(editing.id, payload); else await cashbookApi.createCategory({ ...payload, direction: editing.direction });
       setEditing(null); onChanged();
     } catch (e: any) { setError(failure(e, 'Enregistrement impossible.')); }
@@ -238,6 +244,10 @@ function CategoriesModal({ categories, onClose, onChanged }: { categories: CashC
         <label className="font-medium text-slate-700">{t('Nom de la catégorie *')}<input value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} maxLength={60} className={`${input} mt-1`} placeholder={t('Ex. Salaires et primes')}/></label>
         <label className="font-medium text-slate-700">{t('Type')}<select disabled={!!editing.id} value={editing.direction} onChange={e => setEditing({ ...editing, direction: e.target.value as 'IN' | 'OUT' })} className={`${input} mt-1`}><option value="OUT">{t('Dépense')}</option><option value="IN">{t('Entrée')}</option></select></label>
       </div>
+      <label className="block font-medium text-slate-700">{t('Caisse du bilan du mois')}<select value={editing.fundKey || ''} onChange={e => setEditing({ ...editing, fundKey: e.target.value || null })} className={`${input} mt-1`}>
+        <option value="">{t(editing.direction === 'IN' ? 'Autres (par défaut)' : 'Mensualités (caisse générale, par défaut)')}</option>
+        {FUND_OPTIONS.map(fund => <option key={fund.key} value={fund.key}>{t(fund.label)}</option>)}
+      </select><span className="mt-1 block text-xs font-normal text-slate-500">{t('Le bilan du mois range les opérations de cette catégorie dans cette caisse (ex. carburant du car → Transport). Une opération peut en choisir une autre.')}</span></label>
       <div>
         <p className="font-medium text-slate-700">{t('Champs du formulaire')}</p>
         <p className="mb-2 text-xs text-slate-500">{t('Ce qu’on demande à chaque saisie dans cette catégorie pour expliquer l’opération (ex. « Employé », « N° de facture »). Modifier un champ ne change pas les opérations déjà enregistrées.')}</p>
@@ -260,8 +270,8 @@ function CategoriesModal({ categories, onClose, onChanged }: { categories: CashC
           <button type="button" onClick={() => setEditing({ name: '', direction: group.direction, fields: [] })} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"><Plus className="h-3.5 w-3.5"/>{t('Nouvelle catégorie')}</button></div>
         <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">{group.rows.map(category => <li key={category.id} className={`flex flex-wrap items-center gap-2 px-3 py-2 text-sm ${category.archived ? 'bg-slate-50 text-slate-400' : ''}`}>
           <div className="min-w-0 flex-1"><p className="font-semibold">{category.name}{category.archived && ` (${t('archivée')})`}</p>
-            <p className="text-xs text-slate-500">{category.fields.length ? category.fields.map(field => field.label + (field.required ? ' *' : '')).join(' · ') : t('Aucun champ')} · {t('{0} opération(s)', [category.entryCount])}</p></div>
-          <button type="button" onClick={() => setEditing({ id: category.id, name: category.name, direction: category.direction, fields: toDraft(category.fields) })} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t('Modifier')}</button>
+            <p className="text-xs text-slate-500">{category.fields.length ? category.fields.map(field => field.label + (field.required ? ' *' : '')).join(' · ') : t('Aucun champ')} · {t('{0} opération(s)', [category.entryCount])}{category.fundKey ? ` · ${t('Caisse : {0}', [t(fundName(category.fundKey))])}` : ''}</p></div>
+          <button type="button" onClick={() => setEditing({ id: category.id, name: category.name, direction: category.direction, fields: toDraft(category.fields), fundKey: category.fundKey })} className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">{t('Modifier')}</button>
           <button type="button" onClick={() => void toggleArchive(category)} className="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100">{t(category.archived ? 'Réactiver' : 'Archiver')}</button>
         </li>)}</ul>
       </section>)}

@@ -791,6 +791,8 @@ model CashbookCategory {
   fields    String          @default("[]") // JSON: [{ key, label, type: text|number|date|select, required, options[] }]
   archived  Boolean         @default(false)
   sortOrder Int             @default(0)
+  // Pot of the monthly report (MENSUALITES, JOURNEE_CONTINUE, KARATE…); null = the general pot for an expense, "Autres" for an income.
+  fundKey   String?
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
   entries   CashbookEntry[]
@@ -818,6 +820,8 @@ model CashbookEntry {
   editedAt           DateTime?
   editedByName       String?
   editCount          Int              @default(0)
+  // Pot of the monthly report chosen for this entry; null = the category's pot.
+  fundKey            String?
 
   @@index([date])
   @@index([categoryId])
@@ -1094,4 +1098,72 @@ model ApeEntry {
   cancelledByName    String?
 
   @@index([date])
+}
+
+// Staff paid by the school, with or without an account in the application (driver, cooks, karate coach…).
+model Employee {
+  id          String          @id @default(uuid())
+  firstName   String
+  lastName    String
+  job         String
+  phone       String?
+  // Pot of the monthly report that pays this person (MENSUALITES, JOURNEE_CONTINUE, HIFZ, KARATE, TRANSPORT…).
+  fundKey     String
+  // First and last month paid (YYYY-MM); null endMonth = still employed.
+  startMonth  String
+  endMonth    String?
+  userId      String?
+  notes       String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  rates       SalaryRate[]
+  payments    SalaryPayment[]
+}
+
+// Monthly salary from a month on: a raise is a new line, the previous ones stay.
+model SalaryRate {
+  id         String   @id @default(uuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  fromMonth  String // YYYY-MM
+  amount     Int
+  reason     String
+  actorName  String
+  createdAt  DateTime @default(now())
+
+  @@unique([employeeId, fromMonth])
+}
+
+// Money handed to an employee for a month's salary (several partial payments allowed). Each one writes its
+// own line in the cash book; a mistake is cancelled with a reason and the cash book line is cancelled with it.
+model SalaryPayment {
+  id                 String    @id @default(uuid())
+  number             String    @unique // SAL-2026-XXXXXX
+  employeeId         String
+  employee           Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  month              String // YYYY-MM: the salary month, which may differ from the payment day
+  amount             Int
+  paidOn             DateTime
+  paymentMethod      String
+  note               String?
+  cashbookEntryId    String    @unique
+  actorId            String
+  actorName          String
+  createdAt          DateTime  @default(now())
+  cancelledAt        DateTime?
+  cancellationReason String?
+  cancelledByName    String?
+
+  @@index([month])
+  @@index([employeeId, month])
+}
+
+// A month's report frozen by the direction: the figures as they were when it was closed.
+model MonthlyReportClosing {
+  month      String   @id // YYYY-MM
+  snapshot   String // JSON of the report
+  note       String?
+  actorId    String
+  actorName  String
+  createdAt  DateTime @default(now())
 }

@@ -11838,5 +11838,80 @@
     "fr": "Chiffre",
     "en": "Digit",
     "ar": "رقم"
+  },
+  "Bilan du mois": {
+    "fr": "Bilan du mois",
+    "en": "Monthly report",
+    "ar": "التقرير الشهري"
+  },
+  "Salaires": {
+    "fr": "Salaires",
+    "en": "Salaries",
+    "ar": "الرواتب"
+  },
+  "Transport : paiements mensuels": {
+    "fr": "Transport : paiements mensuels",
+    "en": "Transport: monthly payments",
+    "ar": "النقل: الدفعات الشهرية"
+  },
+  "Cours du soir : paiements mensuels": {
+    "fr": "Cours du soir : paiements mensuels",
+    "en": "Evening classes: monthly payments",
+    "ar": "الدروس المسائية: الدفعات الشهرية"
+  },
+  "Bilan": {
+    "fr": "Bilan",
+    "en": "Report",
+    "ar": "التقرير"
+  },
+  "Suivi par classe": {
+    "fr": "Suivi par classe",
+    "en": "By class",
+    "ar": "المتابعة حسب القسم"
+  },
+  "Acomptes de juin (AVJ)": {
+    "fr": "Acomptes de juin (AVJ)",
+    "en": "June down payments",
+    "ar": "دفعات يونيو المسبقة"
+  },
+  "Encaissements des familles par classe": {
+    "fr": "Encaissements des familles par classe",
+    "en": "Family payments by class",
+    "ar": "دفعات الأسر حسب القسم"
+  },
+  "Caisses": {
+    "fr": "Caisses",
+    "en": "Funds",
+    "ar": "الصناديق"
+  },
+  "Salaires du mois": {
+    "fr": "Salaires du mois",
+    "en": "Salaries of the month",
+    "ar": "رواتب الشهر"
+  },
+  "Encaisser un acompte": {
+    "fr": "Encaisser un acompte",
+    "en": "Record a down payment",
+    "ar": "تسجيل دفعة مسبقة"
+  },
+  "Personnel": {
+    "fr": "Personnel",
+    "en": "Staff",
+    "ar": "الموظفون"
+  },
+  "Ajouter un employé": {
+    "fr": "Ajouter un employé",
+    "en": "Add an employee",
+    "ar": "إضافة موظف"
+  },
+  "Clôturer le mois": {
+    "fr": "Clôturer le mois",
+    "en": "Close the month",
+    "ar": "إقفال الشهر"
+  },
+  "Caisse du bilan du mois": {
+    "fr": "Caisse du bilan du mois",
+    "en": "Fund in the monthly report",
+    "ar": "الصندوق في التقرير الشهري"
   }
 }

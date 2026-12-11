@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActingUser, actorStamp } from '../audit/actor';
 import { banner, schoolLogo } from '../data-transfer/export-design';
+import { checkFund } from '../monthly-report/funds';
 
 // Cash book: the school's expenses and any other money in or out that is not a family payment.
 // A separate register: it never touches payments, cash days or cash closings. Each category carries its
@@ -17,7 +18,7 @@ export const DIRECTIONS: Record<string, string> = { OUT: 'Dépense', IN: 'Entré
 export type CashField = { key: string; label: string; type: (typeof FIELD_TYPES)[number]; required: boolean; options: string[] };
 export type CashDetail = { key: string; label: string; value: string };
 type EntryQuery = { from?: string; to?: string; categoryId?: string; direction?: string; search?: string; includeCancelled?: string };
-type EntryBody = { categoryId?: string; amount?: unknown; date?: string; label?: string; paymentMethod?: string; values?: Record<string, unknown> };
+type EntryBody = { categoryId?: string; amount?: unknown; date?: string; label?: string; paymentMethod?: string; values?: Record<string, unknown>; fundKey?: string | null };
 
 const text = (label: string, required = false): CashField => ({ key: label.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase(), label, type: 'text', required, options: [] });
 export const DEFAULT_CATEGORIES: { name: string; direction: 'IN' | 'OUT'; fields: CashField[] }[] = [
@@ -77,6 +78,13 @@ export function entryDetails(fields: CashField[], values: Record<string, unknown
   });
 }
 
+/** First use: the usual categories, once (concurrent first uses are serialized by the lock). */
+export async function ensureDefaultCategories(tx: Prisma.TransactionClient) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('CASHBOOK-DEFAULT-CATEGORIES'))`;
+  if (await tx.cashbookCategory.count()) return;
+  await tx.cashbookCategory.createMany({ data: DEFAULT_CATEGORIES.map((category, sortOrder) => ({ name: category.name, direction: category.direction, fields: JSON.stringify(category.fields), sortOrder })) });
+}
+
 const categoryView = <T extends { fields: string }>(row: T) => ({ ...row, fields: parseList<CashField>(row.fields) });
 const entryView = <T extends { details: string }>(row: T) => ({ ...row, details: parseList<CashDetail>(row.details) });
 const ENTRY_INCLUDE = { category: { select: { name: true } } } as const;
@@ -88,26 +96,19 @@ export class CashbookService {
   meta() { return { fieldTypes: FIELD_TYPES, paymentMethods: PAYMENT_METHODS, directions: DIRECTIONS }; }
 
   async categories() {
-    if (!(await this.prisma.cashbookCategory.count())) {
-      // First visit: the usual categories, once (concurrent first visits are serialized by the lock).
-      await this.prisma.$transaction(async tx => {
-        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('CASHBOOK-DEFAULT-CATEGORIES'))`;
-        if (await tx.cashbookCategory.count()) return;
-        await tx.cashbookCategory.createMany({ data: DEFAULT_CATEGORIES.map((category, sortOrder) => ({ name: category.name, direction: category.direction, fields: JSON.stringify(category.fields), sortOrder })) });
-      });
-    }
+    if (!(await this.prisma.cashbookCategory.count())) await this.prisma.$transaction(tx => ensureDefaultCategories(tx));
     const rows = await this.prisma.cashbookCategory.findMany({ orderBy: [{ archived: 'asc' }, { direction: 'desc' }, { sortOrder: 'asc' }, { name: 'asc' }], include: { _count: { select: { entries: true } } } });
     return rows.map(({ _count, ...row }) => ({ ...categoryView(row), entryCount: _count.entries }));
   }
 
-  async createCategory(body: { name?: string; direction?: string; fields?: unknown }, actor: ActingUser) {
+  async createCategory(body: { name?: string; direction?: string; fields?: unknown; fundKey?: string | null }, actor: ActingUser) {
     const author = actorStamp(actor);
     const name = String(body?.name || '').trim();
     if (!name || name.length > 60) throw new BadRequestException('Nom de catégorie obligatoire (60 caractères au maximum).');
     if (!['IN', 'OUT'].includes(String(body?.direction))) throw new BadRequestException('Indiquez s’il s’agit d’une dépense ou d’une entrée.');
     const fields = normalizeFields(body.fields);
     const category = await this.prisma.$transaction(async tx => {
-      const created = await tx.cashbookCategory.create({ data: { name, direction: String(body.direction), fields: JSON.stringify(fields), sortOrder: (await tx.cashbookCategory.count()) + 1 } });
+      const created = await tx.cashbookCategory.create({ data: { name, direction: String(body.direction), fields: JSON.stringify(fields), fundKey: checkFund(body.fundKey), sortOrder: (await tx.cashbookCategory.count()) + 1 } });
       await this.audit(tx, 'CASHBOOK_CATEGORY_CREATED', created.id, author, { name, direction: created.direction, fields: fields.map(field => field.label) });
       return created;
     });
@@ -115,7 +116,7 @@ export class CashbookService {
   }
 
   /** Name, fields and archiving can change; the direction cannot (past entries keep their meaning). */
-  async updateCategory(id: string, body: { name?: string; fields?: unknown; archived?: boolean }, actor: ActingUser) {
+  async updateCategory(id: string, body: { name?: string; fields?: unknown; archived?: boolean; fundKey?: string | null }, actor: ActingUser) {
     const author = actorStamp(actor);
     const current = await this.prisma.cashbookCategory.findUnique({ where: { id } });
     if (!current) throw new NotFoundException('Catégorie introuvable.');
@@ -127,9 +128,11 @@ export class CashbookService {
     }
     if (body?.fields !== undefined) data.fields = JSON.stringify(normalizeFields(body.fields));
     if (body?.archived !== undefined) data.archived = body.archived === true;
+    // Pot of the monthly report for the category's entries (null = general pot for an expense, "Autres" for an income).
+    if (body?.fundKey !== undefined) data.fundKey = checkFund(body.fundKey);
     const category = await this.prisma.$transaction(async tx => {
       const updated = await tx.cashbookCategory.update({ where: { id }, data });
-      await this.audit(tx, 'CASHBOOK_CATEGORY_UPDATED', id, author, { name: updated.name, archived: updated.archived, fields: parseList<CashField>(updated.fields).map(field => field.label) });
+      await this.audit(tx, 'CASHBOOK_CATEGORY_UPDATED', id, author, { name: updated.name, archived: updated.archived, fundKey: updated.fundKey, fields: parseList<CashField>(updated.fields).map(field => field.label) });
       return updated;
     });
     return categoryView(category);
@@ -190,7 +193,7 @@ export class CashbookService {
     const number = `${category.direction === 'IN' ? 'ENT' : 'DEP'}-${day.slice(0, 4)}-${randomBytes(3).toString('hex').toUpperCase()}`;
     const entry = await this.prisma.$transaction(async tx => {
       const created = await tx.cashbookEntry.create({ data: {
-        number, categoryId: category.id, direction: category.direction, amount, date: new Date(`${day}T12:00:00Z`), label, paymentMethod, details: JSON.stringify(details),
+        number, categoryId: category.id, direction: category.direction, amount, date: new Date(`${day}T12:00:00Z`), label, paymentMethod, details: JSON.stringify(details), fundKey: checkFund(body.fundKey),
         createdById: author.id, createdByName: author.name, createdByRole: author.role,
       }, include: ENTRY_INCLUDE });
       await this.audit(tx, 'CASHBOOK_ENTRY_CREATED', created.id, author, { number, category: category.name, direction: category.direction, amount, date: day, label });
@@ -208,6 +211,7 @@ export class CashbookService {
     const entry = await this.prisma.cashbookEntry.findUnique({ where: { id }, include: { category: true } });
     if (!entry) throw new NotFoundException('Opération introuvable.');
     if (entry.cancelledAt) throw new BadRequestException('Une opération annulée ne se modifie plus.');
+    await this.notFromSalaries(id);
     body = body || {};
     let category = entry.category;
     if (body.categoryId !== undefined && body.categoryId !== entry.categoryId) {
@@ -218,14 +222,15 @@ export class CashbookService {
     }
     const { amount, day, paymentMethod, label } = this.checked(body, { amount: entry.amount, day: entry.date.toISOString().slice(0, 10), paymentMethod: entry.paymentMethod, label: entry.label }, category.name);
     const details = body.values !== undefined || category.id !== entry.categoryId ? entryDetails(parseList<CashField>(category.fields), body.values || {}) : parseList<CashDetail>(entry.details);
-    const before = { category: entry.category.name, amount: entry.amount, date: entry.date.toISOString().slice(0, 10), label: entry.label, paymentMethod: entry.paymentMethod, details: parseList<CashDetail>(entry.details) };
-    const after = { category: category.name, amount, date: day, label, paymentMethod, details };
+    const fundKey = body.fundKey !== undefined ? checkFund(body.fundKey) : entry.fundKey;
+    const before = { category: entry.category.name, amount: entry.amount, date: entry.date.toISOString().slice(0, 10), label: entry.label, paymentMethod: entry.paymentMethod, details: parseList<CashDetail>(entry.details), fundKey: entry.fundKey };
+    const after = { category: category.name, amount, date: day, label, paymentMethod, details, fundKey };
     const changed = (Object.keys(before) as (keyof typeof before)[]).filter(key => JSON.stringify(before[key]) !== JSON.stringify(after[key]));
     if (!changed.length) throw new BadRequestException('Aucune modification.');
     await this.prisma.$transaction(async tx => {
       // Refused if it was cancelled meanwhile.
       const done = await tx.cashbookEntry.updateMany({ where: { id, cancelledAt: null }, data: {
-        categoryId: category.id, amount, date: new Date(`${day}T12:00:00Z`), label, paymentMethod, details: JSON.stringify(details),
+        categoryId: category.id, amount, date: new Date(`${day}T12:00:00Z`), label, paymentMethod, details: JSON.stringify(details), fundKey,
         editedAt: new Date(), editedByName: author.name, editCount: { increment: 1 },
       } });
       if (done.count !== 1) throw new BadRequestException('Cette opération vient d’être annulée. Actualisez la liste.');
@@ -241,6 +246,7 @@ export class CashbookService {
     const entry = await this.prisma.cashbookEntry.findUnique({ where: { id } });
     if (!entry) throw new NotFoundException('Opération introuvable.');
     if (entry.cancelledAt) throw new BadRequestException('Cette opération est déjà annulée.');
+    await this.notFromSalaries(id);
     const updated = await this.prisma.$transaction(async tx => {
       const done = await tx.cashbookEntry.updateMany({ where: { id, cancelledAt: null }, data: { cancelledAt: new Date(), cancellationReason: text.slice(0, 300), cancelledByName: author.name } });
       if (done.count !== 1) throw new BadRequestException('Cette opération est déjà annulée.');
@@ -311,6 +317,11 @@ export class CashbookService {
     if (entries.length) sheet.autoFilter = { from: { row: 6, column: 1 }, to: { row: 6 + entries.length, column: columns.length } };
     sheet.pageSetup = { ...sheet.pageSetup, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '6:6' };
     return Buffer.from(await wb.xlsx.writeBuffer());
+  }
+
+  /** A salary line belongs to its salary payment: it is corrected or cancelled from the salaries page, together. */
+  private async notFromSalaries(entryId: string) {
+    if (await this.prisma.salaryPayment.findUnique({ where: { cashbookEntryId: entryId } })) throw new BadRequestException('Cette ligne vient d’un paiement de salaire : corrigez-la ou annulez-la depuis la page Salaires.');
   }
 
   private audit(tx: Prisma.TransactionClient, action: string, entityId: string, author: { id: string; name: string; role: string }, details: unknown) {

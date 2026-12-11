@@ -43,6 +43,8 @@ import { QuranCirclesPage } from './pages/QuranCirclesPage';
 import { QuranMemorizationPage } from './pages/QuranMemorizationPage';
 import { BoardingPage } from './pages/BoardingPage';
 import { ApePage } from './pages/ApePage';
+import { MonthlyReportPage } from './pages/MonthlyReportPage';
+import { SalariesPage } from './pages/SalariesPage';
 const QuranPage = lazy(() => import('./pages/QuranPage').then(module => ({ default: module.QuranPage })));
 import { FeaturesPage } from './pages/FeaturesPage';
 
@@ -92,10 +94,14 @@ export const App: React.FC = () => (
           <Route path="supplies" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><SuppliesPage /></RequireRoles>} />
           <Route path="kimono" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><ActivityPaymentsPage category="KIMONO" /></RequireRoles>} />
           <Route path="karate" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><ActivityPaymentsPage category="KARATE" /></RequireRoles>} />
+          <Route path="transport" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><ActivityPaymentsPage category="TRANSPORT" /></RequireRoles>} />
+          <Route path="evening-classes" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><ActivityPaymentsPage category="EVENING" /></RequireRoles>} />
           <Route path="refunds" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><RefundsPage /></RequireRoles>} />
           <Route path="discounts" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DiscountsPage /></RequireRoles>} />
           <Route path="finance-control" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinanceControlPage /></RequireRoles>} />
           <Route path="cashbook" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><CashbookPage /></RequireRoles>} />
+          <Route path="monthly-report" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><MonthlyReportPage /></RequireRoles>} />
+          <Route path="salaries" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><SalariesPage /></RequireRoles>} />
           <Route path="registration-report" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><RegistrationReportPage /></RequireRoles>} />
           <Route path="teacher-badge" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ENSEIGNANT']}><TeacherBadgePage /></RequireRoles></RequireFeature>} />
           <Route path="finances" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinancesPage /></RequireRoles>} />

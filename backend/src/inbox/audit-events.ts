@@ -42,6 +42,8 @@ const ADMIN_LABELS: Record<string, string> = {
   HIJRI_ADJUSTMENT_CHANGED: 'Calendrier hégirien décalé',
   STUDENT_BOARDING_CHANGED: 'Élève passé interne ou externe', POCKET_MONEY_CANCELLED: 'Opération d’argent de poche annulée',
   APE_ENTRY_RECORDED: 'Opération saisie dans la caisse APE', APE_ENTRY_CANCELLED: 'Opération de la caisse APE annulée',
+  EMPLOYEE_CREATED: 'Employé ajouté aux salaires', EMPLOYEES_IMPORTED: 'Liste du personnel importée', EMPLOYEE_UPDATED: 'Fiche d’un employé modifiée', SALARY_RATE_SET: 'Salaire d’un employé modifié',
+  SALARY_PAID: 'Salaire versé', SALARY_PAYMENT_CANCELLED: 'Paiement de salaire annulé', MONTHLY_REPORT_CLOSED: 'Bilan du mois clôturé', MONTHLY_REPORT_REOPENED: 'Bilan du mois rouvert',
 };
 const ADMIN_LINKS: Record<string, string> = {
   FEATURE_ENABLED: '/features', FEATURE_DISABLED: '/features', FEE_SETTINGS_UPDATED: '/fee-settings', ACADEMIC_YEAR_PREPARED: '/academic-transition', ACADEMIC_YEAR_REENROLLED: '/academic-transition',
@@ -52,9 +54,12 @@ const ADMIN_LINKS: Record<string, string> = {
   QURAN_CIRCLE_CREATED: '/quran-circles', QURAN_CIRCLE_UPDATED: '/quran-circles', QURAN_CIRCLE_PUPILS_ASSIGNED: '/quran-circles', OUSTAZ_HALKHAS_UPDATED: '/quran-circles', HIJRI_ADJUSTMENT_CHANGED: '/islamic-life',
   STUDENT_BOARDING_CHANGED: '/boarding', POCKET_MONEY_CANCELLED: '/boarding',
   APE_ENTRY_RECORDED: '/ape', APE_ENTRY_CANCELLED: '/ape',
+  EMPLOYEE_CREATED: '/salaries', EMPLOYEES_IMPORTED: '/salaries', EMPLOYEE_UPDATED: '/salaries', SALARY_RATE_SET: '/salaries', SALARY_PAID: '/salaries', SALARY_PAYMENT_CANCELLED: '/salaries',
+  MONTHLY_REPORT_CLOSED: '/monthly-report', MONTHLY_REPORT_REOPENED: '/monthly-report',
 };
 const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: 'finances', SUPPLY_ARTICLE_UPDATE: 'finances', INVOICE_PERIOD_CONFIRMED: 'finances',
-  CASHBOOK_ENTRY_CREATED: 'finances', CASHBOOK_ENTRY_UPDATED: 'finances', CASHBOOK_ENTRY_CANCELLED: 'finances', CASHBOOK_CATEGORY_CREATED: 'finances', CASHBOOK_CATEGORY_UPDATED: 'finances' };
+  CASHBOOK_ENTRY_CREATED: 'finances', CASHBOOK_ENTRY_UPDATED: 'finances', CASHBOOK_ENTRY_CANCELLED: 'finances', CASHBOOK_CATEGORY_CREATED: 'finances', CASHBOOK_CATEGORY_UPDATED: 'finances',
+  EMPLOYEE_CREATED: 'finances', EMPLOYEES_IMPORTED: 'finances', EMPLOYEE_UPDATED: 'finances', SALARY_RATE_SET: 'finances', SALARY_PAID: 'finances', SALARY_PAYMENT_CANCELLED: 'finances', MONTHLY_REPORT_CLOSED: 'finances', MONTHLY_REPORT_REOPENED: 'finances' };
 // Account and sign-in matters: the administrators only.
 const SECURITY: Record<string, string> = {
   USER_SESSIONS_REVOKED: 'Sessions d’un utilisateur fermées', USERNAME_SENT: 'Identifiant envoyé par e-mail', ACCOUNT_PIN_SET: 'Code de verrouillage choisi',
