@@ -34,6 +34,27 @@ export function reachableEmail(email?: string | null) {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) && !/(\.(invalid|test|local|localhost|example)|@(.+\.)?example\.(com|org|net))$/.test(value) ? value : null;
 }
 
+/** Accounts created without an e-mail get this reserved, never-delivered address (Keycloak and the local table need one). */
+const NO_EMAIL_DOMAIN = 'sans-email.invalid';
+
+export function placeholderEmail(username: string) {
+  return `${String(username || '').trim().toLowerCase()}@${NO_EMAIL_DOMAIN}`;
+}
+
+/** The address shown on screen: the placeholder of an account without e-mail is shown empty. */
+export function shownEmail(email?: string | null) {
+  const value = String(email || '').trim();
+  return value.toLowerCase().endsWith(`@${NO_EMAIL_DOMAIN}`) ? '' : value;
+}
+
+/** The e-mail is optional: empty gives the placeholder, otherwise it must look like an address. */
+function accountEmail(value: unknown, username: string) {
+  const email = String(value ?? '').trim().toLowerCase();
+  if (!email) return placeholderEmail(username);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new BadRequestException('Adresse e-mail invalide (laissez le champ vide si la personne n’en a pas).');
+  return email;
+}
+
 @Injectable()
 export class UsersService {
   private cachedToken: string | null = null;
@@ -149,7 +170,7 @@ export class UsersService {
 
   async create(input: {
     username: string;
-    email: string;
+    email?: string;
     firstName: string;
     lastName: string;
     password: string;
@@ -158,10 +179,10 @@ export class UsersService {
     phone?: string;
   }) {
     const username = input.username?.trim();
-    const email = input.email?.trim();
-    if (!username || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !input.firstName?.trim() || !input.lastName?.trim()) {
-      throw new BadRequestException('Le nom d’utilisateur, l’adresse e-mail, le prénom et le nom sont obligatoires.');
+    if (!username || !input.firstName?.trim() || !input.lastName?.trim()) {
+      throw new BadRequestException('Le nom d’utilisateur, le prénom et le nom sont obligatoires.');
     }
+    const email = accountEmail(input.email, username);
     if (!input.password || input.password.length < 8) {
       throw new BadRequestException('Le mot de passe doit contenir au moins 8 caractères.');
     }
@@ -256,7 +277,7 @@ export class UsersService {
     return {
       id: user.id,
       username: user.username,
-      email: user.email || '',
+      email: shownEmail(user.email),
       emailVerified: Boolean(user.emailVerified),
       firstName: user.firstName || '',
       lastName: user.lastName || '',
@@ -264,22 +285,22 @@ export class UsersService {
     };
   }
 
-  async updateOwnProfile(actor: { userId: string }, input: { firstName: string; lastName: string; email: string; phone?: string }) {
+  async updateOwnProfile(actor: { userId: string }, input: { firstName: string; lastName: string; email?: string; phone?: string }) {
     if (!actor?.userId) throw new BadRequestException('Utilisateur invalide.');
     const firstName = input?.firstName?.trim();
     const lastName = input?.lastName?.trim();
-    const email = input?.email?.trim().toLowerCase();
     const phone = input?.phone?.trim() || null;
-    if (!firstName || !lastName || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      throw new BadRequestException('Prénom, nom et adresse e-mail valides sont obligatoires.');
+    if (!firstName || !lastName) {
+      throw new BadRequestException('Le prénom et le nom sont obligatoires.');
     }
     if (phone && (phone.length > 30 || !/^[+\d\s().-]+$/.test(phone))) {
       throw new BadRequestException('Numéro de téléphone invalide.');
     }
+    const current = await this.request(`/users/${encodeURIComponent(actor.userId)}`);
+    const email = accountEmail(input?.email, current.username);
     const duplicate = await this.prisma.user.findFirst({ where: { email, keycloakId: { not: actor.userId } }, select: { id: true } });
     if (duplicate) throw new ConflictException('Cette adresse e-mail est déjà utilisée.');
     if (phone) await this.assertPhoneFree(phone, actor.userId);
-    const current = await this.request(`/users/${encodeURIComponent(actor.userId)}`);
     const before = await this.prisma.user.findUnique({ where: { keycloakId: actor.userId }, select: { phone: true } });
     const emailChanged = current.email?.toLowerCase() !== email;
     await this.request(`/users/${encodeURIComponent(actor.userId)}`, {
@@ -290,7 +311,7 @@ export class UsersService {
     // The e-mail opens a parent's access to the children's records: the administrator is told of every change.
     const changes = [
       (current.firstName || '') !== firstName || (current.lastName || '') !== lastName ? `nom : ${[current.firstName, current.lastName].filter(Boolean).join(' ') || '—'} → ${firstName} ${lastName}` : '',
-      emailChanged ? `e-mail : ${current.email || '—'} → ${email}` : '',
+      emailChanged ? `e-mail : ${shownEmail(current.email) || '—'} → ${shownEmail(email) || 'aucune'}` : '',
       (before?.phone || null) !== phone ? `téléphone : ${before?.phone || '—'} → ${phone || '—'}` : '',
     ].filter(Boolean);
     if (changes.length) {
@@ -303,16 +324,16 @@ export class UsersService {
   async requestOwnEmailVerification(actor: { userId: string }) {
     const profile = await this.getOwnProfile(actor);
     if (profile.emailVerified) return { sent: false, verified: true };
+    if (!profile.email) throw new BadRequestException('Ajoutez d’abord une adresse e-mail à votre profil.');
     await this.request(`/users/${encodeURIComponent(actor.userId)}/send-verify-email`, { method: 'PUT' });
     return { sent: true, verified: false };
   }
 
-  async update(id: string, input: { email: string; firstName: string; lastName: string; role?: string; roles?: string[]; phone?: string }, actorId: string) {
-    const email = input.email?.trim().toLowerCase();
+  async update(id: string, input: { email?: string; firstName: string; lastName: string; role?: string; roles?: string[]; phone?: string }, actorId: string) {
     const firstName = input.firstName?.trim();
     const lastName = input.lastName?.trim();
-    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !firstName || !lastName) {
-      throw new BadRequestException('Adresse e-mail, prénom et nom valides sont obligatoires.');
+    if (!firstName || !lastName) {
+      throw new BadRequestException('Le prénom et le nom sont obligatoires.');
     }
     const roleNames = requestedRoles(input);
     if (id === actorId && !roleNames.includes('ADMIN')) {
@@ -322,6 +343,7 @@ export class UsersService {
     // Undefined: the phone number is left as it is (older screens do not send it).
     const phone = input.phone === undefined ? undefined : await this.staffPhone(input.phone, id);
     const user = await this.request(`/users/${encodeURIComponent(id)}`);
+    const email = accountEmail(input.email, user.username);
     await this.request(`/users/${encodeURIComponent(id)}`, {
       method: 'PUT',
       body: JSON.stringify({ id, email, firstName, lastName, emailVerified: user.email?.toLowerCase() === email ? Boolean(user.emailVerified) : false }),
@@ -481,15 +503,15 @@ export class UsersService {
     return { id, deleted: true };
   }
 
-  async syncLocalUser(user: { id: string; username: string; email: string; firstName: string; lastName: string; roles: string[] }) {
-    if (!user.id || !user.email || !user.username) return;
+  async syncLocalUser(user: { id: string; username: string; email?: string; firstName: string; lastName: string; roles: string[] }) {
+    if (!user.id || !user.username) return;
     const roles = APP_ROLES.filter((candidate) => user.roles.includes(candidate));
     const roleName = roles[0] || 'ENSEIGNANT';
     const data = {
       roles,
       keycloakId: user.id,
       username: user.username,
-      email: user.email.toLowerCase(),
+      email: (user.email || placeholderEmail(user.username)).toLowerCase(),
       firstName: user.firstName || user.username,
       lastName: user.lastName || '',
       role: roleName as LocalRole,
@@ -508,7 +530,7 @@ export class UsersService {
     return {
       id: user.id,
       username: user.username,
-      email: user.email || '',
+      email: shownEmail(user.email),
       firstName: user.firstName || '',
       lastName: user.lastName || '',
       enabled: Boolean(user.enabled),

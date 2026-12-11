@@ -11913,5 +11913,15 @@
     "fr": "Caisse du bilan du mois",
     "en": "Fund in the monthly report",
     "ar": "الصندوق في التقرير الشهري"
+  },
+  "Email (optional)": {
+    "fr": "Adresse e-mail (facultative)",
+    "en": "Email (optional)",
+    "ar": "البريد الإلكتروني (اختياري)"
+  },
+  "No email": {
+    "fr": "Pas d’e-mail",
+    "en": "No email",
+    "ar": "لا يوجد بريد"
   }
 }
