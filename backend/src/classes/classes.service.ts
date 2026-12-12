@@ -1,3 +1,4 @@
+import { shownEmail } from '../users/account-email';
 import { seesFamilies, taughtBy, teacherOnly, teaches, withRole } from '../auth/role-scope';
 import { ActingUser, actorStamp } from '../audit/actor';
 import { applyPolicy, priceClass, programId, readPolicy } from '../fee-settings/fee-policy';
@@ -96,15 +97,17 @@ export class ClassesService {
   async getTeachers() {
     // Sync existing Keycloak accounts so teachers can be assigned immediately.
     const keycloakUsers = await this.users.findAll();
-    const activeTeacherEmails = keycloakUsers
-      .filter((user) => user.enabled && user.roles.includes('ENSEIGNANT') && user.email)
-      .map((user) => user.email.toLowerCase());
-    if (activeTeacherEmails.length === 0) return [];
-    return this.prisma.user.findMany({
-      where: { ...withRole('ENSEIGNANT'), email: { in: activeTeacherEmails } },
-      select: { id: true, username: true, firstName: true, lastName: true, email: true },
+    // Matched on the Keycloak id: accounts created without an e-mail are teachers too.
+    const activeTeacherIds = keycloakUsers
+      .filter((user) => user.enabled && user.roles.includes('ENSEIGNANT'))
+      .map((user) => user.id);
+    if (activeTeacherIds.length === 0) return [];
+    const teachers = await this.prisma.user.findMany({
+      where: { ...withRole('ENSEIGNANT'), keycloakId: { in: activeTeacherIds } },
+      select: { id: true, username: true, firstName: true, lastName: true, email: true, phone: true },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
     });
+    return teachers.map((teacher) => ({ ...teacher, email: shownEmail(teacher.email) }));
   }
 
   async create(data: {
