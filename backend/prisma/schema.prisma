@@ -109,6 +109,7 @@ model User {
   staffAttendances StaffAttendance[]
   staffCard StaffQrCard?
   quranCircles QuranCircleTeacher[]
+  arabicClasses ArabicClass[] @relation("ArabicClassTeacher")
 }
 
 model StaffQrCard {
@@ -168,6 +169,7 @@ model AcademicYear {
   grades      Grade[]
   reportCards ReportCard[]
   studentDiscounts StudentDiscount[]
+  arabicClasses ArabicClass[]
 }
 
 model Classroom {
@@ -265,6 +267,9 @@ model Student {
   quranCircleId    String?
   quranCircle      QuranCircle? @relation(fields: [quranCircleId], references: [id], onDelete: SetNull)
   quranLevel       String?
+  // Arabic class of the pupil (may differ from the French level).
+  arabicClassId    String?
+  arabicClass      ArabicClass? @relation(fields: [arabicClassId], references: [id], onDelete: SetNull)
   quranMemorization QuranMemorization[]
   // Boarding: set by the direction, with no effect on the tariffs.
   isBoarder         Boolean @default(false)
@@ -306,6 +311,8 @@ model Subject {
   // Field the line belongs to on the report card, e.g. "Mathématiques" for its ressources and compétences.
   domain      String?
   sortOrder   Int      @default(0)
+  // FR: French subjects, marked in the French class. AR: Arabic subjects, marked in the pupil's Arabic class.
+  track       String   @default("FR")
   createdAt   DateTime @default(now())
 
   grades      Grade[]
@@ -325,6 +332,10 @@ model Grade {
   score           Float         // Note obtenue (e.g. 16.5)
   maxScore        Float         @default(20.0) // Sur 10 ou sur 20
   coefficient     Float         @default(1.0)
+  // Arabic marks keep the pupil's French class (classroomId) and add the Arabic class they were given in.
+  track           String        @default("FR")
+  arabicClassId   String?
+  arabicClass     ArabicClass?  @relation(fields: [arabicClassId], references: [id], onDelete: SetNull)
   examType        String        @default("DEVOIR") // COMPOSITION_1, DEVOIR_2, EXERCICE_3, INTERRO_1… only compositions make the report card
   date            DateTime      @default(now())
   remarks         String?
@@ -352,8 +363,31 @@ model ReportCard {
   teacherRemarks  String?
   directorRemarks String?
   generatedAt     DateTime      @default(now())
+  // A pupil has a French report card and, in an Arabic class, an Arabic one ranked within that Arabic class.
+  track           String        @default("FR")
+  arabicClassId   String?
+  arabicClass     ArabicClass?  @relation(fields: [arabicClassId], references: [id], onDelete: SetNull)
 
-  @@unique([studentId, classroomId, academicYearId, term])
+  @@unique([studentId, classroomId, academicYearId, term, track])
+}
+
+// Arabic class (CI arabe, CP arabe…): its own level and teacher, independent of the pupil's French class, and
+// never billed (billing stays on the French class). A pupil may be CP in French and CI in Arabic.
+model ArabicClass {
+  id             String       @id @default(uuid())
+  name           String
+  level          String
+  academicYearId String
+  academicYear   AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+  teacherId      String?
+  teacher        User?        @relation("ArabicClassTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  students       Student[]
+  grades         Grade[]
+  reportCards    ReportCard[]
+
+  @@unique([academicYearId, name])
 }
 
 model Invoice {

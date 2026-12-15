@@ -13,10 +13,14 @@ import {
   X,
   FileText
 } from 'lucide-react';
-import { gradesApi, classesApi } from '../services/api';
+import { gradesApi, classesApi, arabicClassesApi } from '../services/api';
 
 export const GradesPage: React.FC = () => {
-  const [classes, setClasses] = useState<any[]>([]);
+  // French classes or Arabic classes (CI arabe…): Arabic subjects are marked in the pupil's Arabic class.
+  const [track, setTrack] = useState<'FR' | 'AR'>('FR');
+  const [frClasses, setFrClasses] = useState<any[]>([]);
+  const [arClasses, setArClasses] = useState<any[]>([]);
+  const classes = track === 'AR' ? arClasses : frClasses;
   const [subjects, setSubjects] = useState<any[]>([]);
   const [selectedClass, setSelectedClass] = useState<string>('');
   const [selectedSubject, setSelectedSubject] = useState<string>('');
@@ -38,22 +42,36 @@ export const GradesPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    classesApi.getAll().then((cls) => {
-      setClasses(cls);
-      if (cls.length > 0) setSelectedClass(cls[0].id);
+    Promise.all([classesApi.getAll().catch(() => []), arabicClassesApi.list().catch(() => [])]).then(([fr, ar]) => {
+      setFrClasses(fr);
+      setArClasses(ar);
+      // A teacher who only teaches Arabic starts on his Arabic classes.
+      const start = fr.length === 0 && ar.length > 0 ? 'AR' : 'FR';
+      setTrack(start);
+      const first = (start === 'AR' ? ar : fr)[0];
+      if (first) setSelectedClass(first.id);
     });
     classesApi.getSubjects().then(setSubjects);
   }, []);
 
+  const switchTrack = (next: 'FR' | 'AR') => {
+    if (next === track) return;
+    setTrack(next);
+    setClassDetails(null);
+    setSelectedClass(((next === 'AR' ? arClasses : frClasses)[0]?.id) || '');
+  };
+  // The class sent to the server: a French class or an Arabic class.
+  const where = track === 'AR' ? { arabicClassId: selectedClass } : { classroomId: selectedClass };
+
   // Only the subjects of the class's level (or of every level) are offered.
   const classLevel = classes.find((c) => c.id === selectedClass)?.level;
-  const classSubjects = subjects.filter((s) => !s.level || s.level === classLevel);
+  const classSubjects = subjects.filter((s) => (s.track || 'FR') === track && (!s.level || s.level === classLevel));
   const subject = classSubjects.find((s) => s.id === selectedSubject);
   const maxScore = subject?.maxScore ?? 20;
   useEffect(() => {
     if (classSubjects.length && !classSubjects.some((s) => s.id === selectedSubject)) setSelectedSubject(classSubjects[0].id);
     if (!classSubjects.length && selectedSubject) setSelectedSubject('');
-  }, [subjects, selectedClass, classes]);
+  }, [subjects, selectedClass, classes, track]);
 
   const kindLabels: Record<string, string> = { COMPOSITION: 'Composition', DEVOIR: 'Devoir', EXERCICE: 'Exercice', INTERRO: 'Interrogation' };
   const assessmentLabel = (type: string) => {
@@ -65,16 +83,18 @@ export const GradesPage: React.FC = () => {
     .sort(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true }));
 
   const loadClassData = async () => {
-    if (!selectedClass) return;
+    if (!selectedClass) { setClassDetails(null); setClassReportCards([]); return; }
     try {
       setLoading(true);
-      const details = await classesApi.getOne(selectedClass);
+      const details = track === 'AR'
+        ? await arabicClassesApi.get(selectedClass).then((room: any) => ({ ...room, enrollments: room.students.map((student: any) => ({ studentId: student.id, student })) }))
+        : await classesApi.getOne(selectedClass);
       setClassDetails(details);
 
       // Load existing grades for this class, subject, term
       if (selectedSubject) {
         const existingGrades = await gradesApi.getGrades({
-          classroomId: selectedClass,
+          ...where,
           subjectId: selectedSubject,
           term: selectedTerm,
         });
@@ -97,7 +117,7 @@ export const GradesPage: React.FC = () => {
       // Load report cards for this class
       try {
         const rcs = await gradesApi.getClassReportCards({
-          classroomId: selectedClass,
+          ...where,
           term: selectedTerm,
         });
         setClassReportCards(rcs);
@@ -113,7 +133,7 @@ export const GradesPage: React.FC = () => {
 
   useEffect(() => {
     loadClassData();
-  }, [selectedClass, selectedSubject, selectedTerm, examType]);
+  }, [selectedClass, selectedSubject, selectedTerm, examType, track]);
 
   const handleScoreChange = (studentId: string, value: string) => {
     setGradesInput((prev) => ({
@@ -160,7 +180,7 @@ export const GradesPage: React.FC = () => {
       }
 
       const res = await gradesApi.recordBatch({
-        classroomId: selectedClass,
+        ...where,
         subjectId: selectedSubject,
         term: selectedTerm,
         examType,
@@ -178,7 +198,7 @@ export const GradesPage: React.FC = () => {
     try {
       setLoading(true);
       const res = await gradesApi.generateClassReportCards({
-        classroomId: selectedClass,
+        ...where,
         term: selectedTerm,
       });
       alert(res.message);
@@ -195,7 +215,7 @@ export const GradesPage: React.FC = () => {
       setLoading(true);
       const details = await gradesApi.getReportCardDetails({
         studentId,
-        classroomId: selectedClass,
+        ...where,
         term: selectedTerm,
       });
       setSelectedReportCard(details);
@@ -238,12 +258,23 @@ export const GradesPage: React.FC = () => {
       {/* Selectors Bar */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
         <div>
+          {arClasses.length > 0 && (
+            <div className="mb-2 inline-flex rounded-lg bg-slate-100 p-0.5 font-semibold">
+              {(['FR', 'AR'] as const).map((value) => (
+                <button key={value} type="button" onClick={() => switchTrack(value)} disabled={value === 'FR' && frClasses.length === 0}
+                  className={`rounded-md px-3 py-1 disabled:opacity-40 ${track === value ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600'}`}>
+                  {value === 'FR' ? t('Français') : t('Arabe')}
+                </button>
+              ))}
+            </div>
+          )}
           <label className="font-semibold text-slate-600 block mb-1">{t("Class:")}</label>
           <select
             value={selectedClass}
             onChange={(e) => setSelectedClass(e.target.value)}
             className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium focus:ring-2 focus:ring-emerald-500"
           >
+            {classes.length === 0 && <option value="">{t("Aucune classe")}</option>}
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -368,6 +399,7 @@ export const GradesPage: React.FC = () => {
                             {student.firstName} {student.lastName}
                           </div>
                           <span className="text-[10px] text-slate-400 font-mono">{student.matricule}</span>
+                          {student.frenchClass && <span className="ml-2 text-[10px] text-slate-500">{t("{0} (français)", [student.frenchClass])}</span>}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center space-x-1">
@@ -490,7 +522,7 @@ export const GradesPage: React.FC = () => {
             {/* Header / Printable Document */}
             <div id="school-report-card" className="p-8 space-y-6">
               {/* Republic & School Header */}
-              <SchoolHeader title={t('BULLETIN DE NOTES')} year={selectedReportCard.academicYear?.name || '2026/2027'} />
+              <SchoolHeader title={selectedReportCard.track === 'AR' ? t('BULLETIN DE NOTES — ARABE') : t('BULLETIN DE NOTES')} year={selectedReportCard.academicYear?.name || '2026/2027'} />
 
               {/* Student Details Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
@@ -506,12 +538,12 @@ export const GradesPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Class:")}</span>
-                  <span className="font-bold text-slate-800">{selectedReportCard.classroom?.name}</span>
+                  <span className="font-bold text-slate-800">{selectedReportCard.arabicClass ? `${selectedReportCard.arabicClass.name} · ${selectedReportCard.classroom?.name}` : selectedReportCard.classroom?.name}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Class teacher:")}</span>
                   <span className="font-medium text-slate-700">
-                    {selectedReportCard.classroom?.teacher?.firstName ? `${selectedReportCard.classroom.teacher.firstName} ${selectedReportCard.classroom.teacher.lastName}` : '—'}
+                    {(() => { const teacher = selectedReportCard.arabicClass ? selectedReportCard.arabicClass.teacher : selectedReportCard.classroom?.teacher; return teacher?.firstName ? `${teacher.firstName} ${teacher.lastName}` : '—'; })()}
                   </span>
                 </div>
               </div>

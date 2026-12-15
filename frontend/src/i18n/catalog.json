@@ -12038,5 +12038,105 @@
     "fr": "Exercices, devoirs et interrogations du trimestre (ne comptent pas dans la moyenne)",
     "en": "Exercises, homework tests and quizzes of the term (not counted in the average)",
     "ar": "تمارين وفروض واستجوابات الفصل (لا تُحتسب في المعدل)"
+  },
+  "Classes d’arabe": {
+    "fr": "Classes d’arabe",
+    "en": "Arabic classes",
+    "ar": "فصول العربية"
+  },
+  "Indépendantes de la classe de français et jamais facturées : un élève peut être en CP en français et en CI en arabe.": {
+    "fr": "Indépendantes de la classe de français et jamais facturées : un élève peut être en CP en français et en CI en arabe.",
+    "en": "Independent of the French class and never billed: a pupil may be CP in French and CI in Arabic.",
+    "ar": "مستقلة عن فصل الفرنسية ولا تُفوتر: يمكن أن يكون التلميذ في CP بالفرنسية وفي CI بالعربية."
+  },
+  "Ajouter une classe d’arabe": {
+    "fr": "Ajouter une classe d’arabe",
+    "en": "Add an Arabic class",
+    "ar": "إضافة فصل عربية"
+  },
+  "Modifier la classe d’arabe": {
+    "fr": "Modifier la classe d’arabe",
+    "en": "Edit the Arabic class",
+    "ar": "تعديل فصل العربية"
+  },
+  "Aucune classe d’arabe pour cette année.": {
+    "fr": "Aucune classe d’arabe pour cette année.",
+    "en": "No Arabic class this year.",
+    "ar": "لا يوجد فصل عربية لهذه السنة."
+  },
+  "Ex : CI arabe": {
+    "fr": "Ex : CI arabe",
+    "en": "E.g. CI Arabic",
+    "ar": "مثال: CI عربية"
+  },
+  "Élèves de {0}": {
+    "fr": "Élèves de {0}",
+    "en": "Pupils of {0}",
+    "ar": "تلاميذ {0}"
+  },
+  "{0} élève(s) choisi(s). Un élève déjà dans une autre classe d’arabe y sera retiré.": {
+    "fr": "{0} élève(s) choisi(s). Un élève déjà dans une autre classe d’arabe y sera retiré.",
+    "en": "{0} pupil(s) chosen. A pupil already in another Arabic class will be taken out of it.",
+    "ar": "تم اختيار {0} تلميذ. التلميذ الموجود في فصل عربية آخر سيُنقل منه."
+  },
+  "Rechercher un élève ou une classe…": {
+    "fr": "Rechercher un élève ou une classe…",
+    "en": "Search a pupil or a class…",
+    "ar": "ابحث عن تلميذ أو فصل…"
+  },
+  "Cocher les élèves de {0} en français": {
+    "fr": "Cocher les élèves de {0} en français",
+    "en": "Tick the pupils of {0} in French",
+    "ar": "تحديد تلاميذ {0} في الفرنسية"
+  },
+  "Aucun élève inscrit cette année.": {
+    "fr": "Aucun élève inscrit cette année.",
+    "en": "No pupil enrolled this year.",
+    "ar": "لا يوجد تلميذ مسجل هذه السنة."
+  },
+  "{0} (français)": {
+    "fr": "{0} (français)",
+    "en": "{0} (French)",
+    "ar": "{0} (فرنسية)"
+  },
+  "Langue": {
+    "fr": "Langue",
+    "en": "Language",
+    "ar": "اللغة"
+  },
+  "Langue *": {
+    "fr": "Langue *",
+    "en": "Language *",
+    "ar": "اللغة *"
+  },
+  "Arabe": {
+    "fr": "Arabe",
+    "en": "Arabic",
+    "ar": "العربية"
+  },
+  "Français": {
+    "fr": "Français",
+    "en": "French",
+    "ar": "الفرنسية"
+  },
+  "Français — notée dans la classe de français": {
+    "fr": "Français — notée dans la classe de français",
+    "en": "French — marked in the French class",
+    "ar": "الفرنسية — تُنقط في فصل الفرنسية"
+  },
+  "Arabe — notée dans la classe d’arabe": {
+    "fr": "Arabe — notée dans la classe d’arabe",
+    "en": "Arabic — marked in the Arabic class",
+    "ar": "العربية — تُنقط في فصل العربية"
+  },
+  "Aucune classe": {
+    "fr": "Aucune classe",
+    "en": "No class",
+    "ar": "لا يوجد فصل"
+  },
+  "BULLETIN DE NOTES — ARABE": {
+    "fr": "BULLETIN DE NOTES — ARABE",
+    "en": "REPORT CARD — ARABIC",
+    "ar": "كشف النقاط — العربية"
   }
 }

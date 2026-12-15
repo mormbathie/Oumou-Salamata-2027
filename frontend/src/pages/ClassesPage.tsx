@@ -13,6 +13,7 @@ import {
   X
 } from 'lucide-react';
 import { classesApi } from '../services/api';
+import { ArabicClassesSection } from '../components/ArabicClassesSection';
 import { useAuth } from '../auth/AuthContext';
 
 export const ClassesPage: React.FC = () => {
@@ -46,6 +47,7 @@ export const ClassesPage: React.FC = () => {
   const [subLevel, setSubLevel] = useState('');
   const [subDomain, setSubDomain] = useState('');
   const [subOrder, setSubOrder] = useState(0);
+  const [subTrack, setSubTrack] = useState('FR');
   const openSubject = (subject?: any) => {
     setEditingSubjectId(subject?.id || null);
     setSubName(subject?.name || '');
@@ -55,6 +57,7 @@ export const ClassesPage: React.FC = () => {
     setSubLevel(subject?.level || '');
     setSubDomain(subject?.domain || '');
     setSubOrder(subject?.sortOrder ?? 0);
+    setSubTrack(subject?.track || 'FR');
     setShowSubjectModal(true);
   };
 
@@ -110,6 +113,7 @@ export const ClassesPage: React.FC = () => {
         level: subLevel || null,
         domain: subDomain || null,
         sortOrder: Number(subOrder) || 0,
+        track: subTrack,
       };
       if (editingSubjectId) await classesApi.updateSubject(editingSubjectId, payload);
       else await classesApi.createSubject(payload);
@@ -265,6 +269,7 @@ export const ClassesPage: React.FC = () => {
             <tr>
               <th className="px-5 py-3">{t("Code")}</th>
               <th className="px-4 py-3">{t("Subject")}</th>
+              <th className="px-4 py-3">{t("Langue")}</th>
               <th className="px-4 py-3">{t("Niveau")}</th>
               <th className="px-4 py-3 text-center">{t("Barème")}</th>
               <th className="px-4 py-3 text-center">{t("Coefficient Officiel")}</th>
@@ -276,6 +281,7 @@ export const ClassesPage: React.FC = () => {
               <tr key={sub.id} className="hover:bg-slate-50">
                 <td className="px-5 py-3 font-mono font-bold text-emerald-800">{sub.code}</td>
                 <td className="px-4 py-3 font-semibold text-slate-800">{sub.name}{sub.domain ? <span className="block text-[10px] font-normal text-slate-500">{sub.domain}</span> : null}</td>
+                <td className="px-4 py-3"><span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${sub.track === 'AR' ? 'bg-amber-50 text-amber-800' : 'bg-sky-50 text-sky-800'}`}>{sub.track === 'AR' ? t("Arabe") : t("Français")}</span></td>
                 <td className="px-4 py-3 text-slate-600">{sub.level || t("Tous niveaux")}</td>
                 <td className="px-4 py-3 text-center font-bold text-slate-700">{t("sur {0}", [sub.maxScore ?? 20])}</td>
                 <td className="px-4 py-3 text-center font-bold text-slate-700">{sub.coefficient}</td>
@@ -287,6 +293,8 @@ export const ClassesPage: React.FC = () => {
           </tbody>
         </table>
       </div>
+
+      {canManage && <ArabicClassesSection teachers={teachers} levels={[...new Set(['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', ...classLevels])]} />}
 
       {/* Modal: Create a class */}
       {showClassModal && canManage && (
@@ -447,6 +455,13 @@ export const ClassesPage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2">
+                  <label className="font-medium text-slate-700 block mb-1">{t("Langue *")}</label>
+                  <select value={subTrack} onChange={(e) => setSubTrack(e.target.value)} className="w-full p-2.5 border border-slate-200 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500">
+                    <option value="FR">{t("Français — notée dans la classe de français")}</option>
+                    <option value="AR">{t("Arabe — notée dans la classe d’arabe")}</option>
+                  </select>
+                </div>
                 <div>
                   <label className="font-medium text-slate-700 block mb-1">{t("Barème (noté sur) *")}</label>
                   <input type="number" step="1" min="1" max="1000" required value={subMax} onChange={(e) => setSubMax(Number(e.target.value))} className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500" />

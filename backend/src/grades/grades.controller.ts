@@ -25,6 +25,7 @@ export class GradesController {
   @ApiQuery({ name: 'studentId', required: false })
   @ApiQuery({ name: 'academicYearId', required: false })
   @ApiQuery({ name: 'examType', required: false })
+  @ApiQuery({ name: 'arabicClassId', required: false })
   async getGrades(
     @Query('classroomId') classroomId?: string,
     @Query('subjectId') subjectId?: string,
@@ -32,9 +33,10 @@ export class GradesController {
     @Query('studentId') studentId?: string,
     @Query('academicYearId') academicYearId?: string,
     @Query('examType') examType?: string,
+    @Query('arabicClassId') arabicClassId?: string,
     @CurrentUser() user?: any,
   ) {
-    return this.gradesService.getGrades({ classroomId, subjectId, term, studentId, academicYearId, examType }, user);
+    return this.gradesService.getGrades({ classroomId, subjectId, term, studentId, academicYearId, examType, arabicClassId }, user);
   }
 
   @Post()
@@ -58,13 +60,14 @@ export class GradesController {
     @Body()
     body: {
       studentId: string;
-      classroomId: string;
+      classroomId?: string;
+      arabicClassId?: string;
       term: Term;
       academicYearId?: string;
     },
     @CurrentUser() user?: any,
   ) {
-    return this.gradesService.generateReportCard(body.studentId, body.classroomId, body.term, body.academicYearId, user);
+    return this.gradesService.generateReportCard(body.studentId, body.classroomId, body.term, body.academicYearId, user, body.arabicClassId);
   }
 
   @Post('report-cards/generate-class')
@@ -73,19 +76,22 @@ export class GradesController {
   async generateClassReportCards(
     @Body()
     body: {
-      classroomId: string;
+      classroomId?: string;
+      arabicClassId?: string;
       term: Term;
       academicYearId?: string;
     },
+    @CurrentUser() user?: any,
   ) {
-    return this.gradesService.generateClassReportCards(body.classroomId, body.term, body.academicYearId);
+    return this.gradesService.generateClassReportCards(body.classroomId, body.term, body.academicYearId, user, body.arabicClassId);
   }
 
   @Roles('ADMIN', 'DIRECTEUR', 'ENSEIGNANT')
   @Get('report-cards/details')
   @ApiOperation({ summary: 'Détails imprimables du bulletin scolaire d\'un élève' })
   @ApiQuery({ name: 'studentId' })
-  @ApiQuery({ name: 'classroomId' })
+  @ApiQuery({ name: 'classroomId', required: false })
+  @ApiQuery({ name: 'arabicClassId', required: false })
   @ApiQuery({ name: 'term', enum: Term })
   @ApiQuery({ name: 'academicYearId', required: false })
   async getReportCardDetails(
@@ -93,23 +99,26 @@ export class GradesController {
     @Query('classroomId') classroomId: string,
     @Query('term') term: Term,
     @Query('academicYearId') academicYearId?: string,
+    @Query('arabicClassId') arabicClassId?: string,
     @CurrentUser() user?: any,
   ) {
-    return this.gradesService.getReportCardDetails(studentId, classroomId, term, academicYearId, user);
+    return this.gradesService.getReportCardDetails(studentId, classroomId, term, academicYearId, user, arabicClassId);
   }
 
   @Roles('ADMIN', 'DIRECTEUR', 'ENSEIGNANT')
   @Get('report-cards/class')
   @ApiOperation({ summary: 'Liste de tous les bulletins générés pour une classe et trimestre' })
-  @ApiQuery({ name: 'classroomId' })
+  @ApiQuery({ name: 'classroomId', required: false })
+  @ApiQuery({ name: 'arabicClassId', required: false })
   @ApiQuery({ name: 'term', enum: Term })
   @ApiQuery({ name: 'academicYearId', required: false })
   async getClassReportCards(
     @Query('classroomId') classroomId: string,
     @Query('term') term: Term,
     @Query('academicYearId') academicYearId?: string,
+    @Query('arabicClassId') arabicClassId?: string,
     @CurrentUser() user?: any,
   ) {
-    return this.gradesService.getClassReportCards(classroomId, term, academicYearId, user);
+    return this.gradesService.getClassReportCards(classroomId, term, academicYearId, user, arabicClassId);
   }
 }

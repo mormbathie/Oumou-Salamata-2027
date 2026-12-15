@@ -160,6 +160,16 @@ export const classesApi = {
   updateSubject: (id: string, data: any) => api.put(`/classes/subjects/${id}`, data).then((r) => r.data),
 };
 
+// Arabic classes: own teacher and pupils, independent of the French class, never billed.
+export const arabicClassesApi = {
+  list: () => api.get('/arabic-classes').then((r) => r.data),
+  get: (id: string) => api.get(`/arabic-classes/${id}`).then((r) => r.data),
+  pupils: () => api.get('/arabic-classes/pupils').then((r) => r.data),
+  create: (data: any) => api.post('/arabic-classes', data).then((r) => r.data),
+  update: (id: string, data: any) => api.put(`/arabic-classes/${id}`, data).then((r) => r.data),
+  setStudents: (id: string, studentIds: string[]) => api.put(`/arabic-classes/${id}/students`, { studentIds }).then((r) => r.data),
+};
+
 // Live refresh, bell notifications and phone notifications.
 export type LiveSnapshot = { version: string; areas: Record<string, number>; unread: number; messages?: number };
 export type Contact = { id: string; name: string; roles: string[]; label: string; photo: string | null };
@@ -399,9 +409,9 @@ export const gradesApi = {
     api.post('/grades/report-cards/generate', data).then((r) => r.data),
   generateClassReportCards: (data: any) =>
     api.post('/grades/report-cards/generate-class', data).then((r) => r.data),
-  getReportCardDetails: (params: { studentId: string; classroomId: string; term: string }) =>
+  getReportCardDetails: (params: { studentId: string; classroomId?: string; arabicClassId?: string; term: string }) =>
     api.get('/grades/report-cards/details', { params }).then((r) => r.data),
-  getClassReportCards: (params: { classroomId: string; term: string }) =>
+  getClassReportCards: (params: { classroomId?: string; arabicClassId?: string; term: string }) =>
     api.get('/grades/report-cards/class', { params }).then((r) => r.data),
 };
 

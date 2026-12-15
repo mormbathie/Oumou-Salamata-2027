@@ -7,7 +7,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 
-export type SubjectInput = { name?: string; code?: string; coefficient?: number; maxScore?: number; level?: string | null; domain?: string | null; sortOrder?: number };
+export type SubjectInput = { name?: string; code?: string; coefficient?: number; maxScore?: number; level?: string | null; domain?: string | null; sortOrder?: number; track?: string };
 
 @Injectable()
 export class ClassesService {
@@ -253,7 +253,7 @@ export class ClassesService {
 
   async getSubjects() {
     return this.prisma.subject.findMany({
-      orderBy: [{ level: 'asc' }, { sortOrder: 'asc' }, { name: 'asc' }],
+      orderBy: [{ track: 'desc' }, { level: 'asc' }, { sortOrder: 'asc' }, { name: 'asc' }],
     });
   }
 
@@ -282,6 +282,11 @@ export class ClassesService {
     if (data.sortOrder !== undefined) {
       const sortOrder = Math.trunc(Number(data.sortOrder) || 0);
       update.sortOrder = sortOrder;
+    }
+    if (creating || data.track !== undefined) {
+      const track = String(data.track || 'FR').trim().toUpperCase();
+      if (!['FR', 'AR'].includes(track)) throw new BadRequestException('Langue de la matière inconnue : français (FR) ou arabe (AR).');
+      update.track = track;
     }
     return update;
   }
