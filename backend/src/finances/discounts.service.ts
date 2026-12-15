@@ -33,6 +33,29 @@ function manager(actor: ActingUser) {
   if (!actor?.roles?.some(r => r === 'ADMIN' || r === 'DIRECTEUR')) throw new ForbiddenException('Réservé à l’administrateur et au directeur.');
   return actorStamp(actor);
 }
+const statusOf = (amount: number, paid: number) => amount - paid <= 0 ? InvoiceStatus.PAID : paid > 0 ? InvoiceStatus.PARTIAL : InvoiceStatus.UNPAID;
+
+/**
+ * Keeps every monthly invoice of the pupil for the year in line with the discount now active (or none):
+ * amount = tariff − discount, whatever the discount was when the invoice was issued. Payments are never touched;
+ * an invoice already paid beyond its new amount is left as it is and returned to be reviewed.
+ */
+export async function syncTuitionDiscounts(tx: Prisma.TransactionClient, studentId: string, academicYearId: string) {
+  const rule = await tx.studentDiscount.findFirst({ where: { studentId, academicYearId, revokedAt: null }, orderBy: { createdAt: 'desc' } });
+  const invoices = await tx.invoice.findMany({ where: { studentId, academicYearId, type: 'TUITION', cancelledAt: null, billingMonth: { not: null } }, orderBy: { billingMonth: 'asc' } });
+  const changed: { invoiceId: string; month: string; before: number; after: number }[] = [], toReview: { invoiceId: string; month: string; paid: number; after: number }[] = [];
+  for (const invoice of invoices) {
+    const gross = invoice.grossAmount ?? invoice.amount + invoice.discountAmount;
+    const discount = tuitionDiscount(rule, invoice.billingMonth!, gross), amount = gross - discount, discountId = discount ? rule!.id : null;
+    if (amount === invoice.amount && discount === invoice.discountAmount && discountId === invoice.discountId) continue;
+    if (invoice.paidAmount > amount) { toReview.push({ invoiceId: invoice.id, month: invoice.billingMonth!, paid: invoice.paidAmount, after: amount }); continue; }
+    await tx.invoice.update({ where: { id: invoice.id }, data: { amount, balance: amount - invoice.paidAmount, status: statusOf(amount, invoice.paidAmount),
+      grossAmount: discount ? gross : null, discountAmount: discount, discountId } });
+    changed.push({ invoiceId: invoice.id, month: invoice.billingMonth!, before: invoice.amount, after: amount });
+  }
+  return { changed, toReview };
+}
+
 const monthRange = (month: string) => ({ start: new Date(month + '-01T00:00:00Z'), end: new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1) - 1) });
 
 @Injectable()
@@ -103,9 +126,10 @@ export class DiscountsService {
         await tx.invoice.update({ where: { id: invoice.id }, data: { grossAmount: invoice.amount, discountAmount: registrationDiscount, discountId: discount.id, amount, balance,
           status: balance <= 0 ? InvoiceStatus.PAID : invoice.paidAmount > 0 ? InvoiceStatus.PARTIAL : InvoiceStatus.UNPAID } });
       }
+      const sync = await syncTuitionDiscounts(tx, student.id, year.id);
       await tx.businessAudit.create({ data: { action: 'STUDENT_DISCOUNT_GRANTED', entityId: discount.id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
-        details: JSON.stringify({ studentId: student.id, academicYearId: year.id, category: data.category, registration, tuition, startMonth, endMonth, registrationInvoiceId: invoice?.id ?? null, previousAmount: invoice?.amount ?? null, registrationDiscount }) } });
-      return discount;
+        details: JSON.stringify({ studentId: student.id, academicYearId: year.id, category: data.category, registration, tuition, startMonth, endMonth, registrationInvoiceId: invoice?.id ?? null, previousAmount: invoice?.amount ?? null, registrationDiscount, invoicesChanged: sync.changed, invoicesToReview: sync.toReview }) } });
+      return { ...discount, invoicesChanged: sync.changed, invoicesToReview: sync.toReview };
     });
   }
 
@@ -120,8 +144,20 @@ export class DiscountsService {
       const current = await tx.studentDiscount.findUniqueOrThrow({ where: { id } });
       if (current.revokedAt) throw new ConflictException('Cette réduction est déjà retirée.');
       const updated = await tx.studentDiscount.update({ where: { id }, data: { revokedAt: new Date(), revokedReason: reason, revokedById: author.id, revokedByName: author.name, revokedByRole: author.role } });
-      await tx.businessAudit.create({ data: { action: 'STUDENT_DISCOUNT_REVOKED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason, details: JSON.stringify({ studentId: current.studentId, academicYearId: current.academicYearId }) } });
-      return updated;
+      // The registration invoice returns to its tariff (payments are kept; a balance may reappear).
+      let registrationRestored: { invoiceId: string; before: number; after: number } | null = null;
+      if (current.registrationInvoiceId) {
+        const invoice = await tx.invoice.findUnique({ where: { id: current.registrationInvoiceId } });
+        if (invoice && !invoice.cancelledAt && invoice.discountId === id && invoice.discountAmount > 0) {
+          const amount = invoice.grossAmount ?? invoice.amount + invoice.discountAmount;
+          await tx.invoice.update({ where: { id: invoice.id }, data: { amount, balance: amount - invoice.paidAmount, status: statusOf(amount, invoice.paidAmount), grossAmount: null, discountAmount: 0, discountId: null } });
+          registrationRestored = { invoiceId: invoice.id, before: invoice.amount, after: amount };
+        }
+      }
+      const sync = await syncTuitionDiscounts(tx, current.studentId, current.academicYearId);
+      await tx.businessAudit.create({ data: { action: 'STUDENT_DISCOUNT_REVOKED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
+        details: JSON.stringify({ studentId: current.studentId, academicYearId: current.academicYearId, registrationRestored, invoicesChanged: sync.changed, invoicesToReview: sync.toReview }) } });
+      return { ...updated, registrationRestored, invoicesChanged: sync.changed, invoicesToReview: sync.toReview };
     });
   }
 }

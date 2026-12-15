@@ -1,4 +1,4 @@
-// Social cases and discounts: registration reduced once, monthly invoices reduced prospectively, history kept on revocation.
+// Social cases and discounts: registration reduced once, issued monthly invoices kept in line with the active discount, history kept on revocation.
 const assert=require('node:assert/strict'),{randomUUID}=require('node:crypto');
 const {PrismaClient}=require('@prisma/client');
 const {DiscountsService}=require('../dist/src/finances/discounts.service');
@@ -36,16 +36,29 @@ const {FinancesService}=require('../dist/src/finances/finances.service');
   const oct=await db.invoice.findFirst({where:{studentId:half.id,billingMonth:'2026-10'}});assert.deepEqual([oct.amount,oct.grossAmount,oct.discountAmount,oct.discountId],[7500,15000,7500,d1.id]);
   assert.equal((await db.invoice.findFirst({where:{studentId:plain.id,billingMonth:'2026-10'}})).discountAmount,0);
   assert.equal((await billing.preview({...batch,month:'2027-01'})).rows.find(r=>r.studentId===free.id).amount,15000,'exemption period ends in December');
-  // Revocation is prospective: issued invoices stay, the next month goes back to the full tariff.
+  // A discount recorded after the invoices were issued reduces them too; one paid beyond the new amount is left for review.
+  const plainOct=await db.invoice.findFirst({where:{studentId:plain.id,billingMonth:'2026-10'}});
+  const late=await discounts.create({...base,category:'SIBLINGS',studentId:plain.id,tuitionKind:'AMOUNT',tuitionValue:5000},admin);
+  assert.deepEqual(late.invoicesChanged.map(r=>[r.month,r.before,r.after]),[['2026-10',15000,10000]]);
+  assert.deepEqual(await db.invoice.findUnique({where:{id:plainOct.id}}).then(i=>[i.amount,i.balance,i.grossAmount,i.discountAmount,i.discountId,i.status]),[10000,10000,15000,5000,late.id,'UNPAID']);
+  await discounts.revoke(late.id,{reason:'Erreur de saisie, réduction annulée'},admin);
+  assert.deepEqual(await db.invoice.findUnique({where:{id:plainOct.id}}).then(i=>[i.amount,i.balance,i.grossAmount,i.discountAmount,i.discountId]),[15000,15000,null,0,null]);
+  await finances.recordPayment({invoiceId:plainOct.id,amount:15000,paymentMethod:'CASH'},admin);
+  const tooLate=await discounts.create({...base,studentId:plain.id,tuitionKind:'PERCENT',tuitionValue:100},admin);
+  assert.deepEqual([tooLate.invoicesChanged.length,tooLate.invoicesToReview.map(r=>r.month)],[0,['2026-10']]);
+  assert.equal((await db.invoice.findUnique({where:{id:plainOct.id}})).amount,15000,'a paid invoice is never reduced below its payments');
+  await discounts.revoke(tooLate.id,{reason:'Erreur de saisie, réduction annulée'},admin);
+  // Revocation brings the issued invoices back to the full tariff (registration included); the next month too.
   await assert.rejects(discounts.revoke(d1.id,{reason:'court'},admin),e=>e.status===400);
   await discounts.revoke(d1.id,{reason:'Situation familiale rétablie, fin du cas social'},director);
   await assert.rejects(discounts.revoke(d1.id,{reason:'Situation familiale rétablie, fin du cas social'},director),e=>e.status===409);
   const nov=await billing.preview({...batch,month:'2026-11'});assert.equal(nov.rows.find(r=>r.studentId===half.id).amount,15000);
-  assert.equal((await db.invoice.findUnique({where:{id:oct.id}})).amount,7500);assert.equal((await db.invoice.findUnique({where:{id:reg.id}})).amount,23000);
-  const list=await discounts.list(year.id);assert.equal(list.totals.active,2);assert.equal(list.totals.registration,23000);assert.equal(list.totals.tuition,12500);
-  assert.equal(list.rows.find(r=>r.id===d1.id).grantedTuition,7500);
-  assert.equal(await db.businessAudit.count({where:{actorId:tag,action:{in:['STUDENT_DISCOUNT_GRANTED','STUDENT_DISCOUNT_REVOKED']}}}),4);
-  console.log('PASS discounts: roles, validation, registration once (not below paid), % / fixed / exemption with period, batch totals, prospective revocation, audit');
+  assert.deepEqual(await db.invoice.findUnique({where:{id:oct.id}}).then(i=>[i.amount,i.balance,i.discountAmount,i.discountId]),[15000,15000,0,null]);
+  assert.deepEqual(await db.invoice.findUnique({where:{id:reg.id}}).then(i=>[i.amount,i.balance,i.discountAmount]),[46000,46000,0]);
+  const list=await discounts.list(year.id);assert.equal(list.totals.active,2);assert.equal(list.totals.registration,0);assert.equal(list.totals.tuition,5000);
+  assert.equal(list.rows.find(r=>r.id===d1.id).grantedTuition,0);
+  assert.equal(await db.businessAudit.count({where:{actorId:tag,action:{in:['STUDENT_DISCOUNT_GRANTED','STUDENT_DISCOUNT_REVOKED']}}}),8);
+  console.log('PASS discounts: roles, validation, registration once (not below paid), % / fixed / exemption with period, batch totals, discounts recorded later and revocations applied to issued invoices (never below payments), audit');
  }finally{
   await db.businessAudit.deleteMany({where:{actorId:tag}});await db.student.deleteMany({where:{id:{in:ids}}});
   if(year){await db.classroom.deleteMany({where:{academicYearId:year.id}});await db.academicYear.delete({where:{id:year.id}});}await db.$disconnect();

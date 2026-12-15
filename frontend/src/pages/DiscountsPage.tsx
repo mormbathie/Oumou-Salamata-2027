@@ -16,6 +16,15 @@ function Part({ title, kind, value, setKind, setValue, disabled }: { title: stri
       {kind && <label className="block text-sm">{kind === 'PERCENT' ? t('Pourcentage (100 = gratuité)') : t('Montant retiré (F CFA)')}<input required disabled={disabled} type="number" min="1" max={kind === 'PERCENT' ? 100 : undefined} step="1" className={inputClass} value={value} onChange={e => setValue(e.target.value)} /></label>}
     </div></fieldset>;
 }
+/** Summary of the monthly invoices recalculated by a discount change. */
+function syncText(result: any) {
+  const money = (n: number) => `${Number(n || 0).toLocaleString('fr-FR')} F`;
+  const changed = (result?.invoicesChanged || []).map((r: any) => `${r.month} : ${money(r.before)} → ${money(r.after)}`);
+  const review = (result?.invoicesToReview || []).map((r: any) => `${r.month} (déjà payé ${money(r.paid)}, nouveau montant ${money(r.after)})`);
+  return (changed.length ? ` Mensualités recalculées — ${changed.join(' ; ')}.` : ' Aucune mensualité déjà émise à recalculer.')
+    + (review.length ? ` À vérifier : ${review.join(' ; ')}.` : '');
+}
+
 export function DiscountsPage() {
   const { hasRole } = useAuth(); const canManage = hasRole('ADMIN') || hasRole('DIRECTEUR');
   const [data, setData] = useState<any>(null), [students, setStudents] = useState<any[]>([]);
@@ -40,20 +49,20 @@ export function DiscountsPage() {
   const year = data?.academicYear, minMonth = year?.startDate?.slice(0, 7), maxMonth = year?.endDate?.slice(0, 7);
   const submit = (e: React.FormEvent) => {
     e.preventDefault(); if (!student) return;
-    if (!window.confirm(t('Enregistrer cette réduction pour {0} ? Les prochaines mensualités générées seront réduites ; les factures déjà émises ne changent pas, sauf l’inscription si une réduction y est demandée.', [`${student.firstName} ${student.lastName}`]))) return;
+    if (!window.confirm(t('Enregistrer cette réduction pour {0} ? Toutes ses mensualités de l’année (déjà émises et à venir) seront recalculées ; l’inscription aussi si une réduction y est demandée. Les paiements ne changent pas.', [`${student.firstName} ${student.lastName}`]))) return;
     void perform(async () => {
-      await discountsApi.create({ studentId, category, reason, registrationKind: regKind || null, registrationValue: regKind ? Number(regValue) : null, tuitionKind: tuiKind || null, tuitionValue: tuiKind ? Number(tuiValue) : null, startMonth: tuiKind && startMonth ? startMonth : null, endMonth: tuiKind && endMonth ? endMonth : null });
-      setMessage(t('Réduction enregistrée pour {0}.', [`${student.firstName} ${student.lastName}`])); setStudentId(''); setSearch(''); setReason(''); setStartMonth(''); setEndMonth('');
+      const result = await discountsApi.create({ studentId, category, reason, registrationKind: regKind || null, registrationValue: regKind ? Number(regValue) : null, tuitionKind: tuiKind || null, tuitionValue: tuiKind ? Number(tuiValue) : null, startMonth: tuiKind && startMonth ? startMonth : null, endMonth: tuiKind && endMonth ? endMonth : null });
+      setMessage(t('Réduction enregistrée pour {0}.', [`${student.firstName} ${student.lastName}`]) + syncText(result)); setStudentId(''); setSearch(''); setReason(''); setStartMonth(''); setEndMonth('');
     });
   };
   const revoke = (e: React.FormEvent) => {
     e.preventDefault(); if (!revoking) return;
-    void perform(async () => { await discountsApi.revoke(revoking.id, { reason: revokeReason }); setMessage(t('Réduction retirée. Les prochaines mensualités reviennent au plein tarif ; les factures déjà émises restent inchangées.')); setRevoking(null); setRevokeReason(''); });
+    void perform(async () => { const result = await discountsApi.revoke(revoking.id, { reason: revokeReason }); setMessage(t('Réduction retirée : ses mensualités reviennent au plein tarif.') + syncText(result)); setRevoking(null); setRevokeReason(''); });
   };
   const rows = (data?.rows || []).filter((r: any) => filter === 'ALL' || (filter === 'ACTIVE' ? !r.revokedAt : !!r.revokedAt));
   return <div className="mx-auto max-w-6xl space-y-5">
     <header><h1 className="text-xl font-bold">{t('Réductions et cas sociaux')}</h1>
-      <p className="mt-2 text-sm text-slate-600">{t('Une réduction s’applique aux mensualités générées après son enregistrement et, si demandé, à la facture d’inscription non encore soldée. Les factures déjà émises et les paiements ne sont jamais modifiés. Chaque décision est conservée avec son motif.')}</p>
+      <p className="mt-2 text-sm text-slate-600">{t('Les mensualités de l’élève suivent toujours sa réduction active : en ajouter, en retirer ou la remplacer recalcule toutes ses mensualités de l’année, déjà émises comprises. Les paiements ne sont jamais modifiés ; une mensualité déjà payée au-delà du nouveau montant est signalée à vérifier. Chaque décision est conservée avec son motif.')}</p>
       {year && <p className="mt-1 text-sm text-slate-500">{t('Année scolaire')} : <b>{year.name}</b></p>}</header>
     {loading && <p>{t('Loading…')}</p>}
     {data && <div className="grid gap-3 sm:grid-cols-4">{[[t('Réductions actives'), String(data.totals.active)], [t('Cas sociaux actifs'), String(data.totals.socialCases)], [t('Remises sur inscriptions'), money(data.totals.registration)], [t('Remises sur mensualités'), money(data.totals.tuition)]].map(([label, value]) => <div key={label} className="rounded-xl border bg-white p-4"><p className="text-sm text-slate-500">{label}</p><strong className="text-xl text-emerald-800">{value}</strong></div>)}</div>}

@@ -6144,11 +6144,6 @@
     "en": "Already granted",
     "ar": "الممنوح حتى الآن"
   },
-  "Enregistrer cette réduction pour {0} ? Les prochaines mensualités générées seront réduites ; les factures déjà émises ne changent pas, sauf l’inscription si une réduction y est demandée.": {
-    "fr": "Enregistrer cette réduction pour {0} ? Les prochaines mensualités générées seront réduites ; les factures déjà émises ne changent pas, sauf l’inscription si une réduction y est demandée.",
-    "en": "Record this discount for {0}? Monthly fees generated from now on will be reduced; invoices already issued do not change, except the registration if a discount is requested on it.",
-    "ar": "تسجيل هذا التخفيض لـ {0}؟ ستُخفَّض الأقساط الشهرية التي ستُصدر لاحقًا؛ ولا تتغير الفواتير الصادرة، باستثناء التسجيل إذا طُلب تخفيضه."
-  },
   "Enregistrer la réduction": {
     "fr": "Enregistrer la réduction",
     "en": "Save discount",
@@ -6244,11 +6239,6 @@
     "en": "Discount recorded for {0}.",
     "ar": "تم تسجيل التخفيض لـ {0}."
   },
-  "Réduction retirée. Les prochaines mensualités reviennent au plein tarif ; les factures déjà émises restent inchangées.": {
-    "fr": "Réduction retirée. Les prochaines mensualités reviennent au plein tarif ; les factures déjà émises restent inchangées.",
-    "en": "Discount removed. Upcoming monthly fees return to the full rate; invoices already issued stay unchanged.",
-    "ar": "تم سحب التخفيض. تعود الأقساط القادمة إلى السعر الكامل؛ وتبقى الفواتير الصادرة دون تغيير."
-  },
   "Réductions actives": {
     "fr": "Réductions actives",
     "en": "Active discounts",
@@ -6278,11 +6268,6 @@
     "fr": "Toutes",
     "en": "All",
     "ar": "الكل"
-  },
-  "Une réduction s’applique aux mensualités générées après son enregistrement et, si demandé, à la facture d’inscription non encore soldée. Les factures déjà émises et les paiements ne sont jamais modifiés. Chaque décision est conservée avec son motif.": {
-    "fr": "Une réduction s’applique aux mensualités générées après son enregistrement et, si demandé, à la facture d’inscription non encore soldée. Les factures déjà émises et les paiements ne sont jamais modifiés. Chaque décision est conservée avec son motif.",
-    "en": "A discount applies to monthly fees generated after it is recorded and, if requested, to the registration invoice not yet fully paid. Invoices already issued and payments are never changed. Each decision is kept with its reason.",
-    "ar": "يُطبَّق التخفيض على الأقساط الشهرية التي تُصدر بعد تسجيله، وعند الطلب على فاتورة التسجيل غير المسددة بالكامل. لا تُعدَّل الفواتير الصادرة ولا المدفوعات أبدًا. ويُحتفظ بكل قرار مع سببه."
   },
   "inscription": {
     "fr": "inscription",
@@ -11923,5 +11908,20 @@
     "fr": "Pas d’e-mail",
     "en": "No email",
     "ar": "لا يوجد بريد"
+  },
+  "Enregistrer cette réduction pour {0} ? Toutes ses mensualités de l’année (déjà émises et à venir) seront recalculées ; l’inscription aussi si une réduction y est demandée. Les paiements ne changent pas.": {
+    "fr": "Enregistrer cette réduction pour {0} ? Toutes ses mensualités de l’année (déjà émises et à venir) seront recalculées ; l’inscription aussi si une réduction y est demandée. Les paiements ne changent pas.",
+    "en": "Save this discount for {0}? All their monthly invoices for the year (issued and upcoming) will be recalculated, and the registration too if a discount is requested on it. Payments do not change.",
+    "ar": "حفظ هذا التخفيض لـ {0}؟ ستُعاد حساب جميع أقساطه الشهرية لهذه السنة (الصادرة والقادمة)، وكذلك التسجيل إذا طُلب تخفيض عليه. لا تتغير المدفوعات."
+  },
+  "Réduction retirée : ses mensualités reviennent au plein tarif.": {
+    "fr": "Réduction retirée : ses mensualités reviennent au plein tarif.",
+    "en": "Discount removed: the monthly invoices return to the full tariff.",
+    "ar": "تمت إزالة التخفيض: تعود الأقساط الشهرية إلى السعر الكامل."
+  },
+  "Les mensualités de l’élève suivent toujours sa réduction active : en ajouter, en retirer ou la remplacer recalcule toutes ses mensualités de l’année, déjà émises comprises. Les paiements ne sont jamais modifiés ; une mensualité déjà payée au-delà du nouveau montant est signalée à vérifier. Chaque décision est conservée avec son motif.": {
+    "fr": "Les mensualités de l’élève suivent toujours sa réduction active : en ajouter, en retirer ou la remplacer recalcule toutes ses mensualités de l’année, déjà émises comprises. Les paiements ne sont jamais modifiés ; une mensualité déjà payée au-delà du nouveau montant est signalée à vérifier. Chaque décision est conservée avec son motif.",
+    "en": "A pupil's monthly invoices always follow their active discount: adding, removing or replacing it recalculates all their monthly invoices for the year, issued ones included. Payments are never changed; a monthly invoice already paid beyond the new amount is flagged for review. Every decision is kept with its reason.",
+    "ar": "تتبع الأقساط الشهرية للتلميذ دائمًا تخفيضه النشط: إضافته أو إزالته أو استبداله يعيد حساب جميع أقساطه لهذه السنة، بما فيها الصادرة. لا تُعدَّل المدفوعات أبدًا؛ ويُشار إلى القسط المدفوع بأكثر من المبلغ الجديد للمراجعة. يُحفظ كل قرار مع سببه."
   }
 }
