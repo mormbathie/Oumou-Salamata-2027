@@ -7,6 +7,8 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 
+export type SubjectInput = { name?: string; code?: string; coefficient?: number; maxScore?: number; level?: string | null; domain?: string | null; sortOrder?: number };
+
 @Injectable()
 export class ClassesService {
   constructor(private prisma: PrismaService, private readonly users: UsersService) {}
@@ -251,42 +253,50 @@ export class ClassesService {
 
   async getSubjects() {
     return this.prisma.subject.findMany({
-      orderBy: { name: 'asc' },
+      orderBy: [{ level: 'asc' }, { sortOrder: 'asc' }, { name: 'asc' }],
     });
   }
 
-  async createSubject(data: { name: string; code: string; coefficient?: number; level?: string }) {
-    if (!data.name?.trim() || !data.code?.trim()) throw new BadRequestException('Le nom et le code de la matière sont obligatoires.');
-    const coefficient = Number(data.coefficient ?? 1);
-    if (!Number.isFinite(coefficient) || coefficient <= 0) throw new BadRequestException('Coefficient invalide.');
-    return this.prisma.subject.create({
-      data: {
-        name: data.name.trim(),
-        code: data.code.trim().toUpperCase(),
-        coefficient,
-        level: data.level,
-      },
-    });
-  }
-
-  async updateSubject(id: string, data: { name?: string; code?: string; coefficient?: number; level?: string | null }) {
-    const subject = await this.prisma.subject.findUnique({ where: { id }, select: { id: true } });
-    if (!subject) throw new NotFoundException('Matière introuvable.');
+  private subjectFields(data: SubjectInput, creating: boolean) {
     const update: any = {};
-    if (data.name !== undefined) {
+    if (creating || data.name !== undefined) {
       if (!data.name?.trim()) throw new BadRequestException('Le nom de la matière est obligatoire.');
       update.name = data.name.trim();
     }
-    if (data.code !== undefined) {
+    if (creating || data.code !== undefined) {
       if (!data.code?.trim()) throw new BadRequestException('Le code de la matière est obligatoire.');
       update.code = data.code.trim().toUpperCase();
     }
-    if (data.coefficient !== undefined) {
-      const coefficient = Number(data.coefficient);
+    if (creating || data.coefficient !== undefined) {
+      const coefficient = Number(data.coefficient ?? 1);
       if (!Number.isFinite(coefficient) || coefficient <= 0) throw new BadRequestException('Coefficient invalide.');
       update.coefficient = coefficient;
     }
-    if (data.level !== undefined) update.level = data.level || null;
+    if (creating || data.maxScore !== undefined) {
+      const maxScore = Number(data.maxScore ?? 20);
+      if (!Number.isFinite(maxScore) || maxScore <= 0 || maxScore > 1000) throw new BadRequestException('Barème invalide : indiquez sur combien la matière est notée (par exemple 20 ou 40).');
+      update.maxScore = maxScore;
+    }
+    if (data.level !== undefined) update.level = String(data.level || '').trim() || null;
+    if (data.domain !== undefined) update.domain = String(data.domain || '').trim() || null;
+    if (data.sortOrder !== undefined) {
+      const sortOrder = Math.trunc(Number(data.sortOrder) || 0);
+      update.sortOrder = sortOrder;
+    }
+    return update;
+  }
+
+  async createSubject(data: SubjectInput) {
+    const fields = this.subjectFields(data, true);
+    if (await this.prisma.subject.findUnique({ where: { code: fields.code }, select: { id: true } })) throw new BadRequestException(`Le code ${fields.code} est déjà utilisé par une autre matière.`);
+    return this.prisma.subject.create({ data: fields });
+  }
+
+  async updateSubject(id: string, data: SubjectInput) {
+    const subject = await this.prisma.subject.findUnique({ where: { id }, select: { id: true } });
+    if (!subject) throw new NotFoundException('Matière introuvable.');
+    const update = this.subjectFields(data, false);
+    if (update.code && await this.prisma.subject.findFirst({ where: { code: update.code, NOT: { id } }, select: { id: true } })) throw new BadRequestException(`Le code ${update.code} est déjà utilisé par une autre matière.`);
     return this.prisma.subject.update({ where: { id }, data: update });
   }
 }

@@ -11923,5 +11923,120 @@
     "fr": "Les mensualités de l’élève suivent toujours sa réduction active : en ajouter, en retirer ou la remplacer recalcule toutes ses mensualités de l’année, déjà émises comprises. Les paiements ne sont jamais modifiés ; une mensualité déjà payée au-delà du nouveau montant est signalée à vérifier. Chaque décision est conservée avec son motif.",
     "en": "A pupil's monthly invoices always follow their active discount: adding, removing or replacing it recalculates all their monthly invoices for the year, issued ones included. Payments are never changed; a monthly invoice already paid beyond the new amount is flagged for review. Every decision is kept with its reason.",
     "ar": "تتبع الأقساط الشهرية للتلميذ دائمًا تخفيضه النشط: إضافته أو إزالته أو استبداله يعيد حساب جميع أقساطه لهذه السنة، بما فيها الصادرة. لا تُعدَّل المدفوعات أبدًا؛ ويُشار إلى القسط المدفوع بأكثر من المبلغ الجديد للمراجعة. يُحفظ كل قرار مع سببه."
+  },
+  "Matières et barèmes": {
+    "fr": "Matières et barèmes",
+    "en": "Subjects and marking scales",
+    "ar": "المواد وسلالم التنقيط"
+  },
+  "Tous niveaux": {
+    "fr": "Tous niveaux",
+    "en": "All levels",
+    "ar": "كل المستويات"
+  },
+  "sur {0}": {
+    "fr": "sur {0}",
+    "en": "out of {0}",
+    "ar": "من {0}"
+  },
+  "Barème (noté sur) *": {
+    "fr": "Barème (noté sur) *",
+    "en": "Marked out of *",
+    "ar": "التنقيط من *"
+  },
+  "Domaine (facultatif)": {
+    "fr": "Domaine (facultatif)",
+    "en": "Field (optional)",
+    "ar": "المجال (اختياري)"
+  },
+  "Ex : Mathématiques": {
+    "fr": "Ex : Mathématiques",
+    "en": "E.g. Mathematics",
+    "ar": "مثال: الرياضيات"
+  },
+  "Ordre sur le bulletin": {
+    "fr": "Ordre sur le bulletin",
+    "en": "Order on the report card",
+    "ar": "الترتيب في كشف النقاط"
+  },
+  "Barème": {
+    "fr": "Barème",
+    "en": "Out of",
+    "ar": "سلم التنقيط"
+  },
+  "Composition": {
+    "fr": "Composition",
+    "en": "End-of-term exam",
+    "ar": "الامتحان الفصلي"
+  },
+  "Devoir": {
+    "fr": "Devoir",
+    "en": "Homework test",
+    "ar": "فرض"
+  },
+  "Exercice": {
+    "fr": "Exercice",
+    "en": "Exercise",
+    "ar": "تمرين"
+  },
+  "Interrogation": {
+    "fr": "Interrogation",
+    "en": "Quiz",
+    "ar": "استجواب"
+  },
+  "Numéro": {
+    "fr": "Numéro",
+    "en": "Number",
+    "ar": "الرقم"
+  },
+  "Aucune matière pour ce niveau": {
+    "fr": "Aucune matière pour ce niveau",
+    "en": "No subject for this level",
+    "ar": "لا توجد مادة لهذا المستوى"
+  },
+  "Une note dépasse le barème : {0} est noté sur {1}.": {
+    "fr": "Une note dépasse le barème : {0} est noté sur {1}.",
+    "en": "A mark is above the scale: {0} is marked out of {1}.",
+    "ar": "إحدى النقاط تتجاوز السلم: {0} منقطة من {1}."
+  },
+  "Barème : sur {0}": {
+    "fr": "Barème : sur {0}",
+    "en": "Marked out of {0}",
+    "ar": "التنقيط من {0}"
+  },
+  "Compte dans le bulletin": {
+    "fr": "Compte dans le bulletin",
+    "en": "Counts on the report card",
+    "ar": "تُحتسب في كشف النقاط"
+  },
+  "Suivi seulement : ne compte pas dans le bulletin": {
+    "fr": "Suivi seulement : ne compte pas dans le bulletin",
+    "en": "Follow-up only: does not count on the report card",
+    "ar": "للمتابعة فقط: لا تُحتسب في كشف النقاط"
+  },
+  "Déjà saisi ce trimestre :": {
+    "fr": "Déjà saisi ce trimestre :",
+    "en": "Already entered this term:",
+    "ar": "أُدخل في هذا الفصل:"
+  },
+  "Note sur {0}": {
+    "fr": "Note sur {0}",
+    "en": "Mark out of {0}",
+    "ar": "النقطة من {0}"
+  },
+  "Le bulletin se calcule sur les compositions : total des points / total des barèmes, moyenne sur 10.": {
+    "fr": "Le bulletin se calcule sur les compositions : total des points / total des barèmes, moyenne sur 10.",
+    "en": "The report card uses the end-of-term exams: total points over total of the scales, average out of 10.",
+    "ar": "يُحسب كشف النقاط من الامتحانات الفصلية: مجموع النقاط على مجموع السلالم، والمعدل من 10."
+  },
+  "Moyenne : {0} / 10": {
+    "fr": "Moyenne : {0} / 10",
+    "en": "Average: {0} / 10",
+    "ar": "المعدل: {0} / 10"
+  },
+  "Exercices, devoirs et interrogations du trimestre (ne comptent pas dans la moyenne)": {
+    "fr": "Exercices, devoirs et interrogations du trimestre (ne comptent pas dans la moyenne)",
+    "en": "Exercises, homework tests and quizzes of the term (not counted in the average)",
+    "ar": "تمارين وفروض واستجوابات الفصل (لا تُحتسب في المعدل)"
   }
 }

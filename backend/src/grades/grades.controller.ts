@@ -24,15 +24,17 @@ export class GradesController {
   @ApiQuery({ name: 'term', enum: Term, required: false })
   @ApiQuery({ name: 'studentId', required: false })
   @ApiQuery({ name: 'academicYearId', required: false })
+  @ApiQuery({ name: 'examType', required: false })
   async getGrades(
     @Query('classroomId') classroomId?: string,
     @Query('subjectId') subjectId?: string,
     @Query('term') term?: Term,
     @Query('studentId') studentId?: string,
     @Query('academicYearId') academicYearId?: string,
+    @Query('examType') examType?: string,
     @CurrentUser() user?: any,
   ) {
-    return this.gradesService.getGrades({ classroomId, subjectId, term, studentId, academicYearId }, user);
+    return this.gradesService.getGrades({ classroomId, subjectId, term, studentId, academicYearId, examType }, user);
   }
 
   @Post()

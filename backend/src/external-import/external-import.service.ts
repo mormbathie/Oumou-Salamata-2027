@@ -408,7 +408,7 @@ export class ExternalImportService {
 
   private async checkGrades(rows: Row[], firstLine: number): Promise<Checked[]> {
     const pupils = await this.pupils();
-    const subjects = await this.prisma.subject.findMany({ select: { id: true, name: true, code: true, coefficient: true } });
+    const subjects = await this.prisma.subject.findMany({ select: { id: true, name: true, code: true, coefficient: true, maxScore: true } });
     const subjectOf = (value: string) => subjects.find(subject => plain(subject.name) === plain(value) || plain(subject.code) === plain(value));
     const year = await this.currentYear();
     const today = new Date().toISOString().slice(0, 10);
@@ -421,14 +421,15 @@ export class ExternalImportService {
       if (student && !enrollment) messages.push('Élève sans classe cette année.');
       const subject = row.subject ? subjectOf(row.subject) : undefined;
       if (!subject) messages.push(row.subject ? `Matière « ${row.subject} » inconnue (matières : ${subjects.map(item => item.name).join(', ') || 'aucune'}).` : 'Matière manquante.');
-      const maxScore = row.maxScore ? Number(String(row.maxScore).replace(',', '.')) : 20;
-      if (!Number.isFinite(maxScore) || maxScore <= 0 || maxScore > 100) messages.push(`Barème « ${row.maxScore} » invalide.`);
+      const maxScore = row.maxScore ? Number(String(row.maxScore).replace(',', '.')) : subject?.maxScore || 20;
+      if (!Number.isFinite(maxScore) || maxScore <= 0 || maxScore > 1000) messages.push(`Barème « ${row.maxScore} » invalide.`);
       const score = Number(String(row.score || '').replace(',', '.').replace(/\s/g, ''));
       if (!row.score || !Number.isFinite(score)) messages.push(row.score ? `Note « ${row.score} » invalide.` : 'Note manquante.');
       else if (score < 0 || score > maxScore) messages.push(`Note ${score} hors du barème (0 à ${maxScore}).`);
       const term = termValue(row.term);
       if (!term) messages.push(row.term ? `Trimestre « ${row.term} » non reconnu (1, 2 ou 3).` : 'Trimestre manquant.');
-      const examType = /compo/.test(plain(row.examType)) ? 'COMPOSITION' : /interro/.test(plain(row.examType)) ? 'INTERRO' : 'DEVOIR';
+      const examNumber = Number(/(\d{1,2})/.exec(String(row.examType || ''))?.[1] || 1);
+      const examType = `${/compo/.test(plain(row.examType)) ? 'COMPOSITION' : /interro/.test(plain(row.examType)) ? 'INTERRO' : /exerc/.test(plain(row.examType)) ? 'EXERCICE' : 'DEVOIR'}_${examNumber}`;
       const date = row.date ? dateValue(row.date) : today;
       if (!date) messages.push(`Date « ${row.date} » non reconnue.`);
       const summary = `${student ? `${student.firstName} ${student.lastName}` : row.studentName || `${row.firstName || ''} ${row.lastName || ''}`.trim()} — ${subject?.name || row.subject || '?'} : ${row.score || '?'}/${maxScore} · ${term ? `T${term.slice(-1)}` : '?'}`;

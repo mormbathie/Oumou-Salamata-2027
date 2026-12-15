@@ -21,7 +21,10 @@ export const GradesPage: React.FC = () => {
   const [selectedClass, setSelectedClass] = useState<string>('');
   const [selectedSubject, setSelectedSubject] = useState<string>('');
   const [selectedTerm, setSelectedTerm] = useState<string>('TRIMESTRE_1');
-  const [examType, setExamType] = useState<string>('COMPOSITION');
+  const [examKind, setExamKind] = useState<string>('COMPOSITION');
+  const [examNumber, setExamNumber] = useState<number>(1);
+  const examType = `${examKind}_${examNumber}`;
+  const [termGrades, setTermGrades] = useState<any[]>([]);
 
   // Mode
   const [activeTab, setActiveTab] = useState<'entry' | 'report_cards'>('entry');
@@ -39,11 +42,27 @@ export const GradesPage: React.FC = () => {
       setClasses(cls);
       if (cls.length > 0) setSelectedClass(cls[0].id);
     });
-    classesApi.getSubjects().then((subs) => {
-      setSubjects(subs);
-      if (subs.length > 0) setSelectedSubject(subs[0].id);
-    });
+    classesApi.getSubjects().then(setSubjects);
   }, []);
+
+  // Only the subjects of the class's level (or of every level) are offered.
+  const classLevel = classes.find((c) => c.id === selectedClass)?.level;
+  const classSubjects = subjects.filter((s) => !s.level || s.level === classLevel);
+  const subject = classSubjects.find((s) => s.id === selectedSubject);
+  const maxScore = subject?.maxScore ?? 20;
+  useEffect(() => {
+    if (classSubjects.length && !classSubjects.some((s) => s.id === selectedSubject)) setSelectedSubject(classSubjects[0].id);
+    if (!classSubjects.length && selectedSubject) setSelectedSubject('');
+  }, [subjects, selectedClass, classes]);
+
+  const kindLabels: Record<string, string> = { COMPOSITION: 'Composition', DEVOIR: 'Devoir', EXERCICE: 'Exercice', INTERRO: 'Interrogation' };
+  const assessmentLabel = (type: string) => {
+    const [kind, number] = String(type || '').split('_');
+    return `${t(kindLabels[kind] || kind)} ${number || 1}`;
+  };
+  // Assessments already entered for this class, subject and term, with how many marks each.
+  const enteredAssessments = Object.entries(termGrades.reduce((acc: Record<string, number>, g: any) => ({ ...acc, [g.examType]: (acc[g.examType] || 0) + 1 }), {} as Record<string, number>) as Record<string, number>)
+    .sort(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true }));
 
   const loadClassData = async () => {
     if (!selectedClass) return;
@@ -59,16 +78,20 @@ export const GradesPage: React.FC = () => {
           subjectId: selectedSubject,
           term: selectedTerm,
         });
+        setTermGrades(existingGrades);
 
         const initialInputs: Record<string, { score: string; remarks: string }> = {};
         for (const enr of details.enrollments || []) {
-          const g = existingGrades.find((item: any) => item.studentId === enr.studentId);
+          const g = existingGrades.find((item: any) => item.studentId === enr.studentId && item.examType === examType);
           initialInputs[enr.studentId] = {
             score: g ? String(g.score) : '',
             remarks: g?.remarks || '',
           };
         }
         setGradesInput(initialInputs);
+      } else {
+        setTermGrades([]);
+        setGradesInput({});
       }
 
       // Load report cards for this class
@@ -90,7 +113,7 @@ export const GradesPage: React.FC = () => {
 
   useEffect(() => {
     loadClassData();
-  }, [selectedClass, selectedSubject, selectedTerm]);
+  }, [selectedClass, selectedSubject, selectedTerm, examType]);
 
   const handleScoreChange = (studentId: string, value: string) => {
     setGradesInput((prev) => ({
@@ -116,13 +139,20 @@ export const GradesPage: React.FC = () => {
     if (!selectedClass || !selectedSubject) return;
 
     try {
+      // An emptied mark that was saved before is sent empty, so it is taken away.
+      const saved = new Set(termGrades.filter((g) => g.examType === examType).map((g) => g.studentId));
       const gradesArray = Object.entries(gradesInput)
-        .filter(([_, val]) => val.score !== '')
+        .filter(([studentId, val]) => val.score !== '' || saved.has(studentId))
         .map(([studentId, val]) => ({
           studentId,
-          score: Number(val.score),
+          score: val.score === '' ? null : Number(String(val.score).replace(',', '.')),
           remarks: val.remarks,
         }));
+      const outOfRange = gradesArray.find((g) => g.score !== null && (!Number.isFinite(g.score) || g.score < 0 || g.score > maxScore));
+      if (outOfRange) {
+        alert(t("Une note dépasse le barème : {0} est noté sur {1}.", [subject?.name || '', maxScore]));
+        return;
+      }
 
       if (gradesArray.length === 0) {
         alert(t("Enter at least one grade"));
@@ -140,7 +170,7 @@ export const GradesPage: React.FC = () => {
       alert(res.message);
       loadClassData();
     } catch (err: any) {
-      alert(t("Erreur d'enregistrement: {0}", [err.message]));
+      alert(t("Erreur d'enregistrement: {0}", [err.response?.data?.message || err.message]));
     }
   };
 
@@ -244,9 +274,10 @@ export const GradesPage: React.FC = () => {
                 onChange={(e) => setSelectedSubject(e.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium focus:ring-2 focus:ring-emerald-500"
               >
-                {subjects.map((s) => (
+                {classSubjects.length === 0 && <option value="">{t("Aucune matière pour ce niveau")}</option>}
+                {classSubjects.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} {t("(Coeff")}{s.coefficient})
+                    {s.name} — {t("sur {0}", [s.maxScore ?? 20])}
                   </option>
                 ))}
               </select>
@@ -254,16 +285,23 @@ export const GradesPage: React.FC = () => {
 
             <div>
               <label className="font-semibold text-slate-600 block mb-1">{t("Assessment type:")}</label>
-              <select
-                value={examType}
-                onChange={(e) => setExamType(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="COMPOSITION">{t("Composition Trimestrielle")}</option>
-                <option value="DEVOIR_1">{t("Devoir N°1")}</option>
-                <option value="DEVOIR_2">{t("Devoir N°2")}</option>
-                <option value="INTERRO">{t("Quiz / Test")}</option>
-              </select>
+              <div className="flex gap-2">
+                <select
+                  value={examKind}
+                  onChange={(e) => setExamKind(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium focus:ring-2 focus:ring-emerald-500"
+                >
+                  {Object.entries(kindLabels).map(([kind, label]) => <option key={kind} value={kind}>{t(label)}</option>)}
+                </select>
+                <select
+                  value={examNumber}
+                  onChange={(e) => setExamNumber(Number(e.target.value))}
+                  aria-label={t("Numéro")}
+                  className="w-20 bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium focus:ring-2 focus:ring-emerald-500"
+                >
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>N° {n}</option>)}
+                </select>
+              </div>
             </div>
           </>
         )}
@@ -275,10 +313,21 @@ export const GradesPage: React.FC = () => {
           <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-slate-800">
-                {t("Entering grades for:")}{classDetails?.name || t("Class")} • {subjects.find((s) => s.id === selectedSubject)?.name || t("Subject")}
+                {t("Entering grades for:")}{classDetails?.name || t("Class")} • {subject?.name || t("Subject")}
               </h3>
               <p className="text-[11px] text-slate-500">
-                {t("Standard grading scale of 20 points")}</p>
+                {assessmentLabel(examType)} · {t("Barème : sur {0}", [maxScore])} · {examKind === 'COMPOSITION' ? t("Compte dans le bulletin") : t("Suivi seulement : ne compte pas dans le bulletin")}</p>
+              {enteredAssessments.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="text-[11px] text-slate-500">{t("Déjà saisi ce trimestre :")}</span>
+                  {enteredAssessments.map(([type, count]) => (
+                    <button key={type} type="button" onClick={() => { const [kind, n] = type.split('_'); setExamKind(kind); setExamNumber(Number(n) || 1); }}
+                      className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${type === examType ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                      {assessmentLabel(type)} ({count})
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <button
               onClick={handleSaveGrades}
@@ -295,7 +344,7 @@ export const GradesPage: React.FC = () => {
                 <tr>
                   <th className="px-5 py-3">{t("N°")}</th>
                   <th className="px-4 py-3">{t("Student ID & name")}</th>
-                  <th className="px-4 py-3 w-40">{t("Note sur 20")}</th>
+                  <th className="px-4 py-3 w-40">{t("Note sur {0}", [maxScore])}</th>
                   <th className="px-4 py-3">{t("Teacher comments")}</th>
                 </tr>
               </thead>
@@ -325,14 +374,14 @@ export const GradesPage: React.FC = () => {
                             <input
                               type="number"
                               min="0"
-                              max="20"
+                              max={maxScore}
                               step="0.25"
-                              placeholder="-- / 20"
+                              placeholder={`-- / ${maxScore}`}
                               value={gradeVal}
                               onChange={(e) => handleScoreChange(student.id, e.target.value)}
                               className="w-24 p-2 font-bold text-center border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-white"
                             />
-                            <span className="text-slate-400 font-bold">/ 20</span>
+                            <span className="text-slate-400 font-bold">/ {maxScore}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3">
@@ -363,7 +412,7 @@ export const GradesPage: React.FC = () => {
                 {t("Class report cards:")}{classDetails?.name} ({selectedTerm})
               </h3>
               <p className="text-[11px] text-slate-500">
-                {t("Automatically calculate ranks, class averages, and official comments")}</p>
+                {t("Le bulletin se calcule sur les compositions : total des points / total des barèmes, moyenne sur 10.")}</p>
             </div>
             <button
               onClick={handleGenerateClassBulletins}
@@ -408,10 +457,10 @@ export const GradesPage: React.FC = () => {
                         {rc.student?.firstName} {rc.student?.lastName}
                       </td>
                       <td className="px-4 py-3 font-bold text-sm text-emerald-700">
-                        {rc.overallAverage} / 20
+                        {rc.overallAverage} / 10
                       </td>
                       <td className="px-4 py-3 text-slate-500">
-                        {rc.classAverage ? `${rc.classAverage} / 20` : '-'}
+                        {rc.classAverage ? `${rc.classAverage} / 10` : '-'}
                       </td>
                       <td className="px-4 py-3 font-medium text-slate-700">
                         {rc.appreciation}
@@ -473,20 +522,18 @@ export const GradesPage: React.FC = () => {
                   <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
                     <tr>
                       <th className="px-4 py-2.5">{t("Subjects Taught")}</th>
-                      <th className="px-3 py-2.5 text-center">{t("Coeff")}</th>
-                      <th className="px-3 py-2.5 text-center">{t("Moyenne / 20")}</th>
-                      <th className="px-3 py-2.5 text-center">{t("Points (Note x Coeff)")}</th>
-                      <th className="px-4 py-2.5">{t("Teacher Comments")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Barème")}</th>
+                      <th className="px-3 py-2.5 text-center">{t("Note")}</th>
+                      <th className="px-4 py-2.5">{t("Appréciation")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {selectedReportCard.subjectBreakdown?.map((sub: any, i: number) => (
                       <tr key={i} className="hover:bg-slate-50">
                         <td className="px-4 py-2.5 font-semibold text-slate-800">{sub.subjectName}</td>
-                        <td className="px-3 py-2.5 text-center font-mono">{sub.coefficient}</td>
-                        <td className="px-3 py-2.5 text-center font-bold text-emerald-700">{sub.average}</td>
-                        <td className="px-3 py-2.5 text-center font-mono font-bold text-slate-800">{sub.totalPoints}</td>
-                        <td className="px-4 py-2.5 text-slate-600 italic text-[11px]">{sub.appreciation}</td>
+                        <td className="px-3 py-2.5 text-center font-mono">{sub.maxScore}{sub.coefficient !== 1 ? ` × ${sub.coefficient}` : ''}</td>
+                        <td className="px-3 py-2.5 text-center font-bold text-emerald-700">{sub.score}</td>
+                        <td className="px-4 py-2.5 text-slate-600 italic text-[11px]">{sub.remarks || sub.appreciation}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -494,16 +541,26 @@ export const GradesPage: React.FC = () => {
                   <tfoot className="bg-slate-100 font-bold text-slate-800 border-t border-slate-200">
                     <tr>
                       <td className="px-4 py-2.5 uppercase">{t("OVERALL TOTAL")}</td>
-                      <td className="px-3 py-2.5 text-center">{selectedReportCard.totalCoeff || 8}</td>
-                      <td className="px-3 py-2.5 text-center text-sm text-emerald-800 font-black">
-                        {selectedReportCard.overallAverage} / 20
-                      </td>
+                      <td className="px-3 py-2.5 text-center">{selectedReportCard.totalMaxScore}</td>
                       <td className="px-3 py-2.5 text-center font-mono">{selectedReportCard.totalScore}</td>
-                      <td className="px-4 py-2.5 text-emerald-700 font-semibold">{selectedReportCard.appreciation}</td>
+                      <td className="px-4 py-2.5 text-emerald-700 font-semibold">
+                        <span className="text-sm text-emerald-800 font-black">{t("Moyenne : {0} / 10", [selectedReportCard.overallAverage])}</span> · {selectedReportCard.appreciation}
+                      </td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
+
+              {selectedReportCard.otherAssessments?.length > 0 && (
+                <div className="rounded-xl border border-slate-200 p-3 text-xs">
+                  <p className="mb-2 font-semibold text-slate-700">{t("Exercices, devoirs et interrogations du trimestre (ne comptent pas dans la moyenne)")}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedReportCard.otherAssessments.map((a: any, i: number) => (
+                      <span key={i} className="rounded-lg bg-slate-50 px-2 py-1 text-slate-600">{a.subjectName} · {assessmentLabel(a.examType)} : <b>{a.score}/{a.maxScore}</b></span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Statistics & Ranking */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-center">
@@ -554,7 +611,7 @@ export const GradesPage: React.FC = () => {
                 {t("Close")}</button>
               <button
                 type="button"
-                onClick={() => printSchoolDocument(t("Print Report Card"), `<h3>${escapeHtml(selectedReportCard.student?.firstName)} ${escapeHtml(selectedReportCard.student?.lastName)}</h3><p>${escapeHtml(t("Matricule"))}: ${escapeHtml(selectedReportCard.student?.matricule)} · ${escapeHtml(t("Class"))}: ${escapeHtml(selectedReportCard.classroom?.name)}</p><table><thead><tr><th>${escapeHtml(t("Subject"))}</th><th>${escapeHtml(t("Coefficient"))}</th><th>${escapeHtml(t("Average"))}</th><th>${escapeHtml(t("Appreciation"))}</th></tr></thead><tbody>${(selectedReportCard.subjectBreakdown || []).map((s:any)=>`<tr><td>${escapeHtml(s.subjectName)}</td><td>${escapeHtml(s.coefficient)}</td><td>${escapeHtml(s.average)}</td><td>${escapeHtml(s.appreciation)}</td></tr>`).join('')}</tbody></table><p>${escapeHtml(t("Average"))}: ${escapeHtml(selectedReportCard.overallAverage)} / 20</p><p>${escapeHtml(t("Student Rank"))}: ${escapeHtml(selectedReportCard.rank ?? '-')}</p><p>${escapeHtml(t("Class Average"))}: ${escapeHtml(selectedReportCard.classAverage ?? '—')}</p><p>${escapeHtml(selectedReportCard.appreciation)}</p><div class="signatures"><span>${escapeHtml(t("Teacher"))}</span><span>${escapeHtml(t("Principal’s Approval"))}</span><span>${escapeHtml(t("Parent’s Signature"))}</span></div>`, selectedReportCard.academicYear?.name || '2026/2027') }
+                onClick={() => printSchoolDocument(t("Print Report Card"), `<h3>${escapeHtml(selectedReportCard.student?.firstName)} ${escapeHtml(selectedReportCard.student?.lastName)}</h3><p>${escapeHtml(t("Matricule"))}: ${escapeHtml(selectedReportCard.student?.matricule)} · ${escapeHtml(t("Class"))}: ${escapeHtml(selectedReportCard.classroom?.name)}</p><table><thead><tr><th>${escapeHtml(t("Subject"))}</th><th>${escapeHtml(t("Barème"))}</th><th>${escapeHtml(t("Note"))}</th><th>${escapeHtml(t("Appréciation"))}</th></tr></thead><tbody>${(selectedReportCard.subjectBreakdown || []).map((s:any)=>`<tr><td>${escapeHtml(s.subjectName)}</td><td>${escapeHtml(s.maxScore)}</td><td>${escapeHtml(s.score)}</td><td>${escapeHtml(s.remarks || s.appreciation)}</td></tr>`).join('')}<tr><th>${escapeHtml(t("OVERALL TOTAL"))}</th><th>${escapeHtml(selectedReportCard.totalMaxScore)}</th><th>${escapeHtml(selectedReportCard.totalScore)}</th><th></th></tr></tbody></table><p><b>${escapeHtml(t("Moyenne : {0} / 10", [selectedReportCard.overallAverage]))}</b> · ${escapeHtml(selectedReportCard.appreciation)}</p><p>${escapeHtml(t("Student Rank"))}: ${escapeHtml(selectedReportCard.rank ?? '-')}</p><p>${escapeHtml(t("Class Average"))}: ${escapeHtml(selectedReportCard.classAverage ?? '—')} / 10</p><div class="signatures"><span>${escapeHtml(t("Teacher"))}</span><span>${escapeHtml(t("Principal’s Approval"))}</span><span>${escapeHtml(t("Parent’s Signature"))}</span></div>`, selectedReportCard.academicYear?.name || '2026/2027') }
                 className="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-md"
               >
                 <Printer className="w-3.5 h-3.5" />

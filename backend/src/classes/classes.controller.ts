@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Put, Body, Param, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { ClassesService } from './classes.service';
+import type { SubjectInput } from './classes.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -41,14 +42,14 @@ export class ClassesController {
   @Post('subjects')
   @Roles('ADMIN', 'DIRECTEUR')
   @ApiOperation({ summary: 'Ajouter une matière' })
-  async createSubject(@Body() body: { name: string; code: string; coefficient?: number; level?: string }) {
+  async createSubject(@Body() body: SubjectInput) {
     return this.classesService.createSubject(body);
   }
 
   @Put('subjects/:id')
   @Roles('ADMIN', 'DIRECTEUR')
   @ApiOperation({ summary: 'Modifier une matière' })
-  async updateSubject(@Param('id') id: string, @Body() body: { name?: string; code?: string; coefficient?: number; level?: string | null }) {
+  async updateSubject(@Param('id') id: string, @Body() body: SubjectInput) {
     return this.classesService.updateSubject(id, body);
   }
 

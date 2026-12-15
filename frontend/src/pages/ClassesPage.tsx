@@ -42,6 +42,21 @@ export const ClassesPage: React.FC = () => {
   const [subName, setSubName] = useState('');
   const [subCode, setSubCode] = useState('');
   const [subCoeff, setSubCoeff] = useState(1.0);
+  const [subMax, setSubMax] = useState(20);
+  const [subLevel, setSubLevel] = useState('');
+  const [subDomain, setSubDomain] = useState('');
+  const [subOrder, setSubOrder] = useState(0);
+  const openSubject = (subject?: any) => {
+    setEditingSubjectId(subject?.id || null);
+    setSubName(subject?.name || '');
+    setSubCode(subject?.code || '');
+    setSubCoeff(subject?.coefficient ?? 1);
+    setSubMax(subject?.maxScore ?? 20);
+    setSubLevel(subject?.level || '');
+    setSubDomain(subject?.domain || '');
+    setSubOrder(subject?.sortOrder ?? 0);
+    setShowSubjectModal(true);
+  };
 
   const loadData = async () => {
     try {
@@ -91,14 +106,15 @@ export const ClassesPage: React.FC = () => {
         name: subName,
         code: subCode,
         coefficient: Number(subCoeff),
+        maxScore: Number(subMax),
+        level: subLevel || null,
+        domain: subDomain || null,
+        sortOrder: Number(subOrder) || 0,
       };
       if (editingSubjectId) await classesApi.updateSubject(editingSubjectId, payload);
       else await classesApi.createSubject(payload);
       setShowSubjectModal(false);
       setEditingSubjectId(null);
-      setSubName('');
-      setSubCode('');
-      setSubCoeff(1.0);
       await loadData();
     } catch (err: any) {
       alert(t("Error: {0}", [err.response?.data?.message || err.message]));
@@ -146,13 +162,8 @@ export const ClassesPage: React.FC = () => {
     setShowClassModal(true);
   };
 
-  const editSubject = (subject: any) => {
-    setEditingSubjectId(subject.id);
-    setSubName(subject.name);
-    setSubCode(subject.code);
-    setSubCoeff(subject.coefficient);
-    setShowSubjectModal(true);
-  };
+  const editSubject = (subject: any) => openSubject(subject);
+  const classLevels = [...new Set(classes.map((c: any) => c.level).filter(Boolean))].sort();
 
   return (
     <div className="space-y-6">
@@ -172,7 +183,7 @@ export const ClassesPage: React.FC = () => {
             <span>{t("Create a class")}</span>
           </button>}
           {canManage && <button
-            onClick={() => { setEditingSubjectId(null); setSubName(''); setSubCode(''); setSubCoeff(1); setShowSubjectModal(true); }}
+            onClick={() => openSubject()}
             className="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-medium text-sm shadow-md transition"
           >
             <Plus className="w-4 h-4" />
@@ -246,7 +257,7 @@ export const ClassesPage: React.FC = () => {
       {/* Subjects Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="font-bold text-sm text-slate-800">{t("Subjects and Coefficients")}</h3>
+          <h3 className="font-bold text-sm text-slate-800">{t("Matières et barèmes")}</h3>
           <span className="text-xs text-slate-500">{subjects.length} {t("subjects configured")}</span>
         </div>
         <table className="w-full text-left text-xs">
@@ -254,6 +265,8 @@ export const ClassesPage: React.FC = () => {
             <tr>
               <th className="px-5 py-3">{t("Code")}</th>
               <th className="px-4 py-3">{t("Subject")}</th>
+              <th className="px-4 py-3">{t("Niveau")}</th>
+              <th className="px-4 py-3 text-center">{t("Barème")}</th>
               <th className="px-4 py-3 text-center">{t("Coefficient Officiel")}</th>
               <th className="px-5 py-3 text-right">{t("Actions")}</th>
             </tr>
@@ -262,7 +275,9 @@ export const ClassesPage: React.FC = () => {
             {subjects.map((sub) => (
               <tr key={sub.id} className="hover:bg-slate-50">
                 <td className="px-5 py-3 font-mono font-bold text-emerald-800">{sub.code}</td>
-                <td className="px-4 py-3 font-semibold text-slate-800">{sub.name}</td>
+                <td className="px-4 py-3 font-semibold text-slate-800">{sub.name}{sub.domain ? <span className="block text-[10px] font-normal text-slate-500">{sub.domain}</span> : null}</td>
+                <td className="px-4 py-3 text-slate-600">{sub.level || t("Tous niveaux")}</td>
+                <td className="px-4 py-3 text-center font-bold text-slate-700">{t("sur {0}", [sub.maxScore ?? 20])}</td>
                 <td className="px-4 py-3 text-center font-bold text-slate-700">{sub.coefficient}</td>
                 <td className="px-5 py-3 text-right">
                   {canManage ? <button type="button" onClick={() => editSubject(sub)} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-emerald-800 hover:bg-emerald-50"><Pencil className="h-3 w-3" />{t("Edit")}</button> : <span className="inline-flex items-center gap-1 text-emerald-800"><CheckCircle2 className="h-3 w-3" />{t("Active")}</span>}
@@ -429,6 +444,28 @@ export const ClassesPage: React.FC = () => {
                   onChange={(e) => setSubCode(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-medium text-slate-700 block mb-1">{t("Barème (noté sur) *")}</label>
+                  <input type="number" step="1" min="1" max="1000" required value={subMax} onChange={(e) => setSubMax(Number(e.target.value))} className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label className="font-medium text-slate-700 block mb-1">{t("Niveau")}</label>
+                  <select value={subLevel} onChange={(e) => setSubLevel(e.target.value)} className="w-full p-2.5 border border-slate-200 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500">
+                    <option value="">{t("Tous niveaux")}</option>
+                    {[...new Set([...classLevels, subLevel].filter(Boolean))].map((level) => <option key={level} value={level}>{level}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="font-medium text-slate-700 block mb-1">{t("Domaine (facultatif)")}</label>
+                  <input type="text" placeholder={t("Ex : Mathématiques")} value={subDomain} onChange={(e) => setSubDomain(e.target.value)} className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label className="font-medium text-slate-700 block mb-1">{t("Ordre sur le bulletin")}</label>
+                  <input type="number" step="1" value={subOrder} onChange={(e) => setSubOrder(Number(e.target.value))} className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500" />
+                </div>
               </div>
 
               <div>
