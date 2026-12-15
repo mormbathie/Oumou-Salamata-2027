@@ -11,7 +11,7 @@ describe('Class lists', () => {
     ],
   });
   const setup = () => {
-    const prisma: any = { classroom: { findMany: jest.fn().mockResolvedValue([classroom('CE1 A', 'CE1'), classroom('CI A', 'CI')]) } };
+    const prisma: any = { classroom: { findMany: jest.fn().mockResolvedValue([classroom('CE1 A', 'CE1'), classroom('CI A', 'CI')]) }, arabicClass: { findMany: jest.fn().mockResolvedValue([]) } };
     return { service: new ClassListsService(prisma), prisma };
   };
   const teacher = { roles: ['ENSEIGNANT'], email: 'fatou@ecole.sn' };

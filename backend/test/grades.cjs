@@ -1,7 +1,7 @@
 // Grades with a barème per subject (ressources /40, compétences /20…), numbered assessments that replace
 // instead of piling up, and a report card made from the compositions only, averaged on 10.
 const assert=require('node:assert/strict');const{randomUUID}=require('node:crypto');const{PrismaClient}=require('@prisma/client');
-const{ClassesService}=require('../dist/src/classes/classes.service');const{ArabicClassesService}=require('../dist/src/classes/arabic-classes.service');const{GradesService}=require('../dist/src/grades/grades.service');
+const{ClassesService}=require('../dist/src/classes/classes.service');const{ArabicClassesService}=require('../dist/src/classes/arabic-classes.service');const{GradesService}=require('../dist/src/grades/grades.service');const{StudentsService}=require('../dist/src/students/students.service');const{ClassListsService}=require('../dist/src/class-lists/class-lists.service');
 (async()=>{
  if(!process.env.DATABASE_URL?.includes('_test'))throw Error('Isolated test DB required');
  const db=new PrismaClient(),tag=randomUUID().slice(0,8).toUpperCase();
@@ -108,6 +108,15 @@ const{ClassesService}=require('../dist/src/classes/classes.service');const{Arabi
   const frCard=await grades.getReportCardDetails(awa.id,room.id,'TRIMESTRE_1',year.id,as);
   assert.equal(frCard.overallAverage,7.57);assert.equal(frCard.subjectBreakdown.length,3);
   assert.deepEqual((await grades.getClassReportCards(room.id,'TRIMESTRE_1',year.id,as)).map(c=>c.studentId),[awa.id,modou.id]);
+
+  // The oustaz sees his pupils in the pupil list, their files and the class lists, not the other pupils.
+  const students=new StudentsService(db,{studentPhoto:async()=>({})}),lists=new ClassListsService(db);
+  assert.deepEqual((await students.findAll({},asOustaz)).map(p=>p.firstName).sort(),['Awa','Fatou']);
+  assert.equal((await students.findOne(fatou.id,asOustaz)).id,fatou.id);await assert.rejects(students.findOne(modou.id,asOustaz));
+  assert.deepEqual((await students.findAll({},as)).map(p=>p.firstName).sort(),['Awa','Modou'],'the French teacher keeps only his class');
+  const arList=(await lists.lists({},asOustaz));assert.deepEqual(arList.map(l=>l.name),['CI arabe']);
+  assert.deepEqual(arList[0].students.map(p=>[p.firstName,p.classroom]).sort(),[['Awa','CE1 '+tag],['Fatou','CP '+tag]]);
+  assert.deepEqual((await lists.lists({},as)).map(l=>l.name),['CE1 '+tag]);
 
   // Leaving the Arabic class: the pupil is no longer offered there.
   assert.deepEqual(await arabic.setStudents(ci.id,[fatou.id]),{count:1,left:1,joined:1});

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, ListOrdered, Printer } from 'lucide-react';
-import { classesApi, classListsApi } from '../services/api';
+import { arabicClassesApi, classesApi, classListsApi } from '../services/api';
 import { escapeHtml, printSchoolDocument } from '../utils/schoolDocuments';
 import { t } from '../i18n/index';
 
@@ -29,8 +29,10 @@ export function ClassListsPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    Promise.all([classListsApi.columns(), classesApi.getAll()])
-      .then(([meta, classRows]) => {
+    // French classes then Arabic classes (CI arabe…), both offered in the class filter.
+    Promise.all([classListsApi.columns(), classesApi.getAll(), arabicClassesApi.list().catch(() => [])])
+      .then(([meta, frenchRows, arabicRows]) => {
+        const classRows = [...frenchRows, ...arabicRows];
         setColumns(meta.columns); setClasses(classRows);
         const initial = loadSettings(meta.defaults);
         const known = initial.columns.filter(key => meta.columns.some(column => column.key === key));

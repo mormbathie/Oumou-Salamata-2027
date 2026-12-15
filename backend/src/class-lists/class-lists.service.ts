@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import ExcelJS from 'exceljs';
 import { PrismaService } from '../prisma/prisma.service';
 import { banner, schoolLogo } from '../data-transfer/export-design';
-import { seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
+import { arabicTaughtBy, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
 
 // Columns the user can choose for a class list (order = display order).
 export const CLASS_LIST_COLUMNS = [
@@ -49,9 +49,12 @@ export class ClassListsService {
     const families = seesFamilies(roles);
     const classWhere: Prisma.ClassroomWhereInput = { academicYear: { isCurrent: true } };
     if (query.classId) classWhere.id = String(query.classId);
+    const arabicWhere: Prisma.ArabicClassWhereInput = { academicYear: { isCurrent: true } };
+    if (query.classId) arabicWhere.id = String(query.classId);
     if (teacherOnly(roles, ALL_CLASSES)) {
       if (!requester?.email) throw new ForbiddenException('Aucune classe ne vous est affectée.');
       Object.assign(classWhere, taughtBy(requester.email));
+      Object.assign(arabicWhere, arabicTaughtBy(requester.email));
     }
     const studentWhere: Prisma.StudentWhereInput = { status: 'ACTIVE', departure: { is: null } };
     if (query.gender) studentWhere.gender = query.gender as any;
@@ -70,12 +73,32 @@ export class ClassListsService {
         },
       },
     });
+    // Arabic classes (CI arabe…) are listed after the French ones, each pupil with their French class.
+    const arabicClasses = await this.prisma.arabicClass.findMany({
+      where: arabicWhere, orderBy: [{ level: 'asc' }, { name: 'asc' }],
+      select: {
+        id: true, name: true, level: true, academicYear: { select: { name: true, id: true } },
+        teacher: { select: { firstName: true, lastName: true } },
+        students: { where: studentWhere, select: {
+          id: true, matricule: true, firstName: true, lastName: true, dateOfBirth: true, placeOfBirth: true, gender: true,
+          ...(families ? { parent: { select: { firstName: true, lastName: true, phone: true } } } : {}),
+          enrollments: { where: { status: 'REGISTERED', academicYear: { isCurrent: true } }, select: { enrollmentDate: true, classroom: { select: { name: true } } } },
+        } },
+      },
+    });
+    for (const room of arabicClasses) {
+      classrooms.push({
+        id: room.id, name: room.name, level: room.level, academicYear: room.academicYear, teacher: room.teacher, coTeachers: [],
+        enrollments: room.students.filter((student: any) => student.enrollments.length).map((student: any) => ({ enrollmentDate: student.enrollments[0].enrollmentDate, student: { ...student, frenchClass: student.enrollments[0].classroom.name } })),
+        arabic: true,
+      } as any);
+    }
     if (query.classId && !classrooms.length) throw new BadRequestException('Classe introuvable ou non accessible.');
     const compare = (a: any, b: any) => sort === 'dateOfBirth' ? a.dateOfBirth.getTime() - b.dateOfBirth.getTime()
       : String(a[sort] || '').localeCompare(String(b[sort] || ''), 'fr', { sensitivity: 'base' }) || String(a.firstName).localeCompare(String(b.firstName), 'fr', { sensitivity: 'base' });
     const levels = ['TPS', 'PS', 'MS', 'GS', 'CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
     const rank = (level: string) => { const index = levels.indexOf(String(level).toUpperCase()); return index < 0 ? 999 : index; };
-    classrooms.sort((a, b) => rank(a.level) - rank(b.level) || a.name.localeCompare(b.name, 'fr'));
+    classrooms.sort((a: any, b: any) => Number(Boolean(a.arabic)) - Number(Boolean(b.arabic)) || rank(a.level) - rank(b.level) || a.name.localeCompare(b.name, 'fr'));
     return classrooms.map(classroom => {
       const students = classroom.enrollments.map(({ student, enrollmentDate }) => ({ ...student, enrollmentDate } as any)).sort(compare);
       const teachers = [fullName(classroom.teacher), ...classroom.coTeachers.map(row => fullName(row.user))].filter(Boolean);
@@ -86,7 +109,7 @@ export class ClassListsService {
         students: students.map((student, index) => ({
           index: index + 1, id: student.id, matricule: student.matricule, lastName: student.lastName, firstName: student.firstName,
           dateOfBirth: day(student.dateOfBirth), placeOfBirth: student.placeOfBirth || '', gender: student.gender === 'FEMALE' ? 'F' : 'M',
-          classroom: classroom.name,
+          classroom: (student as any).frenchClass || classroom.name,
           enrollmentDate: day(student.enrollmentDate),
           // Families' names and phone numbers stay with the administration: never loaded for a teacher.
           parentName: families ? fullName(student.parent) : '', parentPhone: families ? student.parent?.phone || '' : '', signature: '',

@@ -72,3 +72,14 @@ export function teaches(classroom: TaughtClass, email?: string | null) {
   return String(classroom.teacher?.email || '').toLowerCase() === wanted
     || Boolean(classroom.coTeachers?.some(row => String(row.user?.email || '').toLowerCase() === wanted));
 }
+
+/** Arabic classes of the current year taught by this account. */
+export function arabicTaughtBy(email: string | null | undefined): Prisma.ArabicClassWhereInput {
+  return { academicYear: { isCurrent: true }, teacher: { is: { email: { equals: String(email || ''), mode: 'insensitive' } } } };
+}
+
+/** True when the account teaches the pupil's Arabic class of the current year. */
+export function teachesArabic(arabicClass: { academicYear?: { isCurrent: boolean } | null; teacher?: { email?: string | null } | null } | null | undefined, email?: string | null) {
+  const wanted = String(email || '').toLowerCase();
+  return Boolean(wanted && arabicClass?.academicYear?.isCurrent && String(arabicClass.teacher?.email || '').toLowerCase() === wanted);
+}
