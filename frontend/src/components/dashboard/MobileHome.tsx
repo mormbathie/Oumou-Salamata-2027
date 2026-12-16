@@ -5,6 +5,7 @@ import { t, locale } from '../../i18n/index';
 import { useAuth } from '../../auth/AuthContext';
 import { useFeatures } from '../../auth/FeaturesContext';
 import { school } from '../../config/school';
+import { TransactionDetail, methodLabel } from '../home/TransactionDetail';
 
 type Shortcut = { to: string; label: string; icon: React.ElementType; tone: string; roles: string[]; feature?: string };
 
@@ -29,6 +30,7 @@ export const MobileHome: React.FC<{ data: any; yearName?: string }> = ({ data, y
   const { user, hasRole } = useAuth();
   const { isEnabled } = useFeatures();
   const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(HIDE_KEY) === '1'; } catch { return false; } });
+  const [open, setOpen] = useState<any>(null);
   const toggle = () => setHidden(value => { try { localStorage.setItem(HIDE_KEY, value ? '0' : '1'); } catch { /* optional */ } return !value; });
   const shortcuts = SHORTCUTS.filter(item => hasRole(item.roles) && (!item.feature || isEnabled(item.feature))).slice(0, 7);
   const today = data?.collection?.mode === 'today' ? data.collection : null;
@@ -79,21 +81,22 @@ export const MobileHome: React.FC<{ data: any; yearName?: string }> = ({ data, y
       <section className="mt-2 bg-white px-5 pb-24 pt-4">
         <div className="mb-1 flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900">{t('Derniers paiements')}</h2>
-          <Link to="/finances" className="flex items-center text-xs font-semibold text-emerald-700">{t('Tout voir')}<ChevronRight className="h-4 w-4" /></Link>
+          <Link to="/payments-history" className="flex items-center text-xs font-semibold text-emerald-700">{t('Tout voir')}<ChevronRight className="h-4 w-4" /></Link>
         </div>
         {payments.length === 0 && <p className="py-6 text-center text-sm text-slate-400">{t('No recent payments')}</p>}
         <ul className="divide-y divide-slate-100">
           {payments.map(p => (
-            <li key={p.id} className="flex items-start justify-between gap-3 py-3">
+            <li key={p.id}><button type="button" onClick={() => setOpen(p)} className="flex w-full items-start justify-between gap-3 py-3 text-start active:bg-slate-50">
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-semibold text-emerald-900">{p.invoice?.student ? `${p.invoice.student.firstName} ${p.invoice.student.lastName}` : t('Student')}</p>
-                <p className="text-xs text-slate-500">{new Date(p.paymentDate).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })} · {p.paymentMethod}</p>
+                <p className="truncate text-xs text-slate-500">{new Date(p.paymentDate).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })} · {methodLabel(p.paymentMethod)}{p.invoice?.title ? ` · ${p.invoice.title}` : ''}</p>
               </div>
               <p className="shrink-0 text-[15px] font-bold text-emerald-700">{hidden ? '•••' : `+${Number(p.amount).toLocaleString(locale())} F`}</p>
-            </li>
+            </button></li>
           ))}
         </ul>
       </section>
+      {open && <TransactionDetail transaction={{ kind: 'payment', payment: open }} onClose={() => setOpen(null)} />}
     </div>
   );
 };

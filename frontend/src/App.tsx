@@ -21,6 +21,8 @@ import { AppLock } from './auth/AppLock';
 import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
 import { RoleHome } from './components/home/RoleHome';
+import { PaymentsHistoryPage } from './pages/PaymentsHistoryPage';
+import { ApeHistoryPage } from './pages/ApeHistoryPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { ParentsPage } from './pages/ParentsPage';
 import { FinancesPage } from './pages/FinancesPage';
@@ -117,6 +119,8 @@ export const App: React.FC = () => (
           <Route path="islamic-life" element={<RequireFeature feature="islamicLife"><IslamicLifePage /></RequireFeature>} />
           <Route path="quran" element={<RequireFeature feature="quranReader"><Suspense fallback={<div className="p-8 text-sm text-slate-500">{t('Chargement…')}</div>}><QuranPage /></Suspense></RequireFeature>} />
           <Route path="quran-circles" element={<RequireFeature feature="quranCircles"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'OUSTAZ']}><QuranCirclesPage /></RequireRoles></RequireFeature>} />
+          <Route path="payments-history" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><PaymentsHistoryPage /></RequireRoles>} />
+          <Route path="ape/history" element={<RequireFeature feature="ape"><RequireRoles roles={['ASSOCIATION_PARENTS', 'ADMIN', 'DIRECTEUR']}><ApeHistoryPage /></RequireRoles></RequireFeature>} />
           <Route path="ape" element={<RequireFeature feature="ape"><RequireRoles roles={['ASSOCIATION_PARENTS', 'ADMIN', 'DIRECTEUR']}><ApePage /></RequireRoles></RequireFeature>} />
           <Route path="boarding" element={<RequireFeature feature="boarding"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'SURVEILLANT_INTERNAT']}><BoardingPage /></RequireRoles></RequireFeature>} />
           <Route path="quran-memorization" element={<RequireFeature feature="quranMemorization"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'OUSTAZ']}><QuranMemorizationPage /></RequireRoles></RequireFeature>} />

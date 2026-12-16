@@ -109,6 +109,13 @@ export class FinancesController {
     return this.financesService.createActivityInvoice(body, actor);
   }
 
+  @Get('payments')
+  @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
+  @ApiOperation({ summary: 'Historique des paiements, page par page (plus récents d’abord)' })
+  paymentHistory(@Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.financesService.paymentHistory(Number(skip), Number(take));
+  }
+
   @Post('payments/settle-batch')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
   async settleBatch(@Body() body: { invoices: { id: string; balance: number }[]; paymentMethod: PaymentMethod; reference?: string; notes?: string }, @CurrentUser() actor: any) {

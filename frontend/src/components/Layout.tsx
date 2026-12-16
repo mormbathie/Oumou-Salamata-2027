@@ -97,6 +97,8 @@ export const Layout: React.FC = () => {
   const mobileTabs = mobilePriority
     .map(to => navItems.find(item => item.to === to)).filter((item): item is typeof navItems[number] => Boolean(item)).slice(0, 4);
   const currentPage = navItems.find(item => item.to === pathname);
+  // Pages outside the menu still name themselves in the phone's top bar.
+  const pageTitles: Record<string, string> = { '/payments-history': 'Historique des paiements', '/ape/history': 'Historique APE' };
   const onMobileHome = pathname === '/' && !mobileMenuOpen;
   useEffect(() => {
     window.dispatchEvent(new Event('route-changed'));
@@ -147,7 +149,7 @@ export const Layout: React.FC = () => {
         <CommandPalette items={groups.flatMap(group => group.items.map(item => ({ to: item.to, label: item.label, group: t(group.label), icon: item.icon })))} open={paletteOpen} onClose={() => setPaletteOpen(false)} />
         {/* Phone top bar: logo, page name, bell and profile; green on the home so it runs into the home's band. */}
         <header className={`mobile-topbar z-20 flex shrink-0 items-center justify-between gap-2 px-4 md:hidden ${onMobileHome ? 'bg-emerald-700 text-white' : 'border-b border-slate-200 bg-white'}`}>
-          <div className="flex min-w-0 items-center gap-2.5"><img src={school.logo} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-emerald-100 bg-white object-contain" /><div className="min-w-0"><p className={`truncate text-sm font-bold ${onMobileHome ? 'text-white' : 'text-slate-900'}`}>As Sakina</p><p className={`truncate text-xs ${onMobileHome ? 'text-emerald-100' : 'text-slate-500'}`}>{mobileMenuOpen ? t('Tous les modules') : currentPage?.label || school.shortName}</p></div></div>
+          <div className="flex min-w-0 items-center gap-2.5"><img src={school.logo} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-emerald-100 bg-white object-contain" /><div className="min-w-0"><p className={`truncate text-sm font-bold ${onMobileHome ? 'text-white' : 'text-slate-900'}`}>As Sakina</p><p className={`truncate text-xs ${onMobileHome ? 'text-emerald-100' : 'text-slate-500'}`}>{mobileMenuOpen ? t('Tous les modules') : currentPage?.label || (pageTitles[pathname] ? t(pageTitles[pathname]) : school.shortName)}</p></div></div>
           <div className="flex shrink-0 items-center gap-2"><span className={onMobileHome ? 'rounded-full bg-white' : ''}><NotificationBell tone="plain" /></span><button onClick={() => navigate('/profile')} aria-label={t('My Profile')} className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold uppercase text-emerald-800"><ProfileAvatar fallback={user?.firstName?.[0] || user?.username?.[0] || 'U'} /></button></div>
         </header>
         <main ref={content} className="mobile-content hide-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto bg-slate-100/60 p-4 sm:p-6"><Outlet /></main>

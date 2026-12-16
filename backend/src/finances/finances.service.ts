@@ -33,6 +33,24 @@ export class FinancesService {
       enrollments:invoice.student.enrollments.filter(e=>e.academicYearId===invoice.academicYearId)}}));
   }
 
+  /** Every payment, newest first, a page at a time: `nextSkip` is null once the list is exhausted. */
+  async paymentHistory(skip = 0, take = 30) {
+    const start = Number.isInteger(skip) && skip > 0 ? skip : 0;
+    const size = Number.isInteger(take) ? Math.min(100, Math.max(1, take)) : 30;
+    const rows = await this.prisma.payment.findMany({
+      skip: start, take: size + 1,
+      orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true, paymentNumber: true, amount: true, paymentDate: true, paymentMethod: true, reference: true, receivedBy: true, notes: true,
+        cancelledAt: true, cancellationReason: true, cancelledByName: true,
+        refunds: { select: { amount: true } },
+        invoice: { select: { invoiceNumber: true, title: true, type: true, student: { select: { id: true, firstName: true, lastName: true, matricule: true } } } },
+      },
+    });
+    const items = rows.slice(0, size).map(({ refunds, ...payment }) => ({ ...payment, refunded: refunds.reduce((sum, refund) => sum + refund.amount, 0) }));
+    return { items, nextSkip: rows.length > size ? start + size : null };
+  }
+
   async overview(params: InvoiceQuery = {}) {
     return this.prisma.$transaction(async tx=>{
       await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');

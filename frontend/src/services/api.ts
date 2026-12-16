@@ -377,6 +377,7 @@ export const monthlyReportApi = {
 };
 
 export const financesApi = {
+  paymentHistory: (skip = 0, take = 30) => api.get('/finances/payments', { params: { skip, take } }).then(r => r.data as { items: any[]; nextSkip: number | null }),
   overview: (params?: any) => api.get('/finances/overview', { params }).then(r=>r.data),
   autoStatus: () => api.get('/finances/tuition/auto-status').then(r=>r.data),
   batchPreview: (data: any) => api.post('/finances/invoices/generate-batch-preview', data).then(r=>r.data),

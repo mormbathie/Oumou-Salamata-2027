@@ -53,7 +53,7 @@ export const RoundShortcuts: React.FC<{ items: Shortcut[] }> = ({ items }) => {
   );
 };
 
-export type HomeRow = { key: string; title: React.ReactNode; subtitle?: React.ReactNode; right?: React.ReactNode; to?: string };
+export type HomeRow = { key: string; title: React.ReactNode; subtitle?: React.ReactNode; right?: React.ReactNode; to?: string; onClick?: () => void };
 
 /** A short list like a statement: title in green, a grey line under it, a value on the right. */
 export const HomeList: React.FC<{ title: string; more?: string; rows: HomeRow[]; empty: string; last?: boolean }> = ({ title, more, rows, empty, last = true }) => (
@@ -66,7 +66,7 @@ export const HomeList: React.FC<{ title: string; more?: string; rows: HomeRow[];
     <ul className="divide-y divide-slate-100">
       {rows.map(row => {
         const body = <><div className="min-w-0"><p className="truncate text-[15px] font-semibold text-emerald-900">{row.title}</p>{row.subtitle && <p className="truncate text-xs text-slate-500">{row.subtitle}</p>}</div>{row.right && <div className="shrink-0 text-end text-sm font-bold text-emerald-700">{row.right}</div>}</>;
-        return <li key={row.key}>{row.to ? <Link to={row.to} className="flex items-start justify-between gap-3 py-3">{body}</Link> : <div className="flex items-start justify-between gap-3 py-3">{body}</div>}</li>;
+        return <li key={row.key}>{row.onClick ? <button type="button" onClick={row.onClick} className="flex w-full items-start justify-between gap-3 py-3 text-start active:bg-slate-50">{body}</button> : row.to ? <Link to={row.to} className="flex items-start justify-between gap-3 py-3">{body}</Link> : <div className="flex items-start justify-between gap-3 py-3">{body}</div>}</li>;
       })}
     </ul>
   </section>

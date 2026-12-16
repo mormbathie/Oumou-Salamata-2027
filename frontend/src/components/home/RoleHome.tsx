@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import QRCode from 'qrcode';
-import { BookOpenCheck, ClipboardCheck, DoorOpen, Users, ListChecks, BookMarked, MessageCircle, ScanQrCode, UserCheck, Baby, BedDouble, Moon, BookOpen, Inbox, Info, HandCoins, Eye, EyeOff, Maximize2, X } from 'lucide-react';
+import { BookOpenCheck, ClipboardCheck, DoorOpen, Users, ListChecks, BookMarked, MessageCircle, ScanQrCode, UserCheck, Baby, BedDouble, Moon, BookOpen, Inbox, Info, HandCoins, Eye, EyeOff, Maximize2, X, History } from 'lucide-react';
 import { t, locale, statusLabel } from '../../i18n/index';
 import { useAuth } from '../../auth/AuthContext';
 import { useFeatures } from '../../auth/FeaturesContext';
-import { arabicClassesApi, classesApi, staffAttendanceApi, studentsApi } from '../../services/api';
+import { apeApi, arabicClassesApi, classesApi, staffAttendanceApi, studentsApi } from '../../services/api';
 import { HomeBand, HomeCard, HomeList, RoundShortcuts, type HomeRow, type Shortcut } from './HomeKit';
+import { useLiveReload } from '../../live/LiveContext';
+import { TransactionDetail, methodLabel } from './TransactionDetail';
+import { readHidden, saveHidden } from './HistoryKit';
 import { PrayerBand, useIslamicToday } from '../islamic/IslamicWidgets';
 
 const time = (value?: string) => value ? new Date(value).toLocaleTimeString(locale(), { timeZone: 'Africa/Dakar', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -179,7 +182,33 @@ const BoardingHome = () => <SimpleHome label="Espace internat" title="Internat" 
   ...COMMON,
 ]} />;
 
-const ApeHome = () => <SimpleHome label="Association des parents" title="Caisse de l’APE" main={{ to: '/ape', label: 'Caisse de l’APE', detail: 'Cotisations et dépenses', icon: HandCoins }} shortcuts={[
-  { to: '/ape', label: 'APE', icon: HandCoins, tone: 'bg-emerald-100 text-emerald-700', feature: 'ape' },
-  ...COMMON,
-]} />;
+/** Parents' association: the cash balance in big, then the latest operations; a tap opens the detail. */
+const ApeHome: React.FC = () => {
+  const [data, setData] = useState<any>(null), [hidden, setHidden] = useState(readHidden), [open, setOpen] = useState<any>(null);
+  const load = useCallback(() => apeApi.summary().then(setData).catch(() => {}), []);
+  useEffect(() => { void load(); }, [load]);
+  useLiveReload(load, ['ape']);
+  const money = (value: number) => hidden ? '•••••' : `${value < 0 ? '−' : ''}${Math.abs(Math.round(value || 0)).toLocaleString(locale())} F`;
+  const toggle = () => setHidden(value => { saveHidden(!value); return !value; });
+  const totals = data?.totals || {};
+  const shortcuts: Shortcut[] = [
+    { to: '/ape', label: 'Caisse', icon: HandCoins, tone: 'bg-emerald-100 text-emerald-700', feature: 'ape' },
+    { to: '/ape/history', label: 'Historique', icon: History, tone: 'bg-amber-100 text-amber-700', feature: 'ape' },
+    ...COMMON,
+  ];
+  return <>
+    <HomeBand chip={data?.year?.name} label={t('Solde de la caisse')} title={<button type="button" onClick={toggle} className="inline-flex items-center gap-3">{money(totals.balance)}{hidden ? <Eye className="h-6 w-6 opacity-80" /> : <EyeOff className="h-6 w-6 opacity-80" />}</button>} line={t('{0} opération(s) cette année', [totals.count ?? 0])} />
+    <HomeCard className="grid grid-cols-2 divide-x divide-slate-100 py-4 text-center">
+      <div><p className="text-xl font-black text-emerald-700">{money(totals.income)}</p><p className="text-xs text-slate-500">{t('Entrées')}</p></div>
+      <div><p className="text-xl font-black text-rose-600">{money(totals.expenses)}</p><p className="text-xs text-slate-500">{t('Dépenses')}</p></div>
+    </HomeCard>
+    <RoundShortcuts items={shortcuts} />
+    <HomeList title="Dernières opérations" more="/ape/history" empty="Aucune opération enregistrée." rows={(data?.entries || []).slice(0, 6).map((entry: any) => { const out = entry.direction === 'OUT'; return {
+      key: entry.id, onClick: () => setOpen(entry),
+      title: <span className={entry.cancelledAt ? 'text-slate-400 line-through' : out ? 'text-rose-700' : ''}>{entry.label}</span>,
+      subtitle: `${new Date(entry.date).toLocaleDateString(locale(), { timeZone: 'Africa/Dakar', day: 'numeric', month: 'long' })} · ${methodLabel(entry.paymentMethod)}`,
+      right: <span className={entry.cancelledAt ? 'text-slate-400 line-through' : out ? 'text-rose-600' : 'text-emerald-700'}>{hidden ? '•••' : `${out ? '−' : '+'}${Math.round(entry.amount).toLocaleString(locale())} F`}</span>,
+    }; })} />
+    {open && <TransactionDetail transaction={{ kind: 'ape', entry: open }} onClose={() => setOpen(null)} />}
+  </>;
+};
