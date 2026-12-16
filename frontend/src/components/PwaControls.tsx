@@ -9,7 +9,12 @@ export function PwaControls() {
   const [offline, setOffline] = useState(!navigator.onLine);
   const [waiting, setWaiting] = useState<ServiceWorkerRegistration | null>(null);
   const [help, setHelp] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  // Closing the invitation hides it for 14 days.
+  const [dismissed, setDismissedState] = useState(() => { try { return Number(localStorage.getItem('pwa_install_dismissed') || 0) > Date.now() - 14 * 86400000; } catch { return false; } });
+  const setDismissed = (value: boolean) => { setDismissedState(value); try { localStorage.setItem('pwa_install_dismissed', value ? String(Date.now()) : '0'); } catch { /* optional */ } };
+  // On a phone the invitation only shows on the home page, so it never hides a page's buttons.
+  const [path, setPath] = useState(window.location.pathname);
+  useEffect(() => { const sync = () => setPath(window.location.pathname); window.addEventListener('route-changed', sync); window.addEventListener('popstate', sync); return () => { window.removeEventListener('route-changed', sync); window.removeEventListener('popstate', sync); }; }, []);
   const [installing, setInstalling] = useState(false);
   const reloadRequested = useRef(false);
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -73,7 +78,7 @@ export function PwaControls() {
   return <section aria-label={t('Application mobile')} className="fixed z-40 bottom-24 md:bottom-3 right-3 left-3 sm:left-auto sm:w-96 space-y-2" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
     {offline && <div role="status" className="flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950 shadow-lg"><WifiOff className="h-5 w-5 shrink-0" /><span>{t('Hors connexion : les paiements et pointages nécessitent Internet. Aucune opération ne sera enregistrée hors connexion.')}</span></div>}
     {waiting && <div role="status" className="rounded-xl border border-emerald-300 bg-white p-3 shadow-lg"><p className="text-sm text-slate-700">{t('Une nouvelle version est disponible. Terminez vos opérations avant de la charger.')}</p><button onClick={update} className="mt-2 flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm text-white"><RefreshCw className="h-4 w-4" />{t('Mettre à jour')}</button></div>}
-    {canInstall && <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white p-3 shadow-lg"><button disabled={installing || offline} onClick={() => void install()} className="flex items-center gap-2 text-sm font-semibold text-emerald-800 disabled:opacity-50"><Download className="h-5 w-5" />{t('Installer l’application')}</button><button aria-label={t('Close')} onClick={() => setDismissed(true)} className="p-2 text-slate-500"><X className="h-4 w-4" /></button></div>}
+    {canInstall && <div className={`${path === '/' ? 'flex' : 'hidden md:flex'} items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white p-3 shadow-lg`}><button disabled={installing || offline} onClick={() => void install()} className="flex items-center gap-2 text-sm font-semibold text-emerald-800 disabled:opacity-50"><Download className="h-5 w-5" />{t('Installer l’application')}</button><button aria-label={t('Close')} onClick={() => setDismissed(true)} className="p-2 text-slate-500"><X className="h-4 w-4" /></button></div>}
     {help && <div role="dialog" aria-label={t('Installer l’application')} className="rounded-xl border bg-white p-4 text-sm shadow-lg"><p>{t(ios ? 'Sur iPhone ou iPad, ouvrez ce site dans Safari, touchez Partager, puis Sur l’écran d’accueil.' : 'Ouvrez le menu de votre navigateur, puis choisissez Installer l’application ou Ajouter à l’écran d’accueil si cette option est proposée.')}</p><button onClick={() => setHelp(false)} className="mt-3 font-semibold text-emerald-700">{t('Close')}</button></div>}
   </section>;
 }

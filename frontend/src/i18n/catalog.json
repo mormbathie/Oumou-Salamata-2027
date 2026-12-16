@@ -12138,5 +12138,75 @@
     "fr": "BULLETIN DE NOTES — ARABE",
     "en": "REPORT CARD — ARABIC",
     "ar": "كشف النقاط — العربية"
+  },
+  "Bonjour": {
+    "fr": "Bonjour",
+    "en": "Good morning",
+    "ar": "صباح الخير"
+  },
+  "Bon après-midi": {
+    "fr": "Bon après-midi",
+    "en": "Good afternoon",
+    "ar": "مساء الخير"
+  },
+  "Bonsoir": {
+    "fr": "Bonsoir",
+    "en": "Good evening",
+    "ar": "مساء الخير"
+  },
+  "Encaissé aujourd’hui": {
+    "fr": "Encaissé aujourd’hui",
+    "en": "Collected today",
+    "ar": "المحصل اليوم"
+  },
+  "Afficher les montants": {
+    "fr": "Afficher les montants",
+    "en": "Show amounts",
+    "ar": "إظهار المبالغ"
+  },
+  "Masquer les montants": {
+    "fr": "Masquer les montants",
+    "en": "Hide amounts",
+    "ar": "إخفاء المبالغ"
+  },
+  "{0} paiement(s) aujourd’hui": {
+    "fr": "{0} paiement(s) aujourd’hui",
+    "en": "{0} payment(s) today",
+    "ar": "{0} دفعة اليوم"
+  },
+  "Présence": {
+    "fr": "Présence",
+    "en": "Attendance",
+    "ar": "الحضور"
+  },
+  "Inscrire": {
+    "fr": "Inscrire",
+    "en": "Enrol",
+    "ar": "تسجيل"
+  },
+  "Réductions": {
+    "fr": "Réductions",
+    "en": "Discounts",
+    "ar": "التخفيضات"
+  },
+  "Plus": {
+    "fr": "Plus",
+    "en": "More",
+    "ar": "المزيد"
+  },
+  "Derniers paiements": {
+    "fr": "Derniers paiements",
+    "en": "Latest payments",
+    "ar": "آخر المدفوعات"
+  },
+  "Tout voir": {
+    "fr": "Tout voir",
+    "en": "See all",
+    "ar": "عرض الكل"
+  },
+  "Voir le tableau de bord complet": {
+    "fr": "Voir le tableau de bord complet",
+    "en": "See the full dashboard",
+    "ar": "عرض لوحة القيادة كاملة"
   }
 }

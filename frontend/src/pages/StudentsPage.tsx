@@ -41,6 +41,8 @@ export const StudentsPage: React.FC = () => {
   const admin = roles.includes('ADMIN');
   const manager = roles.includes('ADMIN') || roles.includes('DIRECTEUR');
   const canRegister = manager || roles.includes('COMPTABLE');
+  // The home's "Inscrire" button opens the enrolment form directly (?new=1).
+  useEffect(() => { if (canRegister && new URLSearchParams(window.location.search).get('new') === '1') { setShowAddModal(true); window.history.replaceState(null, '', window.location.pathname); } }, [canRegister]);
   const canSeeFinances = manager || roles.includes('COMPTABLE') || (!roles.includes('ENSEIGNANT') && roles.includes('PARENT'));
   // Families' names and phone numbers are for the administration (admin, director, accountant) only.
   const familiesVisible = !roles.includes('ENSEIGNANT') || roles.some((role) => ['ADMIN', 'DIRECTEUR', 'COMPTABLE'].includes(role));
@@ -58,7 +60,7 @@ export const StudentsPage: React.FC = () => {
   const [parents, setParents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [selectedClass, setSelectedClass] = useState('');
+  const [selectedClass, setSelectedClass] = useState(() => new URLSearchParams(window.location.search).get('classId') || '');
   const [fullDayFilter, setFullDayFilter] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(() => { try { return Number(localStorage.getItem('students_page_size')) || 20; } catch { return 20; } });

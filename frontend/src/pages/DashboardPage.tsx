@@ -16,6 +16,7 @@ import { Link } from 'react-router-dom';
 import { dashboardApi, type DashboardOverview } from '../services/api';
 import { useFeatures } from '../auth/FeaturesContext';
 import { PrayerBand, useIslamicToday } from '../components/islamic/IslamicWidgets';
+import { MobileHome } from '../components/dashboard/MobileHome';
 import { CollectionCalendar, Donut, MonthlyAreaChart, SERIES, Sparkline, fcfa, monthLabel } from '../components/dashboard/DashboardCharts';
 
 export const DashboardPage: React.FC = () => {
@@ -23,6 +24,7 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({mode:'today',start:new Date().toISOString().slice(0,10),end:new Date().toISOString().slice(0,10)});
   const [error, setError] = useState('');
+  const [fullOnPhone, setFullOnPhone] = useState(false);
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const { isEnabled } = useFeatures();
   const { data: islamic } = useIslamicToday(isEnabled('islamicLife'));
@@ -61,7 +63,12 @@ export const DashboardPage: React.FC = () => {
   const recentPayments = data?.recentPayments || [];
 
   return (
-    <div className="space-y-6">
+    <>
+    {/* Phone: a short home (today's collections, round shortcuts, latest payments); the full board stays one tap away. */}
+    <MobileHome data={filter.mode === 'today' ? data : null} />
+    {islamic && isEnabled('islamicLife') && !fullOnPhone && <div className="mt-3 md:hidden"><PrayerBand data={islamic} compact /></div>}
+    {!fullOnPhone && <button type="button" onClick={() => setFullOnPhone(true)} className="mx-auto mt-4 block rounded-full border border-emerald-200 bg-white px-5 py-2.5 text-sm font-semibold text-emerald-800 md:hidden">{t('Voir le tableau de bord complet')}</button>}
+    <div className={`space-y-6 ${fullOnPhone ? 'mt-4 md:mt-0' : 'hidden md:block'}`}>
       {/* Welcome Banner */}
       <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-slate-900 rounded-2xl p-4 md:p-6 text-white shadow-lg relative overflow-hidden">
         <div className="relative z-10 max-w-2xl">
@@ -255,5 +262,6 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };

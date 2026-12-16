@@ -7,7 +7,7 @@ import { ParentNotebook } from './PreschoolPage';
 import { ParentQuranSheet } from './QuranMemorizationPage';
 export function ParentPortalPage() {
   const [children,setChildren] = useState<any[]>([]), [student,setStudent] = useState<any>(null), [error,setError]=useState('');
-  useEffect(()=>{ studentsApi.getAll().then(setChildren).catch(e=>setError(e.response?.data?.message || 'Chargement impossible.')); },[]);
+  useEffect(()=>{ studentsApi.getAll().then((list:any[])=>{setChildren(list);const wanted=new URLSearchParams(window.location.search).get('child');if(wanted&&list.some(c=>c.id===wanted))void select(wanted);}).catch(e=>setError(e.response?.data?.message || 'Chargement impossible.')); },[]);
   const select = async(id:string)=>{setStudent(null);setError('');try{setStudent(await studentsApi.getOne(id));}catch(e:any){setError(e.response?.data?.message || 'Dossier indisponible.');}};
   const download = async(doc:any)=>{try{const response=await api.get(`/parent-portal/students/${student.id}/documents/${doc.id}`,{responseType:'blob'});const url=URL.createObjectURL(response.data);const link=document.createElement('a');link.href=url;link.download=doc.originalName;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{setError('Téléchargement impossible.');}};
   return <div className="space-y-5 p-4 sm:p-6"><h1 className="text-2xl font-bold">Espace parents</h1><p>Retrouvez les informations scolaires et les documents de vos enfants.</p>{error && <p role="alert" className="rounded bg-red-50 p-3 text-red-700">{error}</p>}

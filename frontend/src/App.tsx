@@ -20,6 +20,7 @@ import { FeaturesProvider, useFeatures } from './auth/FeaturesContext';
 import { AppLock } from './auth/AppLock';
 import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
+import { RoleHome } from './components/home/RoleHome';
 import { StudentsPage } from './pages/StudentsPage';
 import { ParentsPage } from './pages/ParentsPage';
 import { FinancesPage } from './pages/FinancesPage';
@@ -73,6 +74,12 @@ const RequireFeature: React.FC<{ feature: string; children: React.ReactNode }> =
   return <p className="mx-auto mt-10 max-w-lg rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600">{t('Cette fonctionnalité est désactivée par l’administrateur.')}</p>;
 };
 
+/** The office gets the dashboard; every other role its own phone home. */
+const HomeRoute: React.FC = () => {
+  const { hasRole } = useAuth();
+  return hasRole(['ADMIN', 'DIRECTEUR', 'COMPTABLE']) ? <DashboardPage /> : <RoleHome />;
+};
+
 const HomeByRole: React.FC = () => {
   const { hasRole } = useAuth();
   const destination = hasRole(['CONTROLEUR_PRESENCE']) ? '/attendance/scan' : hasRole(['PARENT']) ? '/parent-portal' : hasRole(['ENSEIGNANT']) ? '/students' : hasRole(['OUSTAZ']) ? '/quran-memorization' : hasRole(['SURVEILLANT_INTERNAT']) ? '/boarding' : hasRole(['ASSOCIATION_PARENTS']) ? '/ape' : '/';
@@ -86,7 +93,7 @@ export const App: React.FC = () => (
         <Route path="/login" element={<LoginPage />} />
         <Route path="/verifier/:code" element={<ReceiptVerificationPage />} />
         <Route path="/" element={<RequireAuth><FeaturesProvider><FeeProvider><Layout /></FeeProvider></FeaturesProvider></RequireAuth>}>
-          <Route index element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><DashboardPage /></RequireRoles>} />
+          <Route index element={<HomeRoute />} />
           <Route path="students" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT']}><StudentsPage /></RequireRoles>} />
           <Route path="parent-portal" element={<RequireRoles roles={['PARENT']}><ParentPortalPage /></RequireRoles>} />
           <Route path="academic-transition" element={<RequireRoles roles={['ADMIN','DIRECTEUR']}><AcademicTransitionPage /></RequireRoles>} />
