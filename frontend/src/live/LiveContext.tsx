@@ -63,12 +63,16 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     tick();
     // Coming back to the tab: check right away.
     const visible = () => { if (document.visibilityState === 'visible') { window.clearTimeout(timer); tick(); } };
+    // A screen first showed the device's copy (slow or no network): fresh answers arrived, reload it.
+    const fresh = () => { pending.current = 'all'; flush(); };
+    window.addEventListener('offline-cache-refreshed', fresh);
+    window.addEventListener('online', fresh);
     document.addEventListener('visibilitychange', visible);
     // A pending refresh runs as soon as the person leaves the field or closes the window.
     const idle = () => window.setTimeout(flush, 300);
     document.addEventListener('focusout', idle);
     document.addEventListener('click', idle);
-    return () => { stopped = true; window.clearTimeout(timer); document.removeEventListener('visibilitychange', visible); document.removeEventListener('focusout', idle); document.removeEventListener('click', idle); };
+    return () => { stopped = true; window.clearTimeout(timer); window.removeEventListener('offline-cache-refreshed', fresh); window.removeEventListener('online', fresh); document.removeEventListener('visibilitychange', visible); document.removeEventListener('focusout', idle); document.removeEventListener('click', idle); };
   }, [flush]);
 
   const subscribe = useCallback((listener: Listener) => { listeners.current.add(listener); return () => { listeners.current.delete(listener); }; }, []);

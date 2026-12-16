@@ -430,6 +430,17 @@ export class UsersService {
     return { id, username: user?.username, sessions: count };
   }
 
+  /** Forgotten unlock code: the account chooses a new one at its next opening, after its password if it was locked. */
+  async resetPin(id: string, actor: ActingUser) {
+    const author = actorStamp(actor);
+    const local = await this.prisma.user.findUnique({ where: { keycloakId: id }, select: { username: true, firstName: true, lastName: true } });
+    if (!local) throw new NotFoundException('Compte introuvable.');
+    const removed = await this.prisma.accountPin.deleteMany({ where: { keycloakId: id } });
+    await this.prisma.businessAudit.create({ data: { action: 'ACCOUNT_PIN_RESET', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role,
+      details: JSON.stringify({ username: local.username, hadPin: removed.count > 0 }) } });
+    return { id, username: local.username, hadPin: removed.count > 0 };
+  }
+
   private async ensureRealmRole(roleName: string) {
     const path = `/roles/${encodeURIComponent(roleName)}`;
     try {

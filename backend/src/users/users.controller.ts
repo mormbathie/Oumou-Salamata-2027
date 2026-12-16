@@ -40,6 +40,11 @@ export class UsersController {
     return this.usersService.logout(id, actor);
   }
 
+  @Post(':id/reset-pin')
+  resetPin(@Param('id') id: string, @CurrentUser() actor: any) {
+    return this.usersService.resetPin(id, actor);
+  }
+
   @Post('me/password')
   @Roles()
   changeOwnPassword(@CurrentUser() actor: any, @Body() body: { currentPassword: string; newPassword: string; totp?: string }) {

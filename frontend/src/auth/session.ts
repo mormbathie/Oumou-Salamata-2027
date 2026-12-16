@@ -1,4 +1,5 @@
 import { t } from "../i18n/index";
+import { clearOfflineCache } from '../services/offlineCache';
 const apiBaseUrl = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 let refreshPromise: Promise<string> | null = null;
@@ -7,6 +8,8 @@ export function clearSession() {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   localStorage.removeItem('dev_role');
+  // What this account saw stays on the device only while it is signed in.
+  void clearOfflineCache();
   window.dispatchEvent(new Event('auth:unauthorized'));
 }
 

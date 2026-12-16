@@ -16,6 +16,7 @@ import { ChatWidget } from './ChatWidget';
 import { LiveProvider } from '../live/LiveContext';
 import { installBackButton, registerBackCloser } from '../live/backButton';
 import { roleLabel } from '../i18n';
+import { OfflineBanner } from './OfflineBanner';
 
 const roleNames = ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'ASSOCIATION_PARENTS'];
 
@@ -152,6 +153,7 @@ export const Layout: React.FC = () => {
           <div className="flex min-w-0 items-center gap-2.5"><img src={school.logo} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-emerald-100 bg-white object-contain" /><div className="min-w-0"><p className={`truncate text-sm font-bold ${onMobileHome ? 'text-white' : 'text-slate-900'}`}>As Sakina</p><p className={`truncate text-xs ${onMobileHome ? 'text-emerald-100' : 'text-slate-500'}`}>{mobileMenuOpen ? t('Tous les modules') : currentPage?.label || (pageTitles[pathname] ? t(pageTitles[pathname]) : school.shortName)}</p></div></div>
           <div className="flex shrink-0 items-center gap-2"><span className={onMobileHome ? 'rounded-full bg-white' : ''}><NotificationBell tone="plain" /></span><button onClick={() => navigate('/profile')} aria-label={t('My Profile')} className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 font-bold uppercase text-emerald-800"><ProfileAvatar fallback={user?.firstName?.[0] || user?.username?.[0] || 'U'} /></button></div>
         </header>
+        <OfflineBanner />
         <main ref={content} className="mobile-content hide-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto bg-slate-100/60 p-4 sm:p-6"><Outlet /></main>
         <AdhanScheduler enabled={isEnabled('islamicLife')} />
         {mobileMenuOpen && <section data-back-layer="mobile-menu" aria-label={t('Tous les modules')} className="mobile-modules absolute inset-x-0 z-[45] overflow-y-auto bg-slate-50 p-4 md:hidden">

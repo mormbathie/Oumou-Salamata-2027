@@ -41,7 +41,9 @@ async function responseMessage(response: Response) {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
   const [authenticated, setAuthenticated] = useState<boolean>(() => Boolean(localStorage.getItem('token')));
-  const [initializing, setInitializing] = useState<boolean>(() => Boolean(localStorage.getItem('token')));
+  // An account already known on this device opens at once; the session is checked behind it
+  // (a refused session still signs out). Only a token without a saved profile waits for the server.
+  const [initializing, setInitializing] = useState<boolean>(() => Boolean(localStorage.getItem('token')) && !localStorage.getItem('user'));
   const [user, setUser] = useState<AuthUser | null>(() => {
     const saved = localStorage.getItem('user');
     if (!saved) return null;

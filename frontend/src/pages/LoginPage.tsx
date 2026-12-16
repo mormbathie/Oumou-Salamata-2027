@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Check, Eye, EyeOff, Loader2, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
+import { pinResetRequested } from '../auth/appLock';
 import { t } from '../i18n';
 import { LanguageSelector } from '../components/LanguageSelector';
 
@@ -132,7 +133,7 @@ export const LoginPage: React.FC = () => {
           </form>
 
           : <form onSubmit={submitCredentials} className="space-y-5">
-            <div><h1 className="text-3xl font-bold tracking-tight text-white">{t('Bon retour')}</h1><p className="mt-2 text-sm text-slate-400">{t('Connectez-vous pour accéder à votre espace.')}</p></div>
+            <div><h1 className="text-3xl font-bold tracking-tight text-white">{t('Bon retour')}</h1><p className="mt-2 text-sm text-slate-400">{t('Connectez-vous pour accéder à votre espace.')}</p>{pinResetRequested() && <p role="status" className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-sm text-emerald-100">{t('Code PIN oublié : connectez-vous avec votre mot de passe, vous choisirez ensuite un nouveau code.')}</p>}</div>
             {error && <p role="alert" className="rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">{error}</p>}
             <div><label htmlFor="username" className="mb-2 block text-sm font-medium text-slate-300">{t('Username or phone number')}</label>
               <input id="username" type="text" autoComplete="username" autoCapitalize="none" required value={username} disabled={busy} onChange={e => setUsername(e.target.value)} placeholder={t('Your username or 77 123 45 67')} className={input} /></div>

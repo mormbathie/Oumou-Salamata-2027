@@ -117,7 +117,8 @@ const LockScreen: React.FC<{ name: string; onUnlock: () => void; onForgot: () =>
         {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
         <button disabled={checking || pin.length < 4} className="w-full rounded-xl bg-emerald-600 p-3 font-semibold text-white disabled:opacity-50">{checking ? t('Checking…') : t('Unlock')}</button>
       </form>
-      <LinkButton label={t('Forgotten code? Sign in again with the password')} onClick={onForgot} />
+      <button type="button" onClick={onForgot} className="mt-4 w-full rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{t('Code PIN oublié ?')}</button>
+      <p className="mt-1 text-center text-xs text-slate-500">{t('Reconnectez-vous avec votre mot de passe, puis choisissez un nouveau code.')}</p>
       <LinkButton label={t('Sign out')} onClick={onLogout} />
     </Screen>
   );
@@ -190,12 +191,18 @@ export const AppLock: React.FC<{ children: React.ReactNode }> = ({ children }) =
     return <PinSetupStep renewing={renewing && status.hasPin} onLogout={logout}
       onDone={() => { clearPinReset(); setRenewing(false); unlock(); void load(); }} />;
   }
-  if (locked && !exempt) return <LockScreen name={user?.firstName || ''} onUnlock={unlock} onForgot={forgot} onLogout={logout} />;
+  // A code reset by the administrator: the server lets the lock screen through, then a new code is asked.
+  if (locked && !exempt) return <LockScreen name={user?.firstName || ''} onUnlock={() => { unlock(); void load(); }} onForgot={forgot} onLogout={logout} />;
   return <>{children}</>;
 };
 
 /** Profile section: change the unlock code and the delay before the app locks itself. */
 export const LockSettings: React.FC = () => {
+  const { logout } = useAuth();
+  const forgotten = () => {
+    if (!window.confirm(t('Vous allez être déconnecté. Reconnectez-vous avec votre mot de passe, puis choisissez un nouveau code.'))) return;
+    requestPinReset(); logout();
+  };
   const [currentPin, setCurrentPin] = useState('');
   const [pin, setPin] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -229,7 +236,10 @@ export const LockSettings: React.FC = () => {
         <div className="sm:col-span-3">
           {error && <p role="alert" className="mb-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           {message && <p role="status" className="mb-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{message}</p>}
-          <button disabled={pin.length < 4 || confirm.length < 4} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white disabled:opacity-50">{t('Change the code')}</button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button disabled={pin.length < 4 || confirm.length < 4} className="rounded-lg bg-emerald-600 px-4 py-2 font-semibold text-white disabled:opacity-50">{t('Change the code')}</button>
+            <button type="button" onClick={forgotten} className="text-sm text-slate-600 underline">{t('Code actuel oublié ?')}</button>
+          </div>
         </div>
       </form>
     </section>

@@ -1,10 +1,13 @@
 import axios, { AxiosError } from 'axios';
 import { translateMessage } from '../i18n';
 import { refreshAccessToken } from '../auth/session';
+import { defaultAdapter, withOfflineCache } from './offlineCache';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   withCredentials: true,
+  // Last answers kept on the device: fast on a slow network, readable without Internet.
+  adapter: withOfflineCache(defaultAdapter()),
 });
 
 api.interceptors.request.use((config) => {
@@ -56,6 +59,7 @@ export const usersApi = {
   create: (data: { username: string; email: string; firstName: string; lastName: string; password: string; roles: string[]; phone?: string }) =>
     api.post('/users', data).then((r) => r.data),
   logout: (id: string) => api.post(`/users/${id}/logout`).then((r) => r.data as { sessions: number }),
+  resetPin: (id: string) => api.post(`/users/${id}/reset-pin`).then((r) => r.data as { hadPin: boolean }),
   usernameRecipients: () => api.get('/users/username-recipients').then((r) => r.data as UsernameRecipient[]),
   sendUsername: (id: string) => api.post(`/users/${id}/send-username`).then((r) => r.data as { sent: boolean; email: string }),
   setEnabled: (id: string, enabled: boolean) =>

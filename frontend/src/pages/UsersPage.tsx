@@ -1,6 +1,6 @@
 import { t, roleLabel } from "../i18n/index";
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyRound, LogOut, Mail, Pencil, Plus, RefreshCw, ShieldCheck, ShieldOff, Trash2, UserCog, X } from 'lucide-react';
+import { KeyRound, LockKeyhole, LogOut, Mail, Pencil, Plus, RefreshCw, ShieldCheck, ShieldOff, Trash2, UserCog, X } from 'lucide-react';
 import { usersApi } from '../services/api';
 import { useAuth } from '../auth/AuthContext';
 import { UsernameMailing } from '../components/UsernameMailing';
@@ -139,6 +139,15 @@ export const UsersPage: React.FC = () => {
     }
   };
 
+  const resetPin = async (managedUser: ManagedUser) => {
+    if (!window.confirm(t('Réinitialiser le code PIN de {0} ? À sa prochaine ouverture de l’application, il choisira un nouveau code.', [managedUser.username]))) return;
+    setError(''); setSuccess('');
+    try {
+      const result = await usersApi.resetPin(managedUser.id);
+      setSuccess(t(result.hadPin ? 'Code PIN de {0} réinitialisé : il en choisira un nouveau à sa prochaine ouverture.' : '{0} n’avait pas encore de code PIN : il en choisira un à sa prochaine ouverture.', [managedUser.username]));
+    } catch (err) { setError(errorMessage(err)); }
+  };
+
   const submitReset = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!resetUser) return;
@@ -234,6 +243,7 @@ export const UsersPage: React.FC = () => {
                       <div className="flex justify-end gap-2">
                         <button onClick={() => openEdit(managedUser)} title={t("Edit account")} aria-label={t("Edit {0}", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><Pencil className="h-4 w-4" /></button>
                         <button onClick={() => setMailing({ only: managedUser.id })} title={t("Send the username by e-mail")} aria-label={t("Send the username by e-mail to {0}", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><Mail className="h-4 w-4" /></button>
+                        <button onClick={() => void resetPin(managedUser)} title={t('Réinitialiser le code PIN')} aria-label={t('Réinitialiser le code PIN de {0}', [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><LockKeyhole className="h-4 w-4" /></button>
                         <button onClick={() => void signOutEverywhere(managedUser)} disabled={isCurrentUser} title={t("Sign out of all devices")} aria-label={t("Sign {0} out of all devices", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 disabled:opacity-40"><LogOut className="h-4 w-4" /></button>
                         <button onClick={() => { setResetUser(managedUser); setResetPassword(''); }} title={t("Set a temporary password")} aria-label={t("Reset password for {0}", [managedUser.username])} className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"><KeyRound className="h-4 w-4" /></button>
                         <button onClick={() => void toggleUser(managedUser)} disabled={isCurrentUser && managedUser.enabled}
