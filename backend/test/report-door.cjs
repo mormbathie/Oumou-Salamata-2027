@@ -32,9 +32,11 @@ try{
  const teacher=await db.user.findUniqueOrThrow({where:{id:teacherIds[0]}}),other=await db.user.findUniqueOrThrow({where:{id:teacherIds[1]}});
  const self={userId:teacher.keycloakId,username:'QA teacher',roles:['ENSEIGNANT']};
  const body={code:'ASDOOR1:'+cfg.token,action:'arrival',latitude:14.7,longitude:-17.4,accuracy:10};
- await assert.rejects(badge.punch({...body,latitude:15},self));await assert.rejects(badge.punch({...body,accuracy:90},self));await assert.rejects(badge.punch({...body,code:'ASDOOR1:'+'0'.repeat(48)},self));
+ await assert.rejects(badge.punch({...body,code:'ASDOOR1:'+'0'.repeat(48)},self));
  await assert.rejects(badge.punch({...body,action:'departure'},self));assert.equal(await db.staffAttendance.count({where:{teacherId:teacher.id}}),0);
- const arrivals=await Promise.all([badge.punch(body,self),badge.punch(body,self)]);assert.deepEqual(arrivals.map(x=>x.event).sort(),['already-arrived','arrival']);
+ // Far from the door, or without any position: still accepted, and noted for the direction.
+ const arrivals=await Promise.all([badge.punch({...body,latitude:15,accuracy:90},self),badge.punch({code:body.code,action:'arrival'},self)]);
+ assert.equal(await db.businessAudit.count({where:{action:'STAFF_DOOR_PUNCH_AWAY',entityId:teacher.id}}),2);assert.deepEqual(arrivals.map(x=>x.event).sort(),['already-arrived','arrival']);
  const first=await db.staffAttendance.findFirstOrThrow({where:{teacherId:teacher.id}});assert.equal(first.checkOutAt,null);assert.equal(first.checkInById,self.userId);assert.ok(Math.abs(first.checkInAt.getTime()-Date.now())<10000);
  const personal=await staff.myCard({userId:other.keycloakId});await staff.scan(personal.code,actor,'arrival');
  const mixed=await badge.punch({...body,action:'departure'},{userId:other.keycloakId,username:'QA other',roles:['ENSEIGNANT']});assert.equal(mixed.event,'departure');assert.equal(mixed.attendance.checkInById,actor.userId);assert.equal(mixed.attendance.checkOutById,other.keycloakId);
@@ -43,9 +45,10 @@ try{
  assert.equal(await db.staffAttendance.count({where:{teacherId:other.id}}),1,'Controller remains available for a different teacher');
  const rotated=await badge.configure({enabled:true,latitude:14.7,longitude:-17.4,radiusMeters:100,rotate:true},actor);await assert.rejects(badge.punch(body,self));
  await badge.configure({enabled:false,radiusMeters:100},actor);await assert.rejects(badge.punch({...body,code:'ASDOOR1:'+rotated.token},self));
- console.log('PASS: own-account arrival/departure, server time, concurrent duplicate idempotency, controller scan retained, remote/inaccurate/rotated QR refusal');
+ console.log('PASS: own-account arrival/departure, server time, concurrent duplicate idempotency, controller scan retained, remote or unknown position accepted and noted, rotated QR refusal');
 }finally{
  await db.businessAudit.deleteMany({where:{actorId:actor.userId}});
+ await db.businessAudit.deleteMany({where:{action:"STAFF_DOOR_PUNCH_AWAY",entityId:{in:teacherIds}}});
  if(settings!==undefined){if(settings)await db.schoolCalendarSettings.upsert({where:{id:1},create:settings,update:settings});else await db.schoolCalendarSettings.deleteMany({where:{id:1}});}
  if(door!==undefined){if(door)await db.staffDoorBadge.upsert({where:{id:1},create:door,update:door});else await db.staffDoorBadge.deleteMany({where:{id:1}});}
  await db.staffAttendance.deleteMany({where:{teacherId:{in:teacherIds}}});await db.staffQrCard.deleteMany({where:{teacherId:{in:teacherIds}}});await db.user.deleteMany({where:{id:{in:teacherIds}}});
