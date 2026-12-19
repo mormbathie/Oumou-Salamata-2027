@@ -88,6 +88,10 @@ export const staffAttendanceApi = {
   updateCalendar: (data: { restDays: number[]; startTime: string; timeZone: string }) => api.patch('/staff-attendance/calendar', data).then((r) => r.data),
   addHoliday: (date: string, name: string) => api.post('/staff-attendance/calendar/holidays', { date, name }).then((r) => r.data),
   removeHoliday: (id: string) => api.delete(`/staff-attendance/calendar/holidays/${id}`).then((r) => r.data),
+  schedules: () => api.get('/staff-attendance/schedules').then((r) => r.data),
+  setSchedule: (userId: string, days: Record<string, { start: string }>) => api.patch(`/staff-attendance/schedules/${userId}`, { days }).then((r) => r.data),
+  clearSchedule: (userId: string) => api.delete(`/staff-attendance/schedules/${userId}`).then((r) => r.data),
+  excuse: (userId: string, date: string, reason: string) => api.post('/staff-attendance/excuse', { userId, date, reason }).then((r) => r.data),
 };
 
 export const dataTransferApi = {

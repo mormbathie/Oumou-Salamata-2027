@@ -112,7 +112,7 @@ export const App: React.FC = () => (
           <Route path="monthly-report" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><MonthlyReportPage /></RequireRoles>} />
           <Route path="salaries" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><SalariesPage /></RequireRoles>} />
           <Route path="registration-report" element={<RequireRoles roles={['ADMIN','DIRECTEUR','COMPTABLE']}><RegistrationReportPage /></RequireRoles>} />
-          <Route path="teacher-badge" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ENSEIGNANT']}><TeacherBadgePage /></RequireRoles></RequireFeature>} />
+          <Route path="teacher-badge" element={<RequireFeature feature="staffAttendance"><RequireRoles roles={['ENSEIGNANT', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'CONTROLEUR_PRESENCE', 'COMPTABLE']}><TeacherBadgePage /></RequireRoles></RequireFeature>} />
           <Route path="finances" element={<RequireRoles roles={['ADMIN', 'DIRECTEUR', 'COMPTABLE']}><FinancesPage /></RequireRoles>} />
           <Route path="grades" element={<RequireFeature feature="grades"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT']}><GradesPage /></RequireRoles></RequireFeature>} />
           <Route path="preschool" element={<RequireFeature feature="preschool"><RequireRoles roles={['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'CONTROLEUR_PRESENCE']}><PreschoolPage /></RequireRoles></RequireFeature>} />

@@ -1,3 +1,4 @@
+import { STAFF_ROLES } from '../auth/role-scope';
 import { DoorBadgeService } from './door-badge.service';
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -17,11 +18,11 @@ export class StaffAttendanceController {
   constructor(private readonly service: StaffAttendanceService, private readonly door: DoorBadgeService) {}
 
   @Get('me/card')
-  @Roles('ENSEIGNANT')
+  @Roles(...STAFF_ROLES)
   myCard(@CurrentUser() actor: any) { return this.service.myCard(actor); }
 
   @Get('me')
-  @Roles('ENSEIGNANT')
+  @Roles(...STAFF_ROLES)
   myHistory(@CurrentUser() actor: any, @Query('start') start?: string, @Query('end') end?: string) { return this.service.myHistory(actor, start, end); }
 
   @Post('scan')
@@ -32,11 +33,27 @@ export class StaffAttendanceController {
   doorSettings(@CurrentUser() actor: any) { return this.door.settings(actor); }
   @Patch('door') @Roles('ADMIN','DIRECTEUR')
   doorConfigure(@Body() body: { enabled: boolean; latitude?: number; longitude?: number; radiusMeters: number; rotate?: boolean }, @CurrentUser() actor: any) { return this.door.configure(body, actor); }
-  @Post('door/punch') @Roles('ENSEIGNANT')
+  @Post('door/punch') @Roles(...STAFF_ROLES)
   doorPunch(@Body() body: { code: string; action: 'arrival'|'departure'; latitude: number; longitude: number; accuracy: number }, @CurrentUser() actor: any) { return this.door.punch(body, actor); }
 
+  @Get('schedules')
+  @Roles('ADMIN', 'DIRECTEUR')
+  schedules() { return this.service.schedules(); }
+
+  @Patch('schedules/:userId')
+  @Roles('ADMIN', 'DIRECTEUR')
+  setSchedule(@Param('userId') userId: string, @Body() body: { days: unknown }, @CurrentUser() actor: any) { return this.service.setSchedule(userId, body, actor); }
+
+  @Delete('schedules/:userId')
+  @Roles('ADMIN', 'DIRECTEUR')
+  clearSchedule(@Param('userId') userId: string, @CurrentUser() actor: any) { return this.service.clearSchedule(userId, actor); }
+
+  @Post('excuse')
+  @Roles('ADMIN', 'DIRECTEUR')
+  excuse(@Body() body: { userId: string; date: string; reason: string }, @CurrentUser() actor: any) { return this.service.excuse(body, actor); }
+
   @Get('calendar')
-  @Roles('ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE', 'ENSEIGNANT')
+  @Roles('ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE', 'ENSEIGNANT', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'COMPTABLE')
   getCalendar() { return this.service.getCalendar(); }
 
   @Patch('calendar')

@@ -21,6 +21,11 @@ export function withoutFamily<T extends Record<string, any>>(student: T): T {
 export const holdsRole = (user: { role?: string | null; roles?: string[] | null } | null | undefined, role: string) =>
   Boolean(user && (user.role === role || user.roles?.includes(role)));
 
+/** Staff who punch in and out and may have their own working week (not the direction, parents or the APE). */
+export const STAFF_ROLES = ['ENSEIGNANT', 'OUSTAZ', 'SURVEILLANT_INTERNAT', 'CONTROLEUR_PRESENCE', 'COMPTABLE'];
+export const isStaff = (user: { role?: string | null; roles?: string[] | null } | null | undefined) => STAFF_ROLES.some(role => holdsRole(user, role));
+export const withStaffRole = (): Prisma.UserWhereInput => ({ OR: [{ role: { in: STAFF_ROLES as any } }, { roles: { hasSome: STAFF_ROLES } }] });
+
 /** Local accounts holding a role (main role or one of their roles). */
 export const withRole = (role: string): Prisma.UserWhereInput => ({ OR: [{ role: role as any }, { roles: { has: role } }] });
 

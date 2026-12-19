@@ -23,7 +23,7 @@ export const EXPORT_MODELS = [...BUSINESS_MODELS, ...READ_ONLY_MODELS] as const;
  * of the schema is either exported or listed here (checked by a test), so a new table is always decided.
  */
 export const NOT_EXPORTED = [
-  'User', 'AccountProfile', 'AccountPin', 'StaffQrCard', 'StaffDoorBadge', 'RegistrationCounter', 'SchoolFeeSettings',
+  'User', 'AccountProfile', 'AccountPin', 'StaffQrCard', 'StaffDoorBadge', 'StaffWorkSchedule', 'RegistrationCounter', 'SchoolFeeSettings',
   'AppSetting', 'InboxNotification', 'InboxPreference', 'PushSubscription',
   // Private correspondence between accounts.
   'ChatConversation', 'ChatMember', 'ChatMessage',

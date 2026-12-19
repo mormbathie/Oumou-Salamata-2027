@@ -12208,5 +12208,215 @@
     "fr": "Voir le tableau de bord complet",
     "en": "See the full dashboard",
     "ar": "عرض لوحة القيادة كاملة"
+  },
+  "Lundi": {
+    "fr": "Lundi",
+    "en": "Monday",
+    "ar": "الاثنين"
+  },
+  "Mardi": {
+    "fr": "Mardi",
+    "en": "Tuesday",
+    "ar": "الثلاثاء"
+  },
+  "Mercredi": {
+    "fr": "Mercredi",
+    "en": "Wednesday",
+    "ar": "الأربعاء"
+  },
+  "Jeudi": {
+    "fr": "Jeudi",
+    "en": "Thursday",
+    "ar": "الخميس"
+  },
+  "Vendredi": {
+    "fr": "Vendredi",
+    "en": "Friday",
+    "ar": "الجمعة"
+  },
+  "Samedi": {
+    "fr": "Samedi",
+    "en": "Saturday",
+    "ar": "السبت"
+  },
+  "Dimanche": {
+    "fr": "Dimanche",
+    "en": "Sunday",
+    "ar": "الأحد"
+  },
+  "Lun": {
+    "fr": "Lun",
+    "en": "Mon",
+    "ar": "إثن"
+  },
+  "Mar": {
+    "fr": "Mar",
+    "en": "Tue",
+    "ar": "ثلا"
+  },
+  "Mer": {
+    "fr": "Mer",
+    "en": "Wed",
+    "ar": "أرب"
+  },
+  "Jeu": {
+    "fr": "Jeu",
+    "en": "Thu",
+    "ar": "خمي"
+  },
+  "Ven": {
+    "fr": "Ven",
+    "en": "Fri",
+    "ar": "جمع"
+  },
+  "Sam": {
+    "fr": "Sam",
+    "en": "Sat",
+    "ar": "سبت"
+  },
+  "Dim": {
+    "fr": "Dim",
+    "en": "Sun",
+    "ar": "أحد"
+  },
+  "Repos": {
+    "fr": "Repos",
+    "en": "Day off",
+    "ar": "راحة"
+  },
+  "Annuler": {
+    "fr": "Annuler",
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  "Enregistrer": {
+    "fr": "Enregistrer",
+    "en": "Save",
+    "ar": "حفظ"
+  },
+  "par": {
+    "fr": "par",
+    "en": "by",
+    "ar": "بواسطة"
+  },
+  "Personne": {
+    "fr": "Personne",
+    "en": "Person",
+    "ar": "الشخص"
+  },
+  "Dispenser": {
+    "fr": "Dispenser",
+    "en": "Excuse",
+    "ar": "إعفاء"
+  },
+  "Pointage du personnel": {
+    "fr": "Pointage du personnel",
+    "en": "Staff attendance",
+    "ar": "حضور الموظفين"
+  },
+  "Emploi du temps et disponibilités du personnel": {
+    "fr": "Emploi du temps et disponibilités du personnel",
+    "en": "Staff timetable and availability",
+    "ar": "جدول عمل الموظفين وأوقات توفرهم"
+  },
+  "Cochez les jours où chacun vient et son heure d’arrivée ce jour-là (le retard est compté à partir de cette heure). Sans semaine personnelle, le calendrier de l’école s’applique. Un jour non coché n’est pas compté comme absence ; si la personne vient quand même, son pointage est accepté et noté « hors emploi du temps ».": {
+    "fr": "Cochez les jours où chacun vient et son heure d’arrivée ce jour-là (le retard est compté à partir de cette heure). Sans semaine personnelle, le calendrier de l’école s’applique. Un jour non coché n’est pas compté comme absence ; si la personne vient quand même, son pointage est accepté et noté « hors emploi du temps ».",
+    "en": "Tick the days each person comes and their arrival time that day (lateness counts from that time). Without a personal week, the school calendar applies. An unticked day never counts as an absence; if the person comes anyway, the punch is accepted and marked “outside the timetable”.",
+    "ar": "حدّد الأيام التي يحضر فيها كل شخص ووقت وصوله في ذلك اليوم (يُحسب التأخر ابتداءً من هذا الوقت). بدون أسبوع خاص يُطبَّق تقويم المدرسة. اليوم غير المحدد لا يُحسب غيابًا، وإن حضر الشخص رغم ذلك يُقبل تسجيله ويُعلَّم «خارج الجدول»."
+  },
+  "Semaine personnelle": {
+    "fr": "Semaine personnelle",
+    "en": "Personal week",
+    "ar": "أسبوع خاص"
+  },
+  "Calendrier de l’école": {
+    "fr": "Calendrier de l’école",
+    "en": "School calendar",
+    "ar": "تقويم المدرسة"
+  },
+  "Emploi du temps enregistré.": {
+    "fr": "Emploi du temps enregistré.",
+    "en": "Timetable saved.",
+    "ar": "تم حفظ الجدول."
+  },
+  "Calendrier de l’école rétabli.": {
+    "fr": "Calendrier de l’école rétabli.",
+    "en": "School calendar restored.",
+    "ar": "تمت العودة إلى تقويم المدرسة."
+  },
+  "Revenir au calendrier de l’école pour {0} ?": {
+    "fr": "Revenir au calendrier de l’école pour {0} ?",
+    "en": "Go back to the school calendar for {0}?",
+    "ar": "العودة إلى تقويم المدرسة بالنسبة إلى {0}؟"
+  },
+  "Aucun membre du personnel.": {
+    "fr": "Aucun membre du personnel.",
+    "en": "No staff member.",
+    "ar": "لا يوجد موظفون."
+  },
+  "hors emploi du temps": {
+    "fr": "hors emploi du temps",
+    "en": "outside the timetable",
+    "ar": "خارج الجدول"
+  },
+  "Jour hors emploi du temps": {
+    "fr": "Jour hors emploi du temps",
+    "en": "Day outside the timetable",
+    "ar": "يوم خارج الجدول"
+  },
+  "Pas de cours ce jour": {
+    "fr": "Pas de cours ce jour",
+    "en": "No class that day",
+    "ar": "لا حصص في هذا اليوم"
+  },
+  "Marquer absentes le {0} les personnes attendues ce jour-là et qui n’ont pas pointé ? Les personnes en repos selon leur emploi du temps ne sont pas comptées.": {
+    "fr": "Marquer absentes le {0} les personnes attendues ce jour-là et qui n’ont pas pointé ? Les personnes en repos selon leur emploi du temps ne sont pas comptées.",
+    "en": "Mark absent on {0} the people expected that day who have not punched in? People on a day off according to their timetable are not counted.",
+    "ar": "تسجيل غياب يوم {0} للأشخاص المنتظرين في ذلك اليوم الذين لم يسجلوا حضورهم؟ لا يُحسب من هم في يوم راحة حسب جدولهم."
+  },
+  "Dispenser {0} le {1} — motif (ex. : pas de cours ce jour, absence autorisée) :": {
+    "fr": "Dispenser {0} le {1} — motif (ex. : pas de cours ce jour, absence autorisée) :",
+    "en": "Excuse {0} on {1} — reason (e.g. no class that day, authorised absence):",
+    "ar": "إعفاء {0} يوم {1} — السبب (مثلًا: لا حصص في هذا اليوم، غياب مأذون):"
+  },
+  "{0} dispensé(e) le {1}.": {
+    "fr": "{0} dispensé(e) le {1}.",
+    "en": "{0} excused on {1}.",
+    "ar": "تم إعفاء {0} يوم {1}."
+  },
+  "Scannez la carte personnelle de chaque membre du personnel à l’arrivée et au départ. Chacun est attendu selon son emploi du temps.": {
+    "fr": "Scannez la carte personnelle de chaque membre du personnel à l’arrivée et au départ. Chacun est attendu selon son emploi du temps.",
+    "en": "Scan each staff member’s personal card on arrival and departure. Everyone is expected according to their timetable.",
+    "ar": "امسح البطاقة الشخصية لكل موظف عند الوصول والمغادرة. يُنتظر كل شخص حسب جدوله."
+  },
+  "{0} personne(s) attendue(s) ce jour selon les emplois du temps.": {
+    "fr": "{0} personne(s) attendue(s) ce jour selon les emplois du temps.",
+    "en": "{0} person(s) expected today according to the timetables.",
+    "ar": "{0} شخص منتظر اليوم حسب الجداول."
+  },
+  "Jour de repos pour tout le personnel.": {
+    "fr": "Jour de repos pour tout le personnel.",
+    "en": "Day off for all staff.",
+    "ar": "يوم راحة لجميع الموظفين."
+  },
+  "attendu à {0}": {
+    "fr": "attendu à {0}",
+    "en": "expected at {0}",
+    "ar": "منتظر الساعة {0}"
+  },
+  "Jours de repos de l’école, par défaut pour ceux sans emploi du temps (0 = dimanche, 6 = samedi)": {
+    "fr": "Jours de repos de l’école, par défaut pour ceux sans emploi du temps (0 = dimanche, 6 = samedi)",
+    "en": "School rest days, the default for those without a timetable (0 = Sunday, 6 = Saturday)",
+    "ar": "أيام راحة المدرسة، تُطبَّق على من ليس له جدول (0 = الأحد، 6 = السبت)"
+  },
+  "Ma semaine de travail": {
+    "fr": "Ma semaine de travail",
+    "en": "My working week",
+    "ar": "أسبوع عملي"
+  },
+  "Fixée par la direction. Les jours de repos ne comptent pas comme absences ; si vous venez quand même, votre pointage est accepté.": {
+    "fr": "Fixée par la direction. Les jours de repos ne comptent pas comme absences ; si vous venez quand même, votre pointage est accepté.",
+    "en": "Set by the direction. Days off never count as absences; if you come anyway, your punch is accepted.",
+    "ar": "تحدده الإدارة. أيام الراحة لا تُحسب غيابًا، وإن حضرت رغم ذلك يُقبل تسجيلك."
   }
 }

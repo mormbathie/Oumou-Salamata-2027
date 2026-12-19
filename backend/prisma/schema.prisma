@@ -108,10 +108,23 @@ model User {
   coTaughtClasses ClassroomTeacher[]
   staffAttendances StaffAttendance[]
   staffCard StaffQrCard?
+  workSchedule StaffWorkSchedule?
   quranCircles QuranCircleTeacher[]
   arabicClasses ArabicClass[] @relation("ArabicClassTeacher")
   classGroups   ClassGroup[] @relation("ClassGroupTeacher")
   arabicClassGroups ArabicClassGroup[] @relation("ArabicClassGroupTeacher")
+}
+
+// A staff member's own working week (teachers and other staff): the days they come and, for each day, the
+// expected arrival time. Without one, the school calendar applies (rest days, start of day).
+// days: { "1": { "start": "08:00" }, "6": { "start": "09:00" } }, keys 0 (Sunday) to 6 (Saturday).
+model StaffWorkSchedule {
+  userId        String   @id
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days          Json
+  updatedById   String?
+  updatedByName String?
+  updatedAt     DateTime @updatedAt
 }
 
 model StaffQrCard {

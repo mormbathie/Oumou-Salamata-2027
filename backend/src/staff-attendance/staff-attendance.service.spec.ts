@@ -1,16 +1,19 @@
 import { BadRequestException } from '@nestjs/common';
 import { AttendanceStatus, Role } from '@prisma/client';
-import { StaffAttendanceService } from './staff-attendance.service';
+import { expectedOn, normaliseWorkDays, OFF_SCHEDULE, StaffAttendanceService } from './staff-attendance.service';
 
 describe('StaffAttendanceService', () => {
   const actor = { userId: 'controller-1', username: 'control', firstName: 'Awa', lastName: 'Sow', roles: ['CONTROLEUR_PRESENCE'] };
   const teacher = { id: 'teacher-1', firstName: 'Ali', lastName: 'Fall', email: 'ali@example.com', role: Role.ENSEIGNANT };
   const settings = { timeZone: 'Africa/Dakar', startTime: '08:00', restDays: '' };
+  const saturday = { timeZone: 'Africa/Dakar', startTime: '08:00', restDays: '0,6' };
   const prisma = {
     staffQrCard: { findUnique: jest.fn() },
     schoolCalendarSettings: { upsert: jest.fn() },
     schoolHoliday: { findUnique: jest.fn() },
-    staffAttendance: { findUnique: jest.fn(), upsert: jest.fn(), update: jest.fn() },
+    staffAttendance: { findUnique: jest.fn(), upsert: jest.fn(), update: jest.fn(), createMany: jest.fn() },
+    staffWorkSchedule: { findUnique: jest.fn() },
+    user: { findMany: jest.fn() },
   } as any;
   prisma.$executeRaw = jest.fn().mockResolvedValue(0);
   prisma.$transaction = (fn: any) => fn(prisma);
@@ -24,7 +27,9 @@ describe('StaffAttendanceService', () => {
     prisma.schoolHoliday.findUnique.mockResolvedValue(null);
     prisma.staffAttendance.findUnique.mockResolvedValue(null);
     prisma.staffAttendance.upsert.mockImplementation(async ({ create }: any) => create);
+    prisma.staffWorkSchedule.findUnique.mockResolvedValue(null);
   });
+  afterEach(() => jest.useRealTimers());
 
   it('records the authenticated controller on arrival', async () => {
     const result = await service.scan(code, actor);
@@ -48,5 +53,60 @@ describe('StaffAttendanceService', () => {
     prisma.schoolHoliday.findUnique.mockResolvedValue({ name: 'Fête scolaire' });
     await expect(service.scan(code, actor)).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.staffAttendance.upsert).not.toHaveBeenCalled();
+  });
+
+  describe('working weeks', () => {
+    // Saturday 19 December 2026, 09:20 in Dakar (UTC+0).
+    const at = (iso: string) => jest.useFakeTimers({ now: new Date(iso), doNotFake: ['nextTick', 'setImmediate'] });
+
+    it('accepts a Saturday punch for someone whose week includes Saturday, late from their own start', async () => {
+      at('2026-12-19T09:20:00Z');
+      prisma.schoolCalendarSettings.upsert.mockResolvedValue(saturday);
+      prisma.staffWorkSchedule.findUnique.mockResolvedValue({ days: { '1': { start: '08:00' }, '6': { start: '09:00' } } });
+      const result = await service.scan(code, actor, 'arrival');
+      expect(result.event).toBe('arrival');
+      expect(result.attendance).toEqual(expect.objectContaining({ status: AttendanceStatus.LATE, minutesLate: 20, reason: null }));
+    });
+
+    it('never refuses someone who comes on a day off: kept without lateness, marked off schedule', async () => {
+      at('2026-12-19T09:20:00Z');
+      prisma.schoolCalendarSettings.upsert.mockResolvedValue(saturday);
+      const result = await service.scan(code, actor, 'arrival');
+      expect(result.offSchedule).toBe(true);
+      expect(result.attendance).toEqual(expect.objectContaining({ status: AttendanceStatus.PRESENT, minutesLate: 0, reason: OFF_SCHEDULE }));
+    });
+
+    it('marks absent only the staff expected that day', async () => {
+      at('2026-12-19T18:00:00Z');
+      prisma.schoolCalendarSettings.upsert.mockResolvedValue(saturday);
+      prisma.user.findMany.mockResolvedValue([
+        { id: 'sat', workSchedule: { days: { '6': { start: '09:00' } } } },
+        { id: 'weekdays', workSchedule: { days: { '1': { start: '08:00' } } } },
+        { id: 'school', workSchedule: null },
+      ]);
+      prisma.staffAttendance.createMany.mockResolvedValue({ count: 1 });
+      await service.finalize('2026-12-19');
+      expect(prisma.staffAttendance.createMany.mock.calls[0][0].data.map((row: any) => row.teacherId)).toEqual(['sat']);
+    });
+
+    it('refuses to close a day when nobody is expected', async () => {
+      at('2026-12-19T18:00:00Z');
+      prisma.schoolCalendarSettings.upsert.mockResolvedValue(saturday);
+      prisma.user.findMany.mockResolvedValue([{ id: 'school', workSchedule: null }]);
+      await expect(service.finalize('2026-12-19')).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('falls back to the school calendar without a personal week', () => {
+      expect(expectedOn(6, null, saturday)).toEqual({ works: false, start: '08:00', personal: false });
+      expect(expectedOn(2, { days: { '2': { start: '10:00' } } }, saturday)).toEqual({ works: true, start: '10:00', personal: true });
+      expect(expectedOn(3, { days: { '2': { start: '10:00' } } }, saturday).works).toBe(false);
+    });
+
+    it('validates a working week', () => {
+      expect(normaliseWorkDays({ '6': { start: '09:00', extra: 1 } })).toEqual({ '6': { start: '09:00' } });
+      expect(() => normaliseWorkDays({})).toThrow(BadRequestException);
+      expect(() => normaliseWorkDays({ '7': { start: '09:00' } })).toThrow(BadRequestException);
+      expect(() => normaliseWorkDays({ '1': { start: '25:00' } })).toThrow(BadRequestException);
+    });
   });
 });
