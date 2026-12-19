@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Languages, Pencil, Plus, Users, X } from 'lucide-react';
 import { arabicClassesApi } from '../services/api';
+import { ClassGroupsModal } from './ClassGroupsModal';
 import { t } from '../i18n/index';
 
 type Props = { teachers: any[]; levels: string[] };
@@ -18,6 +19,7 @@ export const ArabicClassesSection: React.FC<Props> = ({ teachers, levels }) => {
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
+  const [groupsOf, setGroupsOf] = useState<string | null>(null);
 
   const load = () => arabicClassesApi.list().then(setRooms).catch(() => setRooms([]));
   useEffect(() => { void load(); }, []);
@@ -99,12 +101,13 @@ export const ArabicClassesSection: React.FC<Props> = ({ teachers, levels }) => {
           <tbody className="divide-y divide-slate-100">
             {rooms.map((room) => (
               <tr key={room.id} className="hover:bg-slate-50">
-                <td className="px-5 py-3 font-semibold text-slate-800">{room.name}</td>
+                <td className="px-5 py-3 font-semibold text-slate-800">{room.name}{room.groups?.length > 0 && <span className="mt-1 flex flex-wrap gap-1">{room.groups.map((group: any) => <span key={group.id} className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-800">{group.name}{group.teacher ? ` · ${group.teacher.firstName} ${group.teacher.lastName}` : ''} ({group._count?.students ?? 0})</span>)}</span>}</td>
                 <td className="px-4 py-3 text-slate-600">{room.level}</td>
                 <td className="px-4 py-3 text-slate-700">{room.teacher ? `${room.teacher.firstName} ${room.teacher.lastName}` : <span className="text-amber-700">{t('No teacher')}</span>}</td>
                 <td className="px-4 py-3 text-center font-bold text-slate-700">{room._count?.students ?? 0}</td>
                 <td className="px-5 py-3 text-right space-x-2">
                   <button type="button" onClick={() => void openMembers(room)} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-emerald-800 hover:bg-emerald-50"><Users className="h-3 w-3" />{t('Élèves')}</button>
+                  <button type="button" onClick={() => setGroupsOf(room.id)} className="inline-flex items-center gap-1 rounded-lg border border-violet-200 px-2 py-1 text-violet-800 hover:bg-violet-50"><Users className="h-3 w-3" />{t('Groupes')}{room.groups?.length ? ` (${room.groups.length})` : ''}</button>
                   <button type="button" onClick={() => openForm(room)} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-emerald-800 hover:bg-emerald-50"><Pencil className="h-3 w-3" />{t('Edit')}</button>
                 </td>
               </tr>
@@ -180,6 +183,7 @@ export const ArabicClassesSection: React.FC<Props> = ({ teachers, levels }) => {
           </div>
         </div>
       )}
+      {groupsOf && <ClassGroupsModal arabic classroomId={groupsOf} onClose={() => setGroupsOf(null)} onSaved={() => void load()} />}
     </div>
   );
 };

@@ -7,11 +7,12 @@ import { UsersModule } from '../users/users.module';
 import { ArabicClassesService } from './arabic-classes.service';
 import { ArabicClassesController } from './arabic-classes.controller';
 import { ClassGroupsService } from './class-groups.service';
+import { ArabicClassGroupsService } from './arabic-class-groups.service';
 
 @Module({
   imports: [UsersModule],
   controllers: [ClassesController, AcademicTransitionController, ArabicClassesController],
-  providers: [ClassesService, AcademicTransitionService, ArabicClassesService, ClassGroupsService],
+  providers: [ClassesService, AcademicTransitionService, ArabicClassesService, ClassGroupsService, ArabicClassGroupsService],
   exports: [ClassesService, ArabicClassesService],
 })
 export class ClassesModule {}

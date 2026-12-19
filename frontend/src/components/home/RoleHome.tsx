@@ -63,7 +63,7 @@ const TeacherHome: React.FC = () => {
   const pupils = classes.reduce((sum, item) => sum + (item._count?.enrollments || 0), 0) + arabic.reduce((sum, item) => sum + (item._count?.students || item.students?.length || 0), 0);
   const rows: HomeRow[] = [
     ...classes.map(item => ({ key: item.id, title: item.name, subtitle: item.groups?.length ? `${t('Classe de français')} · ${t('Groupe')} ${item.groups.map((group: any) => group.name).join(', ')}` : t('Classe de français'), right: `${item._count?.enrollments || 0} ${t('élèves')}`, to: `/students?classId=${item.id}` })),
-    ...arabic.map(item => ({ key: item.id, title: item.name, subtitle: t('Classe d’arabe'), right: `${item._count?.students ?? item.students?.length ?? 0} ${t('élèves')}`, to: '/class-lists' })),
+    ...arabic.map(item => ({ key: item.id, title: item.name, subtitle: item.groups?.length ? `${t('Classe d’arabe')} · ${t('Groupe')} ${item.groups.map((group: any) => group.name).join(', ')}` : t('Classe d’arabe'), right: `${item._count?.students ?? item.students?.length ?? 0} ${t('élèves')}`, to: '/class-lists' })),
   ];
   const shortcuts: Shortcut[] = [
     { to: '/teacher-badge', label: 'Badger', icon: DoorOpen, tone: 'bg-emerald-100 text-emerald-700', feature: 'staffAttendance' },

@@ -89,6 +89,13 @@ export class ClassesController {
     return this.groups.assign(id, body, user);
   }
 
+  @Put(':id/teachers/:userId/subject')
+  @Roles('ADMIN', 'DIRECTEUR')
+  @ApiOperation({ summary: 'Matière unique d’un autre professeur de la classe (ex. Anglais), ou toutes' })
+  setTeacherSubject(@Param('id') id: string, @Param('userId') userId: string, @Body() body: { subject?: string | null }, @CurrentUser() user: any) {
+    return this.classesService.setTeacherSubject(id, userId, body?.subject ?? null, user);
+  }
+
   @Get(':id')
   @Roles('ADMIN', 'DIRECTEUR', 'ENSEIGNANT')
   @ApiOperation({ summary: 'Détails d\'une classe avec élèves inscrits' })

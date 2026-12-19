@@ -159,6 +159,8 @@ export const classesApi = {
   saveGroups: (id: string, groups: { id?: string; name: string; gender: string | null; teacherId: string | null }[]) => api.put(`/classes/${id}/groups`, { groups }).then((r) => r.data),
   splitGroupsByGender: (id: string) => api.post(`/classes/${id}/groups/split-by-gender`).then((r) => r.data),
   assignGroup: (id: string, enrollmentIds: string[], groupId: string | null) => api.put(`/classes/${id}/groups/assign`, { enrollmentIds, groupId }).then((r) => r.data),
+  // Another teacher of the class who marks one subject only there (the English teacher: "Anglais"), or every subject (null).
+  setTeacherSubject: (id: string, userId: string, subject: string | null) => api.put(`/classes/${id}/teachers/${userId}/subject`, { subject }).then((r) => r.data),
   create: (data: any) => api.post('/classes', data).then((r) => r.data),
   update: (id: string, data: any) => api.put(`/classes/${id}`, data).then((r) => r.data),
   getAcademicYears: () => api.get('/classes/academic-years').then((r) => r.data),
@@ -176,6 +178,11 @@ export const arabicClassesApi = {
   create: (data: any) => api.post('/arabic-classes', data).then((r) => r.data),
   update: (id: string, data: any) => api.put(`/arabic-classes/${id}`, data).then((r) => r.data),
   setStudents: (id: string, studentIds: string[]) => api.put(`/arabic-classes/${id}/students`, { studentIds }).then((r) => r.data),
+  // Groups of an Arabic class shared by several teachers (girls / boys…). Pupils are sent by their id.
+  groups: (id: string) => api.get(`/arabic-classes/${id}/groups`).then((r) => r.data),
+  saveGroups: (id: string, groups: any[]) => api.put(`/arabic-classes/${id}/groups`, { groups }).then((r) => r.data),
+  splitGroupsByGender: (id: string) => api.post(`/arabic-classes/${id}/groups/split-by-gender`).then((r) => r.data),
+  assignGroup: (id: string, studentIds: string[], groupId: string | null) => api.put(`/arabic-classes/${id}/groups/assign`, { enrollmentIds: studentIds, groupId }).then((r) => r.data),
 };
 
 // Live refresh, bell notifications and phone notifications.

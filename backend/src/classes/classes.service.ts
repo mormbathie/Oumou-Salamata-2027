@@ -1,5 +1,5 @@
 import { shownEmail } from '../users/account-email';
-import { pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly, teaches, withRole } from '../auth/role-scope';
+import { onlySubjectIn, pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly, teaches, withRole } from '../auth/role-scope';
 import { ActingUser, actorStamp } from '../audit/actor';
 import { applyPolicy, priceClass, programId, readPolicy } from '../fee-settings/fee-policy';
 import { PROGRAMS, LEVELS, schoolFees, optionTariffs } from '../school/school-options';
@@ -44,7 +44,8 @@ export class ClassesService {
         },
         orderBy: { level: 'asc' },
       });
-      return Promise.all(assignedClasses.map(async classroom => this.withFees(classroom)));
+      // onlySubject: the English teacher of CI, CP, CE1 marks only "Anglais" there.
+      return Promise.all(assignedClasses.map(async classroom => ({ ...(await this.withFees(classroom)), onlySubject: onlySubjectIn(classroom, requester.email) })));
     }
     const classrooms = await this.prisma.classroom.findMany({
       where: { academicYear: { isCurrent: true } },
@@ -66,6 +67,29 @@ export class ClassesService {
 
   private async withFees(classroom:any){const priced=await priceClass(this.prisma,classroom);return {...classroom,...schoolFees({},priced),effectiveRegistrationFee:schoolFees({},priced).registrationFee,tariffsManaged:!!priced.feeTariff};}
   async currentYear() { return this.prisma.academicYear.findFirst({ where: { isCurrent: true }, select: { id: true, name: true } }); }
+
+  /**
+   * Another teacher of the class who marks one subject only there (e.g. "Anglais"), or every subject (null).
+   * The subject must be a French subject of the class's level.
+   */
+  async setTeacherSubject(classroomId: string, userId: string, subject: unknown, actor?: any) {
+    if (subject !== null && subject !== undefined && typeof subject !== 'string') throw new BadRequestException('Matière invalide.');
+    const wanted = typeof subject === 'string' && subject.trim() ? subject.trim() : null;
+    const row = await this.prisma.classroomTeacher.findUnique({ where: { classroomId_userId: { classroomId, userId } }, include: { classroom: { select: { name: true, level: true } }, user: { select: { firstName: true, lastName: true } } } });
+    if (!row) throw new NotFoundException('Ce professeur ne fait pas partie des autres professeurs de la classe.');
+    let name: string | null = null;
+    if (wanted) {
+      const found = await this.prisma.subject.findFirst({ where: { name: { equals: wanted, mode: 'insensitive' }, track: 'FR', OR: [{ level: row.classroom.level }, { level: null }, { level: '' }] }, select: { name: true } });
+      if (!found) throw new BadRequestException(`La matière « ${wanted} » n’existe pas pour le niveau ${row.classroom.level}.`);
+      name = found.name;
+    }
+    const author = actorStamp(actor as ActingUser);
+    return this.prisma.$transaction(async tx => {
+      const saved = await tx.classroomTeacher.update({ where: { id: row.id }, data: { subject: name } });
+      await tx.businessAudit.create({ data: { action: 'CLASS_TEACHER_SUBJECT_SET', entityId: classroomId, actorId: author.id, actorName: author.name, actorRole: author.role, details: JSON.stringify({ classroom: row.classroom.name, teacher: `${row.user.firstName} ${row.user.lastName}`, subject: name || 'Toutes les matières' }) } });
+      return saved;
+    });
+  }
 
   async findOne(id: string, requester?: any) {
     const roles: string[] = requester?.roles || [];

@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import ExcelJS from 'exceljs';
 import { PrismaService } from '../prisma/prisma.service';
 import { banner, schoolLogo } from '../data-transfer/export-design';
-import { arabicTaughtBy, pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
+import { arabicPupilsTaughtBy, arabicTaughtBy, pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
 
 // Columns the user can choose for a class list (order = display order).
 export const CLASS_LIST_COLUMNS = [
@@ -81,7 +81,8 @@ export class ClassListsService {
       select: {
         id: true, name: true, level: true, academicYear: { select: { name: true, id: true } },
         teacher: { select: { firstName: true, lastName: true } },
-        students: { where: studentWhere, select: {
+        // A teacher leading a group (girls / boys…) of the Arabic class lists only that group.
+        students: { where: teacher ? { AND: [studentWhere, arabicPupilsTaughtBy(requester.email)] } : studentWhere, select: {
           id: true, matricule: true, firstName: true, lastName: true, dateOfBirth: true, placeOfBirth: true, gender: true,
           ...(families ? { parent: { select: { firstName: true, lastName: true, phone: true } } } : {}),
           enrollments: { where: { status: 'REGISTERED', academicYear: { isCurrent: true } }, select: { enrollmentDate: true, classroom: { select: { name: true } } } },

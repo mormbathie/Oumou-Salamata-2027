@@ -73,15 +73,48 @@ export function teaches(classroom: TaughtClass, email?: string | null) {
     || Boolean(classroom.coTeachers?.some(row => String(row.user?.email || '').toLowerCase() === wanted));
 }
 
-/** Arabic classes of the current year taught by this account. */
+/** Arabic classes of the current year taught by this account: as the class's teacher, or as the teacher of one of its groups. */
 export function arabicTaughtBy(email: string | null | undefined): Prisma.ArabicClassWhereInput {
-  return { academicYear: { isCurrent: true }, teacher: { is: { email: { equals: String(email || ''), mode: 'insensitive' } } } };
+  const match = { email: { equals: String(email || ''), mode: 'insensitive' as const } };
+  return { academicYear: { isCurrent: true }, OR: [{ teacher: { is: match } }, { groups: { some: { teacher: { is: match } } } }] };
 }
 
-/** True when the account teaches the pupil's Arabic class of the current year. */
-export function teachesArabic(arabicClass: { academicYear?: { isCurrent: boolean } | null; teacher?: { email?: string | null } | null } | null | undefined, email?: string | null) {
+/**
+ * Pupils this teacher sees through an Arabic class: the whole class, unless they lead a group of that class
+ * (girls / boys…): then only the pupils of their own group(s).
+ */
+export function arabicPupilsTaughtBy(email: string | null | undefined): Prisma.StudentWhereInput {
+  const match = { email: { equals: String(email || ''), mode: 'insensitive' as const } };
+  return {
+    arabicClass: { is: arabicTaughtBy(email) },
+    OR: [
+      { arabicClass: { is: { groups: { none: { teacher: { is: match } } } } } },
+      { arabicGroup: { is: { teacher: { is: match } } } },
+    ],
+  };
+}
+
+/** Select to load with a pupil so `teachesArabic` can be checked in memory. */
+export const arabicTeacherEmails = {
+  arabicClass: { select: { academicYear: { select: { isCurrent: true } }, teacher: { select: { email: true } }, groups: { select: { teacher: { select: { email: true } } } } } },
+  arabicGroup: { select: { teacher: { select: { email: true } } } },
+} as const;
+
+type EmailHolder = { teacher?: { email?: string | null } | null } | null | undefined;
+type ArabicPupil = {
+  arabicClass?: { academicYear?: { isCurrent: boolean } | null; teacher?: { email?: string | null } | null; groups?: EmailHolder[] } | null;
+  arabicGroup?: EmailHolder;
+} | null | undefined;
+
+/** True when the account sees this pupil through their Arabic class of the current year (see `arabicPupilsTaughtBy`). */
+export function teachesArabic(student: ArabicPupil, email?: string | null) {
   const wanted = String(email || '').toLowerCase();
-  return Boolean(wanted && arabicClass?.academicYear?.isCurrent && String(arabicClass.teacher?.email || '').toLowerCase() === wanted);
+  const room = student?.arabicClass;
+  if (!wanted || !room?.academicYear?.isCurrent) return false;
+  const mine = (row: EmailHolder) => String(row?.teacher?.email || '').toLowerCase() === wanted;
+  const leadsGroup = Boolean(room.groups?.some(mine));
+  if (leadsGroup) return mine(student!.arabicGroup);
+  return String(room.teacher?.email || '').toLowerCase() === wanted;
 }
 
 const sameEmail = (email: string | null | undefined) => ({ email: { equals: String(email || ''), mode: 'insensitive' as const } });
@@ -120,3 +153,23 @@ export function teachesPupil(enrollment: TaughtEnrollment, email?: string | null
   if (!enrollment.classroom.groups?.some(mine)) return true;
   return mine(enrollment.classGroup);
 }
+
+type SubjectTaughtClass = {
+  teacher?: { email?: string | null } | null;
+  coTeachers?: { subject?: string | null; user?: { email?: string | null } | null }[];
+} | null | undefined;
+
+/**
+ * The only subject this teacher marks in the class (e.g. "Anglais" for the English teacher of CI, CP, CE1),
+ * or null when they teach every subject of it (main teacher, or another teacher with no subject set).
+ */
+export function onlySubjectIn(classroom: SubjectTaughtClass, email?: string | null): string | null {
+  const wanted = String(email || '').toLowerCase();
+  if (!wanted || !classroom || String(classroom.teacher?.email || '').toLowerCase() === wanted) return null;
+  const row = classroom.coTeachers?.find(item => String(item.user?.email || '').toLowerCase() === wanted);
+  return row?.subject?.trim() || null;
+}
+
+/** Same subject name, whatever the case and the spaces. */
+export const sameSubject = (name: string | null | undefined, wanted: string) =>
+  String(name || '').trim().toLowerCase() === wanted.trim().toLowerCase();

@@ -1,4 +1,4 @@
-import { printSchoolDocument, escapeHtml } from '../utils/schoolDocuments';
+import { printReportCard, downloadReportCardPdf } from '../utils/reportCard';
 import { SchoolHeader } from '../components/SchoolHeader';
 import { t } from "../i18n/index";
 import React, { useEffect, useState } from 'react';
@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   Award,
   Printer,
+  Download,
   Save,
   CheckCircle2,
   Sparkles,
@@ -31,6 +32,7 @@ export const GradesPage: React.FC = () => {
   const [termGrades, setTermGrades] = useState<any[]>([]);
 
   // Mode
+  const [downloading, setDownloading] = useState(false);
   const [activeTab, setActiveTab] = useState<'entry' | 'report_cards'>('entry');
 
   // Data
@@ -65,7 +67,10 @@ export const GradesPage: React.FC = () => {
 
   // Only the subjects of the class's level (or of every level) are offered.
   const classLevel = classes.find((c) => c.id === selectedClass)?.level;
-  const classSubjects = subjects.filter((s) => (s.track || 'FR') === track && (!s.level || s.level === classLevel));
+  // A teacher of one subject only in this class (the English teacher: "Anglais") marks that subject only, and makes no report card.
+  const onlySubject: string | null = track === 'FR' ? (classes.find((c) => c.id === selectedClass)?.onlySubject || null) : null;
+  const sameName = (a: unknown, b: string) => String(a || '').trim().toLowerCase() === b.trim().toLowerCase();
+  const classSubjects = subjects.filter((s) => (s.track || 'FR') === track && (!s.level || s.level === classLevel) && (!onlySubject || sameName(s.name, onlySubject)));
   const subject = classSubjects.find((s) => s.id === selectedSubject);
   const maxScore = subject?.maxScore ?? 20;
   useEffect(() => {
@@ -114,8 +119,9 @@ export const GradesPage: React.FC = () => {
         setGradesInput({});
       }
 
-      // Load report cards for this class
-      try {
+      // Load report cards for this class (made by the class teacher, not by a teacher of one subject only)
+      if (onlySubject) setClassReportCards([]);
+      else try {
         const rcs = await gradesApi.getClassReportCards({
           ...where,
           term: selectedTerm,
@@ -244,14 +250,14 @@ export const GradesPage: React.FC = () => {
             }`}
           >
             {t("Enter Grades")}</button>
-          <button
+          {!onlySubject && <button
             onClick={() => setActiveTab('report_cards')}
             className={`px-3 py-1.5 rounded-lg transition ${
               activeTab === 'report_cards' ? 'bg-white text-emerald-800 shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {t("Bulletins Trimestriels (")}{classReportCards.length})
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -436,7 +442,9 @@ export const GradesPage: React.FC = () => {
       )}
 
       {/* Tab 2: Bulletins Trimestriels */}
-      {activeTab === 'report_cards' && (
+      {onlySubject && <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900">{t('Dans cette classe, vous notez seulement : {0}. Le professeur titulaire calcule et imprime les bulletins.', [onlySubject])}</p>}
+
+      {activeTab === 'report_cards' && !onlySubject && (
         <div className="space-y-4">
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
             <div>
@@ -634,7 +642,7 @@ export const GradesPage: React.FC = () => {
             </div>
 
             {/* Modal Controls */}
-            <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end space-x-3">
+            <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowReportCardModal(false)}
@@ -643,11 +651,20 @@ export const GradesPage: React.FC = () => {
                 {t("Close")}</button>
               <button
                 type="button"
-                onClick={() => printSchoolDocument(t("Print Report Card"), `<h3>${escapeHtml(selectedReportCard.student?.firstName)} ${escapeHtml(selectedReportCard.student?.lastName)}</h3><p>${escapeHtml(t("Matricule"))}: ${escapeHtml(selectedReportCard.student?.matricule)} · ${escapeHtml(t("Class"))}: ${escapeHtml(selectedReportCard.classroom?.name)}</p><table><thead><tr><th>${escapeHtml(t("Subject"))}</th><th>${escapeHtml(t("Barème"))}</th><th>${escapeHtml(t("Note"))}</th><th>${escapeHtml(t("Appréciation"))}</th></tr></thead><tbody>${(selectedReportCard.subjectBreakdown || []).map((s:any)=>`<tr><td>${escapeHtml(s.subjectName)}</td><td>${escapeHtml(s.maxScore)}</td><td>${escapeHtml(s.score)}</td><td>${escapeHtml(s.remarks || s.appreciation)}</td></tr>`).join('')}<tr><th>${escapeHtml(t("OVERALL TOTAL"))}</th><th>${escapeHtml(selectedReportCard.totalMaxScore)}</th><th>${escapeHtml(selectedReportCard.totalScore)}</th><th></th></tr></tbody></table><p><b>${escapeHtml(t("Moyenne : {0} / 10", [selectedReportCard.overallAverage]))}</b> · ${escapeHtml(selectedReportCard.appreciation)}</p><p>${escapeHtml(t("Student Rank"))}: ${escapeHtml(selectedReportCard.rank ?? '-')}</p><p>${escapeHtml(t("Class Average"))}: ${escapeHtml(selectedReportCard.classAverage ?? '—')} / 10</p><div class="signatures"><span>${escapeHtml(t("Teacher"))}</span><span>${escapeHtml(t("Principal’s Approval"))}</span><span>${escapeHtml(t("Parent’s Signature"))}</span></div>`, selectedReportCard.academicYear?.name || '2026/2027') }
+                onClick={() => printReportCard(selectedReportCard)}
                 className="inline-flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-md"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>{t("Print Report Card")}</span>
+                <span>{t("Imprimer")}</span>
+              </button>
+              <button
+                type="button"
+                disabled={downloading}
+                onClick={async () => { setDownloading(true); try { await downloadReportCardPdf(selectedReportCard); } catch (err: any) { alert(t('Téléchargement impossible : {0}', [err?.message || ''])); } finally { setDownloading(false); } }}
+                className="inline-flex items-center space-x-1.5 px-4 py-2 border border-emerald-600 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60 rounded-lg text-xs font-semibold"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{downloading ? t('Préparation du PDF…') : t('Télécharger en PDF')}</span>
               </button>
             </div>
           </div>

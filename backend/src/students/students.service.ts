@@ -9,7 +9,7 @@ import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@pris
 import { ActingUser, actorStamp } from '../audit/actor';
 import { createHash, randomUUID } from 'node:crypto';
 import { normalizeEmail } from '../common/email';
-import { familyEmails, isMainParent, isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, arabicTaughtBy, teachesArabic, teacherEmails, pupilsTaughtBy, pupilTeacherEmails, teachesPupil } from '../auth/role-scope';
+import { familyEmails, isMainParent, isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, arabicTaughtBy, arabicPupilsTaughtBy, arabicTeacherEmails, teachesArabic, teacherEmails, pupilsTaughtBy, pupilTeacherEmails, teachesPupil } from '../auth/role-scope';
 
 // Roles that see every pupil on their own: a teacher or parent holding one of them is not restricted.
 const ALL_PUPILS = ['ADMIN', 'DIRECTEUR', 'COMPTABLE'];
@@ -57,7 +57,7 @@ export class StudentsService {
       // A teacher who is also a parent sees the pupils of their classes and their own children.
       const own = roles.includes('PARENT') && !classId ? ownChildren(requester) : null;
       // An Arabic teacher also sees the pupils of his Arabic classes, whatever their French class.
-      const arabic = !classId && await this.prisma.arabicClass.count({ where: arabicTaughtBy(requester.email) }) ? { arabicClass: { is: arabicTaughtBy(requester.email) } } : null;
+      const arabic = !classId && await this.prisma.arabicClass.count({ where: arabicTaughtBy(requester.email) }) ? arabicPupilsTaughtBy(requester.email) : null;
       if ((classroomIds.length === 0 && !own && !arabic) || (classId && !classroomIds.includes(classId))) return [];
       // A teacher leading a group of the class (girls / boys…) sees only that group.
       const taught: Prisma.StudentWhereInput = { enrollments: { some: { ...pupilsTaughtBy(requester.email), classroomId: classId ? classId : { in: classroomIds } } } };
@@ -118,7 +118,8 @@ export class StudentsService {
           include: { classroom: { include: { ...teacherEmails, groups: { select: { teacher: { select: { email: true } } } } } }, classGroup: { select: { id: true, name: true, teacher: { select: { email: true } } } }, academicYear: true },
           orderBy: [{ academicYear: { isCurrent: 'desc' } }, { academicYear: { startDate: 'desc' } }],
         },
-        arabicClass: { select: { id: true, name: true, level: true, academicYear: { select: { isCurrent: true } }, teacher: { select: { email: true, firstName: true, lastName: true } } } },
+        arabicClass: { select: { id: true, name: true, level: true, academicYear: { select: { isCurrent: true } }, teacher: { select: { email: true, firstName: true, lastName: true } }, groups: arabicTeacherEmails.arabicClass.select.groups } },
+        arabicGroup: { select: { id: true, name: true, teacher: { select: { email: true } } } },
         ...(!isTeacher ? {
           invoices: { include: { payments: true }, orderBy: { createdAt: 'desc' } },
         } : {}),
@@ -149,7 +150,7 @@ export class StudentsService {
     if (isParent && !isMainParent(student as any, requester) && (student as any).parent?.documents) (student as any).parent = { ...(student as any).parent, documents: [] };
     const ownChild = isTeacher && roles.includes('PARENT') && isOwnChild(student as any, requester);
     if (isTeacher && !ownChild &&
-        !student.enrollments.some((item) => teachesPupil(item as any, requester.email)) && !teachesArabic(student.arabicClass, requester.email)) {
+        !student.enrollments.some((item) => teachesPupil(item as any, requester.email)) && !teachesArabic(student, requester.email)) {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
     if (roles.includes('COMPTABLE') && !isManager) {
@@ -184,14 +185,14 @@ export class StudentsService {
         enrollments: {
           select: pupilTeacherEmails,
         },
-        arabicClass: { select: { academicYear: { select: { isCurrent: true } }, teacher: { select: { email: true } } } },
+        ...arabicTeacherEmails,
       },
     });
     if (!student) throw new NotFoundException('Élève introuvable.');
 
     // Union of the account's roles: each role opens the photos it would open on its own.
     const allowed = roles.some((role) => [...ALL_PUPILS, 'CONTROLEUR_PRESENCE'].includes(role)) ||
-      (roles.includes('ENSEIGNANT') && (student.enrollments.some((item) => teachesPupil(item, requester.email)) || teachesArabic(student.arabicClass, requester.email))) ||
+      (roles.includes('ENSEIGNANT') && (student.enrollments.some((item) => teachesPupil(item, requester.email)) || teachesArabic(student, requester.email))) ||
       (roles.includes('PARENT') && isOwnChild(student, { ...requester, emailVerified: true }));
     if (!allowed) throw new NotFoundException('Élève introuvable.');
     return this.documents.studentPhoto(id);

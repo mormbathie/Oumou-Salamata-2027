@@ -105,6 +105,17 @@ export const ClassesPage: React.FC = () => {
     }
   };
 
+  // The English teacher of CI, CP, CE1 marks only "Anglais" in those classes.
+  const setCoTeacherSubject = async (classroom: any, teacherId: string, subject: string) => {
+    try {
+      await classesApi.setTeacherSubject(classroom.id, teacherId, subject || null);
+      await loadData();
+    } catch (err: any) {
+      alert(t("Impossible d’affecter l’enseignant : {0}", [err.response?.data?.message || err.message]));
+    }
+  };
+  const levelSubjectNames = (level: string) => [...new Set(subjects.filter((s) => (s.track || 'FR') === 'FR' && (!s.level || s.level === level)).map((s) => String(s.name)))];
+
   const handleCreateSubject = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -236,7 +247,7 @@ export const ClassesPage: React.FC = () => {
                 <p className="text-xs text-slate-500">
                   {t("Class teacher:")}{c.teacher ? `${c.teacher.firstName} ${c.teacher.lastName}` : t("No teacher assigned")}
                 </p>
-                {c.coTeachers?.length > 0 && <p className="mt-0.5 text-xs text-slate-500">{t("Other teachers: {0}", [c.coTeachers.map((row: any) => `${row.user.firstName} ${row.user.lastName}`).join(', ')])}</p>}
+                {c.coTeachers?.length > 0 && <p className="mt-0.5 text-xs text-slate-500">{t("Other teachers: {0}", [c.coTeachers.map((row: any) => `${row.user.firstName} ${row.user.lastName}${row.subject ? ` (${row.subject})` : ''}`).join(', ')])}</p>}
               </div>
               {c.groups?.length > 0 && <div className="flex flex-wrap gap-1.5">{c.groups.map((group: any) => <span key={group.id} className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-semibold text-violet-800">{group.name} · {group._count?.enrollments ?? 0} · {group.teacher ? `${group.teacher.firstName} ${group.teacher.lastName}` : t('sans enseignant')}</span>)}</div>}
               {canManage && <div className="flex flex-wrap gap-2">
@@ -247,7 +258,8 @@ export const ClassesPage: React.FC = () => {
               {canManage && <label className="block text-xs font-medium text-slate-600">{t("Assign a teacher")}<select value={c.teacherId || ''} onChange={(event) => void handleAssignTeacher(c.id, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2 text-xs"><option value="">{t("No teacher")}</option>{teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.firstName} {teacher.lastName} · {teacher.email || teacher.phone || teacher.username}</option>)}</select></label>}
               {canManage && teachers.some((teacher) => teacher.id !== c.teacherId) && <details className="rounded-lg border border-slate-200 p-2 text-xs">
                 <summary className="cursor-pointer font-medium text-slate-600">{t("Other teachers of the class ({0}) — Arabic, Quran, sport…", [c.coTeachers?.length || 0])}</summary>
-                <div className="mt-2 grid gap-1">{teachers.filter((teacher) => teacher.id !== c.teacherId).map((teacher) => <label key={teacher.id} className="flex min-h-9 items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={(c.coTeachers || []).some((row: any) => row.userId === teacher.id)} onChange={() => void toggleCoTeacher(c, teacher.id)} />{teacher.firstName} {teacher.lastName}</label>)}</div>
+                <div className="mt-2 grid gap-1">{teachers.filter((teacher) => teacher.id !== c.teacherId).map((teacher) => { const row = (c.coTeachers || []).find((item: any) => item.userId === teacher.id); return <div key={teacher.id} className="flex min-h-9 flex-wrap items-center gap-2"><label className="flex flex-1 items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-emerald-600" checked={Boolean(row)} onChange={() => void toggleCoTeacher(c, teacher.id)} />{teacher.firstName} {teacher.lastName}</label>{row && <select aria-label={t('Matière notée par {0}', [`${teacher.firstName} ${teacher.lastName}`])} value={row.subject || ''} onChange={(event) => void setCoTeacherSubject(c, teacher.id, event.target.value)} className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs"><option value="">{t('Toutes les matières')}</option>{levelSubjectNames(c.level).map((name) => <option key={name} value={name}>{t('Seulement : {0}', [name])}</option>)}</select>}</div>; })}</div>
+                <p className="mt-2 text-[11px] text-slate-500">{t('Un professeur limité à une matière (ex. Anglais) ne voit et ne note que cette matière ; le bulletin reste fait par le professeur titulaire.')}</p>
               </details>}
 
               <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs space-y-1">
@@ -264,6 +276,9 @@ export const ClassesPage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Arabic classes, before the subjects */}
+      {canManage && <ArabicClassesSection teachers={teachers} levels={[...new Set(['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', ...classLevels])]} />}
 
       {/* Subjects Table */}
       <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -302,7 +317,6 @@ export const ClassesPage: React.FC = () => {
       </div>
 
       {groupsOf && canManage && <ClassGroupsModal classroomId={groupsOf} onClose={() => setGroupsOf(null)} onSaved={() => void loadData()} />}
-      {canManage && <ArabicClassesSection teachers={teachers} levels={[...new Set(['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', ...classLevels])]} />}
 
       {/* Modal: Create a class */}
       {showClassModal && canManage && (

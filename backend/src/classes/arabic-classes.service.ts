@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { teacherOnly, withRole } from '../auth/role-scope';
+import { arabicPupilsTaughtBy, arabicTaughtBy, teacherOnly, withRole } from '../auth/role-scope';
+import { placeInArabicGroup } from './arabic-class-groups.service';
 
 export type ArabicClassInput = { name?: string; level?: string; teacherId?: string | null };
 
@@ -26,10 +27,13 @@ export class ArabicClassesService {
     return { email: { equals: String(requester?.email || ''), mode: 'insensitive' as const } };
   }
 
+  /** The class's teacher, or the teacher of one of its groups (girls / boys…). */
   async assertCanTeach(arabicClassId: string, requester: any) {
-    const room = await this.prisma.arabicClass.findUnique({ where: { id: arabicClassId }, include: { teacher: { select: { email: true } } } });
+    const room = await this.prisma.arabicClass.findUnique({ where: { id: arabicClassId }, include: { teacher: { select: { email: true } }, groups: { select: { teacher: { select: { email: true } } } } } });
     if (!room) throw new NotFoundException('Classe d’arabe introuvable.');
-    if (ArabicClassesService.restricted(requester) && String(room.teacher?.email || '').toLowerCase() !== String(requester?.email || '').toLowerCase()) {
+    const wanted = String(requester?.email || '').toLowerCase();
+    const mine = (email?: string | null) => Boolean(wanted) && String(email || '').toLowerCase() === wanted;
+    if (ArabicClassesService.restricted(requester) && !mine(room.teacher?.email) && !room.groups.some(group => mine(group.teacher?.email))) {
       throw new ForbiddenException('Cette classe d’arabe ne vous est pas affectée.');
     }
     return room;
@@ -40,11 +44,24 @@ export class ArabicClassesService {
     const where: any = { academicYearId: year.id };
     if (ArabicClassesService.restricted(requester)) {
       if (!requester?.email) return [];
-      where.teacher = { is: ArabicClassesService.teacherMatch(requester) };
+      Object.assign(where, arabicTaughtBy(requester.email));
+      // A teacher leading a group counts and sees the pupils of their own group.
+      return this.prisma.arabicClass.findMany({
+        where,
+        include: {
+          teacher: { select: teacherSelect },
+          _count: { select: { students: { where: { status: 'ACTIVE', ...arabicPupilsTaughtBy(requester.email) } } } },
+          groups: { where: { teacher: { is: ArabicClassesService.teacherMatch(requester) } }, select: { id: true, name: true } },
+        },
+        orderBy: [{ level: 'asc' }, { name: 'asc' }],
+      });
     }
     return this.prisma.arabicClass.findMany({
       where,
-      include: { teacher: { select: teacherSelect }, _count: { select: { students: { where: { status: 'ACTIVE' } } } } },
+      include: {
+        teacher: { select: teacherSelect }, _count: { select: { students: { where: { status: 'ACTIVE' } } } },
+        groups: { orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true, teacher: { select: { firstName: true, lastName: true } }, _count: { select: { students: { where: { status: 'ACTIVE' } } } } } },
+      },
       orderBy: [{ level: 'asc' }, { name: 'asc' }],
     });
   }
@@ -88,9 +105,9 @@ export class ArabicClassesService {
   async get(id: string, requester: any) {
     const room = await this.assertCanTeach(id, requester);
     const students = await this.prisma.student.findMany({
-      where: { arabicClassId: id, status: 'ACTIVE' },
+      where: { arabicClassId: id, status: 'ACTIVE', ...(ArabicClassesService.restricted(requester) ? arabicPupilsTaughtBy(requester.email) : {}) },
       select: {
-        id: true, matricule: true, firstName: true, lastName: true, gender: true,
+        id: true, matricule: true, firstName: true, lastName: true, gender: true, arabicGroupId: true,
         enrollments: { where: { status: 'REGISTERED', academicYearId: room.academicYearId }, select: { classroomId: true, classroom: { select: { name: true, level: true } } } },
       },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
@@ -132,10 +149,13 @@ export class ArabicClassesService {
     const ids = [...new Set((studentIds || []).filter(Boolean))];
     const enrolled = await this.prisma.enrollment.count({ where: { studentId: { in: ids }, academicYearId: room.academicYearId, status: 'REGISTERED' } });
     if (enrolled !== ids.length) throw new BadRequestException('Un des élèves choisis n’est pas inscrit cette année.');
-    const [left, joined] = await this.prisma.$transaction([
-      this.prisma.student.updateMany({ where: { arabicClassId: id, id: { notIn: ids } }, data: { arabicClassId: null } }),
-      this.prisma.student.updateMany({ where: { id: { in: ids } }, data: { arabicClassId: id } }),
-    ]);
+    // Pupils leaving lose their group; pupils joining go to the group of their sex, if the class has one.
+    const { left, joined } = await this.prisma.$transaction(async tx => {
+      const left = await tx.student.updateMany({ where: { arabicClassId: id, id: { notIn: ids } }, data: { arabicClassId: null, arabicGroupId: null } });
+      const joined = await tx.student.updateMany({ where: { id: { in: ids } }, data: { arabicClassId: id } });
+      for (const studentId of ids) await placeInArabicGroup(tx, studentId);
+      return { left, joined };
+    });
     return { count: ids.length, left: left.count, joined: joined.count };
   }
 }

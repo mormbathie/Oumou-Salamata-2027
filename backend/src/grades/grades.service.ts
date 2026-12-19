@@ -1,4 +1,4 @@
-import { pupilsTaughtBy, seesFamilies, taughtBy } from '../auth/role-scope';
+import { arabicPupilsTaughtBy, onlySubjectIn, pupilsTaughtBy, sameSubject, seesFamilies, taughtBy, teacherEmails } from '../auth/role-scope';
 import { ArabicClassesService } from '../classes/arabic-classes.service';
 import { ForbiddenException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
@@ -41,14 +41,38 @@ type Group = { track: 'FR'; classroomId: string } | { track: 'AR'; arabicClassId
 export class GradesService {
   constructor(private prisma: PrismaService) {}
 
-  private async assignedClassIds(requester: any): Promise<string[] | null> {
+  /** Classes a teacher marks, each with the only subject they mark there (null: every subject). Null for the direction. */
+  private async teacherClasses(requester: any): Promise<{ id: string; subject: string | null }[] | null> {
     const roles: string[] = requester?.roles || [];
     if (!roles.includes('ENSEIGNANT') || roles.includes('ADMIN') || roles.includes('DIRECTEUR')) return null;
     if (!requester?.email) return [];
     const classes = await this.prisma.classroom.findMany({
-      where: taughtBy(requester.email), select: { id: true },
+      where: taughtBy(requester.email),
+      select: { id: true, teacher: teacherEmails.teacher, coTeachers: { select: { subject: true, user: { select: { email: true } } } } },
     });
-    return classes.map((item) => item.id);
+    return classes.map((item) => ({ id: item.id, subject: onlySubjectIn(item, requester.email) }));
+  }
+
+  private async assignedClassIds(requester: any): Promise<string[] | null> {
+    const classes = await this.teacherClasses(requester);
+    return classes && classes.map((item) => item.id);
+  }
+
+  /** The only subject this teacher marks in the class (the English teacher: "Anglais"), or null. */
+  private async onlySubject(classroomId: string, requester: any) {
+    return (await this.teacherClasses(requester))?.find((item) => item.id === classroomId)?.subject ?? null;
+  }
+
+  private async assertMarksSubject(classroomId: string, subjectName: string, requester: any) {
+    const only = await this.onlySubject(classroomId, requester);
+    if (only && !sameSubject(subjectName, only)) throw new ForbiddenException(`Dans cette classe, vous notez seulement : ${only}.`);
+  }
+
+  /** The report card is made by the class teacher: a teacher of one subject only (English…) neither makes nor reads it. */
+  private async assertMakesReportCards(group: Group, requester: any) {
+    if (group.track === 'FR' && await this.onlySubject(group.classroomId, requester)) {
+      throw new ForbiddenException('Les bulletins sont faits par le professeur titulaire de la classe : vous saisissez seulement les notes de votre matière.');
+    }
   }
 
   /** Enrollments a teacher may mark: in a class shared by groups (girls / boys…), only their own group. */
@@ -58,9 +82,20 @@ export class GradesService {
     return pupilsTaughtBy(requester?.email);
   }
 
+  /** Pupils a teacher may mark in an Arabic class: in a class shared by groups (girls / boys…), only their own group. */
+  private static arabicPupilFilter(requester: any): Prisma.StudentWhereInput {
+    return ArabicClassesService.restricted(requester) ? arabicPupilsTaughtBy(requester?.email) : {};
+  }
+
   private async assertSeesPupil(studentId: string, group: Group, requester: any) {
+    if (group.track === 'AR') {
+      const filter = GradesService.arabicPupilFilter(requester);
+      if (!Object.keys(filter).length) return;
+      if (!(await this.prisma.student.findFirst({ where: { AND: [{ id: studentId, arabicClassId: group.arabicClassId }, filter] }, select: { id: true } }))) throw new ForbiddenException('Cet élève n’est pas dans votre groupe.');
+      return;
+    }
     const filter = GradesService.pupilFilter(requester);
-    if (group.track !== 'FR' || !Object.keys(filter).length) return;
+    if (!Object.keys(filter).length) return;
     const found = await this.prisma.enrollment.findFirst({ where: { studentId, classroomId: group.classroomId, ...filter }, select: { id: true } });
     if (!found) throw new ForbiddenException('Cet élève n’est pas dans votre groupe.');
   }
@@ -73,11 +108,8 @@ export class GradesService {
   /** French class or Arabic class a set of marks / report cards belongs to. */
   private async group(input: { classroomId?: string; arabicClassId?: string }, requester: any): Promise<Group> {
     if (input.arabicClassId) {
-      const room = await this.prisma.arabicClass.findUnique({ where: { id: input.arabicClassId }, include: { teacher: { select: { email: true } } } });
-      if (!room) throw new NotFoundException('Classe d’arabe introuvable.');
-      if (ArabicClassesService.restricted(requester) && String(room.teacher?.email || '').toLowerCase() !== String(requester?.email || '').toLowerCase()) {
-        throw new ForbiddenException('Cette classe d’arabe ne vous est pas affectée.');
-      }
+      // The class's teacher, or the teacher of one of its groups.
+      const room = await new ArabicClassesService(this.prisma).assertCanTeach(input.arabicClassId, requester);
       return { track: 'AR', arabicClassId: room.id, academicYearId: room.academicYearId };
     }
     if (!input.classroomId) throw new BadRequestException('Choisissez une classe.');
@@ -110,12 +142,20 @@ export class GradesService {
     const { classroomId, subjectId, term, studentId, academicYearId } = params;
     const where: any = {};
 
-    if (params.arabicClassId) Object.assign(where, GradesService.groupWhere(await this.group({ arabicClassId: params.arabicClassId }, requester)));
+    if (params.arabicClassId) {
+      Object.assign(where, GradesService.groupWhere(await this.group({ arabicClassId: params.arabicClassId }, requester)));
+      const filter = GradesService.arabicPupilFilter(requester);
+      if (Object.keys(filter).length) where.student = filter;
+    }
     else {
-      const assignedIds = await this.assignedClassIds(requester);
-      if (assignedIds) {
-        if (classroomId && !assignedIds.includes(classroomId)) throw new ForbiddenException('Cette classe ne vous est pas affectée.');
-        where.classroomId = classroomId || { in: assignedIds };
+      const assigned = await this.teacherClasses(requester);
+      if (assigned) {
+        if (classroomId && !assigned.some((item) => item.id === classroomId)) throw new ForbiddenException('Cette classe ne vous est pas affectée.');
+        // In a class where they teach one subject only (English…), a teacher sees the marks of that subject only.
+        const classes = assigned.filter((item) => !classroomId || item.id === classroomId);
+        where.OR = classes.length
+          ? classes.map((item) => item.subject ? { classroomId: item.id, subject: { name: { equals: item.subject, mode: 'insensitive' } } } : { classroomId: item.id })
+          : [{ classroomId: { in: [] } }];
         where.track = 'FR';
         where.student = { enrollments: { some: GradesService.pupilFilter(requester) } };
       } else if (classroomId) Object.assign(where, { classroomId, track: 'FR' });
@@ -160,6 +200,7 @@ export class GradesService {
     const subject = await this.prisma.subject.findUnique({ where: { id: data.subjectId } });
     if (!subject) throw new BadRequestException('Matière introuvable.');
     if (subject.track === 'AR') throw new BadRequestException('Les matières d’arabe se notent dans la classe d’arabe de l’élève.');
+    await this.assertMarksSubject(data.classroomId, subject.name, requester);
     const maxScore = Number(data.maxScore || subject.maxScore || 20);
     if (!Number.isFinite(Number(data.score)) || data.score < 0 || data.score > maxScore) throw new BadRequestException(`La note doit être entre 0 et ${maxScore}.`);
 
@@ -204,7 +245,7 @@ export class GradesService {
     const enrollments = await this.prisma.enrollment.findMany({
       where: {
         studentId: { in: submittedStudentIds }, status: 'REGISTERED', academicYearId,
-        ...(group.track === 'AR' ? { student: { arabicClassId: group.arabicClassId } } : { classroomId: group.classroomId, ...GradesService.pupilFilter(requester) }),
+        ...(group.track === 'AR' ? { student: { AND: [{ arabicClassId: group.arabicClassId }, GradesService.arabicPupilFilter(requester)] } } : { classroomId: group.classroomId, ...GradesService.pupilFilter(requester) }),
       },
       select: { studentId: true, classroomId: true },
     });
@@ -218,6 +259,7 @@ export class GradesService {
     if ((subject.track || 'FR') !== group.track) {
       throw new BadRequestException(group.track === 'AR' ? `${subject.name} est une matière de français : choisissez une matière d’arabe.` : `${subject.name} est une matière d’arabe : elle se note dans la classe d’arabe.`);
     }
+    if (group.track === 'FR') await this.assertMarksSubject(group.classroomId, subject.name, requester);
     const maxScore = subject.maxScore || 20;
     const gradeDate = data.date ? new Date(data.date) : new Date();
     const marks = (data.grades || []).map((grade) => {
@@ -249,6 +291,7 @@ export class GradesService {
   async generateReportCard(studentId: string, classroomId: string | undefined, term: Term, academicYearId?: string, requester?: any, arabicClassId?: string) {
     const group = await this.group({ classroomId, arabicClassId }, requester);
     const yrId = await this.yearId(academicYearId, group);
+    await this.assertMakesReportCards(group, requester);
     await this.assertSeesPupil(studentId, group, requester);
     await this.saveReportCard(studentId, group, term, yrId);
     await this.updateClassRankings(group, term, yrId);
@@ -283,8 +326,9 @@ export class GradesService {
   async generateClassReportCards(classroomId: string | undefined, term: Term, academicYearId?: string, requester?: any, arabicClassId?: string) {
     const group = await this.group({ classroomId, arabicClassId }, requester);
     const yrId = await this.yearId(academicYearId, group);
+    await this.assertMakesReportCards(group, requester);
     const pupils = group.track === 'AR'
-      ? await this.prisma.student.findMany({ where: { arabicClassId: group.arabicClassId, status: 'ACTIVE', enrollments: { some: { academicYearId: yrId, status: 'REGISTERED' } } }, select: { id: true } })
+      ? await this.prisma.student.findMany({ where: { AND: [{ arabicClassId: group.arabicClassId, status: 'ACTIVE', enrollments: { some: { academicYearId: yrId, status: 'REGISTERED' } } }, GradesService.arabicPupilFilter(requester)] }, select: { id: true } })
       : (await this.prisma.enrollment.findMany({ where: { classroomId: group.classroomId, academicYearId: yrId, status: 'REGISTERED', ...GradesService.pupilFilter(requester) }, select: { studentId: true } })).map((row) => ({ id: row.studentId }));
 
     let successCount = 0;
@@ -317,6 +361,9 @@ export class GradesService {
     if (group.track === 'FR') {
       const enrollments = await this.prisma.enrollment.findMany({ where: { classroomId: group.classroomId, academicYearId, classGroupId: { not: null } }, select: { studentId: true, classGroupId: true } });
       for (const row of enrollments) groupOf.set(row.studentId, row.classGroupId!);
+    } else {
+      const pupils = await this.prisma.student.findMany({ where: { id: { in: reportCards.map((card) => card.studentId) }, arabicClassId: group.arabicClassId, arabicGroupId: { not: null } }, select: { id: true, arabicGroupId: true } });
+      for (const row of pupils) groupOf.set(row.id, row.arabicGroupId!);
     }
     const parts = new Map<string, typeof reportCards>();
     for (const card of reportCards) {
@@ -343,6 +390,7 @@ export class GradesService {
   async getReportCardDetails(studentId: string, classroomId: string | undefined, term: Term, academicYearId?: string, requester?: any, arabicClassId?: string) {
     const group = await this.group({ classroomId, arabicClassId }, requester);
     const yrId = await this.yearId(academicYearId, group);
+    await this.assertMakesReportCards(group, requester);
     await this.assertSeesPupil(studentId, group, requester);
 
     const reportCard = await this.prisma.reportCard.findFirst({
@@ -424,9 +472,14 @@ export class GradesService {
   async getClassReportCards(classroomId: string | undefined, term: Term, academicYearId?: string, requester?: any, arabicClassId?: string) {
     const group = await this.group({ classroomId, arabicClassId }, requester);
     const yrId = await this.yearId(academicYearId, group);
+    await this.assertMakesReportCards(group, requester);
 
     return this.prisma.reportCard.findMany({
-      where: { ...GradesService.groupWhere(group), term, academicYearId: yrId, ...(group.track === 'FR' && Object.keys(GradesService.pupilFilter(requester)).length ? { student: { enrollments: { some: { classroomId: group.classroomId, ...GradesService.pupilFilter(requester) } } } } : {}) },
+      where: {
+        ...GradesService.groupWhere(group), term, academicYearId: yrId,
+        ...(group.track === 'FR' && Object.keys(GradesService.pupilFilter(requester)).length ? { student: { enrollments: { some: { classroomId: group.classroomId, ...GradesService.pupilFilter(requester) } } } } : {}),
+        ...(group.track === 'AR' && Object.keys(GradesService.arabicPupilFilter(requester)).length ? { student: GradesService.arabicPupilFilter(requester) } : {}),
+      },
       include: {
         student: true,
         classroom: true,

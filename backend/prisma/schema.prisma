@@ -111,6 +111,7 @@ model User {
   quranCircles QuranCircleTeacher[]
   arabicClasses ArabicClass[] @relation("ArabicClassTeacher")
   classGroups   ClassGroup[] @relation("ClassGroupTeacher")
+  arabicClassGroups ArabicClassGroup[] @relation("ArabicClassGroupTeacher")
 }
 
 model StaffQrCard {
@@ -272,6 +273,9 @@ model Student {
   // Arabic class of the pupil (may differ from the French level).
   arabicClassId    String?
   arabicClass      ArabicClass? @relation(fields: [arabicClassId], references: [id], onDelete: SetNull)
+  // Group of the pupil inside their Arabic class (girls / boys…), when the Arabic class is shared by teachers.
+  arabicGroupId    String?
+  arabicGroup      ArabicClassGroup? @relation(fields: [arabicGroupId], references: [id], onDelete: SetNull)
   quranMemorization QuranMemorization[]
   // Boarding: set by the direction, with no effect on the tariffs.
   isBoarder         Boolean @default(false)
@@ -414,8 +418,27 @@ model ArabicClass {
   students       Student[]
   grades         Grade[]
   reportCards    ReportCard[]
+  groups         ArabicClassGroup[]
 
   @@unique([academicYearId, name])
+}
+
+// Group of an Arabic class shared by several teachers (girls with one, boys with another).
+model ArabicClassGroup {
+  id            String      @id @default(uuid())
+  arabicClassId String
+  arabicClass   ArabicClass @relation(fields: [arabicClassId], references: [id], onDelete: Cascade)
+  name          String
+  gender        String?     // FEMALE / MALE: new pupils of this sex join the group
+  teacherId     String?
+  teacher       User?       @relation("ArabicClassGroupTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  students      Student[]
+
+  @@unique([arabicClassId, name])
+  @@index([teacherId])
 }
 
 model Invoice {
