@@ -240,6 +240,11 @@ model Student {
   dateOfBirth   DateTime
   placeOfBirth  String?
   gender        Gender
+  // PLANETE 3 (state platform): the pupil's national identifier once enrolled there, whether a birth
+  // certificate exists, and whether the pupil repeats the year (PLANETE status passant / redoublant).
+  ien              String?
+  birthCertificate Boolean @default(true)
+  repeating        Boolean @default(false)
   address       String?
   transportZone Int?
   supplies        Boolean       @default(false)

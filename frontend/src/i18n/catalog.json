@@ -12418,5 +12418,30 @@
     "fr": "Fixée par la direction. Les jours de repos ne comptent pas comme absences ; si vous venez quand même, votre pointage est accepté.",
     "en": "Set by the direction. Days off never count as absences; if you come anyway, your punch is accepted.",
     "ar": "تحدده الإدارة. أيام الراحة لا تُحسب غيابًا، وإن حضرت رغم ذلك يُقبل تسجيلك."
+  },
+  "Export vers PLANETE 3": {
+    "fr": "Export vers PLANETE 3",
+    "en": "Export to PLANETE 3",
+    "ar": "التصدير إلى PLANETE 3"
+  },
+  "IEN (attribué par PLANETE)": {
+    "fr": "IEN (attribué par PLANETE)",
+    "en": "IEN (given by PLANETE)",
+    "ar": "IEN (يمنحه PLANETE)"
+  },
+  "Pas encore": {
+    "fr": "Pas encore",
+    "en": "Not yet",
+    "ar": "ليس بعد"
+  },
+  "Extrait de naissance fourni": {
+    "fr": "Extrait de naissance fourni",
+    "en": "Birth certificate provided",
+    "ar": "شهادة الميلاد مقدَّمة"
+  },
+  "Redoublant cette année": {
+    "fr": "Redoublant cette année",
+    "en": "Repeating this year",
+    "ar": "معيد هذه السنة"
   }
 }

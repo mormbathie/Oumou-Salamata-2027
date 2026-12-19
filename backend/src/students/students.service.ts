@@ -2,6 +2,7 @@ import { priceClass } from '../fee-settings/fee-policy';
 import { findOrCreateParent } from '../parents/parent-identity';
 import { schoolFees, schoolOptions, validateProgramAge, validateOptionsForClass, registrationAdjustment, registrationSnapshot } from '../school/school-options';
 import { Injectable, NotFoundException, BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { planeteFields } from './planete-fields';
 import { DocumentsService } from '../documents/documents.service';
 import { placeInGroup } from '../classes/class-groups.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -218,6 +219,9 @@ export class StudentsService {
   }
 
   async create(data: {
+    ien?: string | null;
+    birthCertificate?: boolean;
+    repeating?: boolean;
     firstName: string;
     lastName: string;
     gender: Gender;
@@ -296,6 +300,7 @@ export class StudentsService {
         gender: data.gender,
         dateOfBirth: new Date(data.dateOfBirth),
         placeOfBirth: data.placeOfBirth,
+        ...planeteFields(data),
         address: data.address,
         bloodGroup: data.bloodGroup,
         photoUrl: data.photoUrl,
@@ -439,6 +444,7 @@ export class StudentsService {
       if (data[field] !== undefined) studentData[field] = data[field];
     }
     if (data.dateOfBirth !== undefined) studentData.dateOfBirth = new Date(data.dateOfBirth);
+    Object.assign(studentData, planeteFields(data));
 
     if (Object.keys(studentData).length > 0) {
       await this.prisma.$transaction(async (tx) => {
