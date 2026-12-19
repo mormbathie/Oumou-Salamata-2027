@@ -54,23 +54,24 @@ export function StaffSchedules({ onSaved }: { onSaved?: () => void }) {
     <input value={filter} onChange={e => setFilter(e.target.value)} placeholder={t('Rechercher une personne')} className="mt-3 w-full rounded-lg border p-2 sm:w-72" />
     <div className="mt-3 space-y-3">
       {shown.map((person: any) => {
+        const fromTimetable: Days | null = person.timetable || null;
         const days = current(person), personal = Boolean(days), dirty = Boolean(drafts[person.id]);
-        const week = days || schoolWeek(data.settings);
+        const week = fromTimetable || days || schoolWeek(data.settings);
         return <div key={person.id} className={`rounded-xl border p-3 ${dirty ? 'border-amber-300 bg-amber-50/40' : ''}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div><p className="font-semibold">{person.firstName} {person.lastName}</p><p className="text-xs text-slate-500">{person.roles.map(roleLabel).join(' · ')} · {personal ? t('Semaine personnelle') : t('Calendrier de l’école')}{person.schedule?.updatedByName && !dirty ? ` · ${t('par')} ${person.schedule.updatedByName}` : ''}</p></div>
-            <div className="flex flex-wrap gap-2">
+            <div><p className="font-semibold">{person.firstName} {person.lastName}</p><p className="text-xs text-slate-500">{person.roles.map(roleLabel).join(' · ')} · {fromTimetable ? t('Emploi du temps des classes') : personal ? t('Semaine personnelle') : t('Calendrier de l’école')}{person.schedule?.updatedByName && !dirty ? ` · ${t('par')} ${person.schedule.updatedByName}` : ''}</p></div>
+            {fromTimetable ? <p className="max-w-xs text-xs text-slate-500">{t('Jours de cours et heure du premier cours, tirés des emplois du temps des classes. Modifiez-les dans « Emplois du temps ».')}</p> : <div className="flex flex-wrap gap-2">
               {dirty && <button disabled={busy === person.id} onClick={() => setDrafts(all => { const next = { ...all }; delete next[person.id]; return next; })} className="rounded-lg border px-3 py-1.5 text-sm">{t('Annuler')}</button>}
               {dirty && <button disabled={busy === person.id} onClick={() => void run(person, () => staffAttendanceApi.setSchedule(person.id, drafts[person.id]), 'Emploi du temps enregistré.')} className="rounded-lg bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white">{t('Enregistrer')}</button>}
               {person.schedule && !dirty && <button disabled={busy === person.id} onClick={() => { if (window.confirm(t('Revenir au calendrier de l’école pour {0} ?', [`${person.firstName} ${person.lastName}`]))) void run(person, () => staffAttendanceApi.clearSchedule(person.id), 'Calendrier de l’école rétabli.'); }} className="rounded-lg border px-3 py-1.5 text-sm text-slate-600">{t('Calendrier de l’école')}</button>}
-            </div>
+            </div>}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
             {WEEK.map(w => {
               const entry = week[String(w.day)];
               return <div key={w.day} className={`rounded-lg border p-2 text-sm ${entry ? 'border-emerald-300 bg-emerald-50' : 'bg-slate-50 text-slate-400'}`}>
-                <label className="flex items-center justify-between gap-2 font-medium"><span>{t(w.long)}</span><input type="checkbox" checked={Boolean(entry)} onChange={() => toggle(person, w.day)} aria-label={`${t(w.long)} · ${person.firstName} ${person.lastName}`} /></label>
-                {entry ? <input type="time" value={entry.start} onChange={e => edit(person, d => ({ ...d, [String(w.day)]: { start: e.target.value } }))} className="mt-1 w-full rounded border bg-white p-1" aria-label={`${t('Arrivée')} ${t(w.long)}`} /> : <p className="mt-1 py-1 text-xs">{t('Repos')}</p>}
+                <label className="flex items-center justify-between gap-2 font-medium"><span>{t(w.long)}</span><input type="checkbox" disabled={Boolean(fromTimetable)} checked={Boolean(entry)} onChange={() => toggle(person, w.day)} aria-label={`${t(w.long)} · ${person.firstName} ${person.lastName}`} /></label>
+                {entry && fromTimetable ? <p className="mt-1 py-1 text-xs font-semibold">{entry.start}</p> : entry ? <input type="time" value={entry.start} onChange={e => edit(person, d => ({ ...d, [String(w.day)]: { start: e.target.value } }))} className="mt-1 w-full rounded border bg-white p-1" aria-label={`${t('Arrivée')} ${t(w.long)}`} /> : <p className="mt-1 py-1 text-xs">{t('Repos')}</p>}
               </div>;
             })}
           </div>

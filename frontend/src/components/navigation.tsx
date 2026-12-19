@@ -1,4 +1,4 @@
-import { Baby, BedDouble, HandCoins, PiggyBank, Banknote, Bus, Sunset, BookOpenText, BookMarked, Moon, Users, Inbox, MessageCircle, MessagesSquare, ToggleRight, ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound, Wallet, DatabaseBackup, CloudUpload } from 'lucide-react';
+import { Baby, BedDouble, HandCoins, PiggyBank, Banknote, Bus, Sunset, BookOpenText, BookMarked, Moon, Users, Inbox, MessageCircle, MessagesSquare, ToggleRight, ListOrdered, BadgePercent, BadgeDollarSign, createLucideIcon, LayoutDashboard, GraduationCap, ContactRound, UsersRound, CalendarRange, CalendarClock, ReceiptText, ShieldCheck, ChartColumnIncreasing, Fingerprint, BookOpenCheck, ClipboardCheck, ScanQrCode, School, UserRoundCog, ArrowLeftRight, Landmark, CircleUserRound, KeyRound, Wallet, DatabaseBackup, CloudUpload, CalendarDays, ClipboardList } from 'lucide-react';
 
 // A kimono collar, sleeves and belt: a distinct symbol for the school uniform sale.
 const KimonoIcon = createLucideIcon('Kimono', [
@@ -43,6 +43,8 @@ export const navigationVisuals = {
   '/classes': { icon: School, color: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/15', light: 'text-emerald-700 bg-emerald-50 border-emerald-100' },
   '/fee-settings': { icon: BadgeDollarSign, color: 'text-amber-300 bg-amber-400/10 border-amber-400/15', light: 'text-amber-700 bg-amber-50 border-amber-100' },
   '/users': { icon: UserRoundCog, color: 'text-rose-300 bg-rose-400/10 border-rose-400/15', light: 'text-rose-700 bg-rose-50 border-rose-100' },
+  '/timetable': { icon: CalendarDays, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
+  '/day-report': { icon: ClipboardList, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
   '/staff-attendance': { icon: CalendarClock, color: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/15', light: 'text-cyan-700 bg-cyan-50 border-cyan-100' },
   '/messages': { icon: MessagesSquare, color: 'text-teal-300 bg-teal-400/10 border-teal-400/15', light: 'text-teal-700 bg-teal-50 border-teal-100' },
   '/notifications': { icon: MessageCircle, color: 'text-green-300 bg-green-400/10 border-green-400/15', light: 'text-green-700 bg-green-50 border-green-100' },
@@ -61,7 +63,7 @@ export const navigationCategories = [
   { id: 'islamic', label: 'Vie islamique', routes: ['/islamic-life', '/quran', '/quran-circles', '/quran-memorization'] },
   { id: 'finance', label: 'Comptabilité', routes: ['/monthly-report', '/finances', '/cashbook', '/salaries', '/discounts', '/refunds', '/registration-report', '/finance-control', '/ape'] },
   { id: 'activities', label: 'Activités & équipements', routes: ['/karate', '/kimono', '/transport', '/evening-classes', '/supplies'] },
-  { id: 'attendance', label: 'Présences & personnel', routes: ['/attendance', '/attendance/scan', '/staff-attendance', '/teacher-badge'] },
+  { id: 'attendance', label: 'Présences & personnel', routes: ['/attendance', '/attendance/scan', '/timetable', '/day-report', '/staff-attendance', '/teacher-badge'] },
   { id: 'administration', label: 'Administration', routes: ['/users', '/features', '/fee-settings', '/data-transfer', '/planete', '/backups', '/school-information'] },
   { id: 'communication', label: 'Communication', routes: ['/messages', '/requests', '/notifications'] },
   { id: 'account', label: 'Mon compte', routes: ['/profile', '/password'] },

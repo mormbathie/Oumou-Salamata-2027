@@ -5,24 +5,44 @@ import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActingUser, actorStamp } from '../audit/actor';
 
-export type WorkDays = Record<string, { start: string }>;
+export type WorkDays = Record<string, { start: string; end?: string }>;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 export const OFF_SCHEDULE = 'Jour hors emploi du temps';
 
 /** Parses the school's rest days ("0,6"). */
 export const parseRestDays = (value: string) => value ? value.split(',').filter(Boolean).map(Number) : [];
 
+/** Courses of the current school year (French or Arabic class). */
+export const CURRENT_SLOTS = { OR: [{ classroom: { academicYear: { isCurrent: true } } }, { arabicClass: { academicYear: { isCurrent: true } } }] };
+/** What to load with a staff member to know their week. */
+export const WEEK_INCLUDE = { workSchedule: true, timetableSlots: { where: CURRENT_SLOTS, select: { weekday: true, start: true, end: true } } } as const;
+
+/** A teacher's week read from the class timetables: the days they teach, from their first course to the end of their last. */
+export function timetableWeek(slots: { weekday: number; start: string; end?: string }[] | null | undefined): WorkDays | null {
+  if (!slots?.length) return null;
+  const days: WorkDays = {};
+  for (const slot of slots) {
+    const day = days[String(slot.weekday)];
+    if (!day) { days[String(slot.weekday)] = { start: slot.start, ...(slot.end ? { end: slot.end } : {}) }; continue; }
+    if (slot.start < day.start) day.start = slot.start;
+    if (slot.end && (!day.end || slot.end > day.end)) day.end = slot.end;
+  }
+  return days;
+}
+
 /**
- * Whether a staff member is expected on a weekday (0 = Sunday … 6 = Saturday) and from what time: their own
- * working week when the direction set one, otherwise the school calendar (rest days and start of day).
+ * Whether a staff member is expected on a weekday (0 = Sunday … 6 = Saturday) and from what time: from the
+ * class timetables when they teach courses there, otherwise their own working week when the direction set
+ * one, otherwise the school calendar (rest days and start of day).
  */
-export function expectedOn(weekday: number, schedule: { days: unknown } | null | undefined, settings: { restDays: string; startTime: string }) {
-  const days = schedule?.days as WorkDays | undefined;
+export function expectedOn(weekday: number, schedule: { days: unknown } | null | undefined, settings: { restDays: string; startTime: string }, slots?: { weekday: number; start: string; end?: string }[] | null) {
+  const fromTimetable = timetableWeek(slots);
+  const days = fromTimetable || (schedule?.days as WorkDays | undefined);
   if (days && typeof days === 'object') {
     const day = days[String(weekday)];
-    return { works: Boolean(day), start: day?.start || settings.startTime, personal: true };
+    return { works: Boolean(day), start: day?.start || settings.startTime, end: fromTimetable ? day?.end : undefined, personal: true, source: fromTimetable ? 'timetable' as const : 'personal' as const };
   }
-  return { works: !parseRestDays(settings.restDays).includes(weekday), start: settings.startTime, personal: false };
+  return { works: !parseRestDays(settings.restDays).includes(weekday), start: settings.startTime, end: undefined as string | undefined, personal: false, source: 'school' as const };
 }
 
 /** Checks and normalises a working week sent by the direction. */
@@ -90,16 +110,19 @@ export class StaffAttendanceService {
     if (existing?.checkOutAt) return { teacher: this.safeTeacher(teacher), attendance: existing, event: 'already-complete' };
     const intent = action || (existing?.checkInAt ? 'departure' : 'arrival');
     if (intent === 'arrival' && existing?.checkInAt) return { teacher: this.safeTeacher(teacher), attendance: existing, event: 'already-arrived' };
-    if (intent === 'departure') {
-      if (!existing?.checkInAt) throw new BadRequestException('Enregistrez votre arrivée avant le départ.');
-      if (!action && now.getTime() - existing.checkInAt.getTime() < 30000) return { teacher: this.safeTeacher(teacher), attendance: existing, event: 'already-arrived' };
-      const attendance = await tx.staffAttendance.update({ where: { id: existing.id }, data: { checkOutAt: now, checkOutById: operator.id, checkOutByName: operator.name } });
-      return { teacher: this.safeTeacher(teacher), attendance, event: 'departure' };
-    }
     // Coming on a day outside one's week (a Saturday, a day without classes) is never refused: the arrival is
     // kept, without lateness, and marked so the direction sees it.
     const schedule = await tx.staffWorkSchedule.findUnique({ where: { userId: teacher.id } });
-    const expected = expectedOn(date.getUTCDay(), schedule, settings);
+    const slots = await tx.timetableSlot.findMany({ where: { teacherId: teacher.id, ...CURRENT_SLOTS }, select: { weekday: true, start: true, end: true } });
+    const expected = expectedOn(date.getUTCDay(), schedule, settings, slots);
+    if (intent === 'departure') {
+      if (!existing?.checkInAt) throw new BadRequestException('Enregistrez votre arrivée avant le départ.');
+      if (!action && now.getTime() - existing.checkInAt.getTime() < 30000) return { teacher: this.safeTeacher(teacher), attendance: existing, event: 'already-arrived' };
+      // Leaving before the end of the day's last course (class timetables): noted, never refused.
+      const minutesEarly = expected.works && expected.end ? Math.max(0, Number(expected.end.slice(0, 2)) * 60 + Number(expected.end.slice(3)) - local.minutes) : 0;
+      const attendance = await tx.staffAttendance.update({ where: { id: existing.id }, data: { checkOutAt: now, minutesEarly, checkOutById: operator.id, checkOutByName: operator.name } });
+      return { teacher: this.safeTeacher(teacher), attendance, event: 'departure', ...(minutesEarly ? { expectedEnd: expected.end } : {}) };
+    }
     const [hour, minute] = expected.start.split(':').map(Number);
     const minutesLate = expected.works ? Math.max(0, local.minutes - (hour * 60 + minute)) : 0;
     const status = minutesLate ? AttendanceStatus.LATE : AttendanceStatus.PRESENT, reason = expected.works ? null : OFF_SCHEDULE;
@@ -112,10 +135,10 @@ export class StaffAttendanceService {
   }
 
   async myHistory(actor: { userId: string }, start?: string, end?: string) {
-    const teacher = await this.prisma.user.findUnique({ where: { keycloakId: actor.userId }, include: { workSchedule: true } });
+    const teacher = await this.prisma.user.findUnique({ where: { keycloakId: actor.userId }, include: WEEK_INCLUDE });
     if (!teacher || !isStaff(teacher)) throw new ForbiddenException('Historique réservé au personnel.');
     const settings = await this.settings();
-    const week = [1, 2, 3, 4, 5, 6, 0].map(weekday => ({ weekday, ...expectedOn(weekday, teacher.workSchedule, settings) }));
+    const week = [1, 2, 3, 4, 5, 6, 0].map(weekday => ({ weekday, ...expectedOn(weekday, teacher.workSchedule, settings, teacher.timetableSlots) }));
     const records = await this.prisma.staffAttendance.findMany({
       where: { teacherId: teacher.id, date: { ...(start ? { gte: this.date(start) } : {}), ...(end ? { lte: this.date(end) } : {}) } },
       orderBy: { date: 'desc' }, take: 365,
@@ -126,12 +149,12 @@ export class StaffAttendanceService {
   async list(dateStr?: string) {
     const settings = await this.settings();
     const day = this.date(dateStr || this.localTime(new Date(), settings.timeZone).date);
-    const teachers = await this.prisma.user.findMany({ where: withStaffRole(), include: { workSchedule: true }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] });
+    const teachers = await this.prisma.user.findMany({ where: withStaffRole(), include: WEEK_INCLUDE, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] });
     const records = await this.prisma.staffAttendance.findMany({ where: { date: day } });
     const byTeacher = new Map(records.map((record) => [record.teacherId, record]));
     const isRestDay = parseRestDays(settings.restDays).includes(day.getUTCDay());
     const holiday = await this.prisma.schoolHoliday.findUnique({ where: { date: day } });
-    const rows = teachers.map((teacher) => ({ ...this.safeTeacher(teacher), roles: this.staffRoles(teacher), expected: expectedOn(day.getUTCDay(), teacher.workSchedule, settings), attendance: byTeacher.get(teacher.id) || null }));
+    const rows = teachers.map((teacher) => ({ ...this.safeTeacher(teacher), roles: this.staffRoles(teacher), expected: expectedOn(day.getUTCDay(), teacher.workSchedule, settings, teacher.timetableSlots), attendance: byTeacher.get(teacher.id) || null }));
     return { date: day.toISOString().slice(0, 10), isRestDay, holiday, expectedCount: rows.filter(row => row.expected.works).length, teachers: rows };
   }
 
@@ -143,8 +166,8 @@ export class StaffAttendanceService {
     const holiday = await this.prisma.schoolHoliday.findUnique({ where: { date: day } });
     if (holiday) throw new BadRequestException(`Ce jour est férié : ${holiday.name}.`);
     // Only the staff expected that day (their own week, or the school calendar) can be marked absent.
-    const staff = await this.prisma.user.findMany({ where: withStaffRole(), select: { id: true, workSchedule: true } });
-    const teachers = staff.filter(person => expectedOn(day.getUTCDay(), person.workSchedule, settings).works);
+    const staff = await this.prisma.user.findMany({ where: withStaffRole(), select: { id: true, ...WEEK_INCLUDE } });
+    const teachers = staff.filter(person => expectedOn(day.getUTCDay(), person.workSchedule, settings, person.timetableSlots).works);
     if (!teachers.length) throw new BadRequestException('Personne n’est attendu ce jour : c’est un jour de repos pour tout le personnel.');
     const result = await this.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(20261019)`;
@@ -157,11 +180,11 @@ export class StaffAttendanceService {
   async schedules() {
     const [settings, staff] = await Promise.all([
       this.settings(),
-      this.prisma.user.findMany({ where: withStaffRole(), include: { workSchedule: true }, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] }),
+      this.prisma.user.findMany({ where: withStaffRole(), include: WEEK_INCLUDE, orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] }),
     ]);
     return {
       settings,
-      staff: staff.map(person => ({ ...this.safeTeacher(person), roles: this.staffRoles(person), schedule: person.workSchedule ? { days: person.workSchedule.days, updatedAt: person.workSchedule.updatedAt, updatedByName: person.workSchedule.updatedByName } : null })),
+      staff: staff.map(person => ({ ...this.safeTeacher(person), roles: this.staffRoles(person), schedule: person.workSchedule ? { days: person.workSchedule.days, updatedAt: person.workSchedule.updatedAt, updatedByName: person.workSchedule.updatedByName } : null, timetable: timetableWeek(person.timetableSlots) })),
     };
   }
 
@@ -204,6 +227,27 @@ export class StaffAttendanceService {
     });
   }
 
+  /**
+   * An accepted leave: each day of the period on which the person is expected (and not a holiday) is recorded
+   * as excused, unless they already punched in. Returns the days recorded.
+   */
+  async excuseLeave(tx: Prisma.TransactionClient, userId: string, start: Date, end: Date, reason: string) {
+    const settings = await tx.schoolCalendarSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
+    const person = await tx.user.findUnique({ where: { id: userId }, include: WEEK_INCLUDE });
+    if (!person || !isStaff(person)) return [];
+    const holidays = new Set((await tx.schoolHoliday.findMany({ where: { date: { gte: start, lte: end } } })).map(h => h.date.toISOString().slice(0, 10)));
+    const days: string[] = [];
+    for (let day = new Date(start); day <= end; day = new Date(day.getTime() + 86400000)) {
+      const key = day.toISOString().slice(0, 10);
+      if (holidays.has(key) || !expectedOn(day.getUTCDay(), person.workSchedule, settings, person.timetableSlots).works) continue;
+      const existing = await tx.staffAttendance.findUnique({ where: { teacherId_date: { teacherId: userId, date: day } } });
+      if (existing?.checkInAt) continue;
+      await tx.staffAttendance.upsert({ where: { teacherId_date: { teacherId: userId, date: day } }, update: { status: AttendanceStatus.EXCUSED, minutesLate: 0, reason }, create: { teacherId: userId, date: day, status: AttendanceStatus.EXCUSED, reason } });
+      days.push(key);
+    }
+    return days;
+  }
+
   async getCalendar() {
     const [settings, holidays] = await Promise.all([this.settings(), this.prisma.schoolHoliday.findMany({ orderBy: { date: 'asc' } })]);
     return { settings, holidays };
@@ -241,13 +285,15 @@ export class StaffAttendanceService {
     return [...new Set([user.role, ...(user.roles || [])])].filter((role): role is string => Boolean(role));
   }
 
-  private summary(records: { status: AttendanceStatus; minutesLate: number }[]) {
+  private summary(records: { status: AttendanceStatus; minutesLate: number; minutesEarly: number }[]) {
     return {
       present: records.filter((record) => record.status === AttendanceStatus.PRESENT).length,
       late: records.filter((record) => record.status === AttendanceStatus.LATE).length,
       absent: records.filter((record) => record.status === AttendanceStatus.ABSENT).length,
       excused: records.filter((record) => record.status === AttendanceStatus.EXCUSED).length,
       minutesLate: records.reduce((sum, record) => sum + record.minutesLate, 0),
+      earlyDepartures: records.filter((record) => record.minutesEarly > 0).length,
+      minutesEarly: records.reduce((sum, record) => sum + record.minutesEarly, 0),
     };
   }
 }

@@ -78,6 +78,8 @@ export const Layout: React.FC = () => {
     { to: '/quran-memorization', feature: 'quranMemorization', label: t('Mémorisation du Coran'), icon: navigationVisuals['/quran-memorization'].icon, roles: ['ADMIN', 'DIRECTEUR', 'ENSEIGNANT', 'OUSTAZ'] },
     { to: '/class-lists', feature: 'classLists', label: t('Listes nominatives'), icon: navigationVisuals['/class-lists'].icon, roles: ['ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT'] },
     { to: '/users', label: t("User Management"), icon: navigationVisuals['/users'].icon, roles: ['ADMIN'] },
+    { to: '/timetable', feature: 'timetable', label: t('Emplois du temps'), icon: navigationVisuals['/timetable'].icon, roles: ['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE', 'ENSEIGNANT', 'OUSTAZ'] },
+    { to: '/day-report', feature: 'timetable', label: t('Rapport de fin de journée'), icon: navigationVisuals['/day-report'].icon, roles: ['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE'] },
     { to: '/staff-attendance', feature: 'staffAttendance', label: t('Pointage du personnel'), icon: navigationVisuals['/staff-attendance'].icon, roles: ['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE'] },
     { to: '/messages', feature: 'messages', label: t('Messagerie'), icon: navigationVisuals['/messages'].icon, roles: roleNames },
     { to: '/requests', feature: 'requests', label: t('Demandes'), icon: navigationVisuals['/requests'].icon, roles: roleNames },

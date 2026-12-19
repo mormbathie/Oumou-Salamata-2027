@@ -9,6 +9,7 @@ import { ClassListsController } from '../class-lists/class-lists.controller';
 import { GradesController } from '../grades/grades.controller';
 import { AttendanceController } from '../attendance/attendance.controller';
 import { StaffAttendanceController } from '../staff-attendance/staff-attendance.controller';
+import { TimetableController } from '../timetable/timetable.controller';
 import { RequestsController } from '../requests/requests.controller';
 import { ChatController } from '../chat/chat.controller';
 import { NotificationsController } from '../notifications/notifications.controller';
@@ -30,15 +31,15 @@ describe('Optional modules', () => {
   it('never lets money or the core records be switched off', () => {
     const keys = FEATURES.map(feature => feature.key);
     expect(keys.filter(key => ALWAYS_ON.includes(key))).toEqual([]);
-    expect(keys).toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'whatsapp', 'preschool', 'preschool.pickups', 'preschool.diary', 'preschool.health', 'islamicLife', 'quranReader', 'quranCircles', 'quranMemorization', 'boarding', 'boarding.rollCall', 'boarding.leaves', 'boarding.health', 'ape', 'dataTransfer']);
+    expect(keys).toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'timetable', 'requests', 'messages', 'whatsapp', 'preschool', 'preschool.pickups', 'preschool.diary', 'preschool.health', 'islamicLife', 'quranReader', 'quranCircles', 'quranMemorization', 'boarding', 'boarding.rollCall', 'boarding.leaves', 'boarding.health', 'ape', 'dataTransfer']);
     for (const controller of [FinancesController, DiscountsController, SuppliesController, FeeSettingsController, StudentsController]) {
       expect(Reflect.getMetadata(FEATURE_KEY, controller)).toBeUndefined();
     }
   });
 
   it('tags the routes of each optional module', () => {
-    expect([ClassListsController, GradesController, AttendanceController, StaffAttendanceController, RequestsController, ChatController, NotificationsController, DataTransferController].map(c => Reflect.getMetadata(FEATURE_KEY, c)))
-      .toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'requests', 'messages', 'whatsapp', 'dataTransfer']);
+    expect([ClassListsController, GradesController, AttendanceController, StaffAttendanceController, TimetableController, RequestsController, ChatController, NotificationsController, DataTransferController].map(c => Reflect.getMetadata(FEATURE_KEY, c)))
+      .toEqual(['classLists', 'grades', 'attendance', 'staffAttendance', 'timetable', 'requests', 'messages', 'whatsapp', 'dataTransfer']);
   });
 
   it('uses defaults and stored choices; unknown keys are never blocked', async () => {
@@ -50,7 +51,7 @@ describe('Optional modules', () => {
     const off = new FeaturesService(prisma([{ key: 'preschool', enabled: false }]) as any);
     await off.reload();
     expect(off.isEnabled('preschool.diary')).toBe(false); // a sub-module follows its module
-    expect(service.states()).toEqual({ classLists: true, grades: false, attendance: true, staffAttendance: true, requests: true, messages: true, whatsapp: true, preschool: true, 'preschool.pickups': true, 'preschool.diary': true, 'preschool.health': true, islamicLife: true, quranReader: true, quranCircles: true, quranMemorization: true, boarding: true, 'boarding.rollCall': true, 'boarding.leaves': true, 'boarding.health': true, ape: true, dataTransfer: true });
+    expect(service.states()).toEqual({ classLists: true, grades: false, attendance: true, staffAttendance: true, timetable: true, requests: true, messages: true, whatsapp: true, preschool: true, 'preschool.pickups': true, 'preschool.diary': true, 'preschool.health': true, islamicLife: true, quranReader: true, quranCircles: true, quranMemorization: true, boarding: true, 'boarding.rollCall': true, 'boarding.leaves': true, 'boarding.health': true, ape: true, dataTransfer: true });
   });
 
   it('records each change with its author and rejects unknown or money modules', async () => {

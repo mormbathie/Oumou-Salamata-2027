@@ -30,6 +30,7 @@ import { DocumentsModule } from './documents/documents.module';
 import { StaffAttendanceModule } from './staff-attendance/staff-attendance.module';
 import { DataTransferModule } from './data-transfer/data-transfer.module';
 import { PlaneteModule } from './planete/planete.module';
+import { TimetableModule } from './timetable/timetable.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -69,6 +70,7 @@ import { AppService } from './app.service';
     StaffAttendanceModule,
     DataTransferModule,
     PlaneteModule,
+    TimetableModule,
   ],
   controllers: [AppController],
   providers: [AppService],

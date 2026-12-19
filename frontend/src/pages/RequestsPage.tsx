@@ -14,7 +14,8 @@ const FILTERS = [{ key: 'PENDING', label: 'En attente' }, { key: '', label: 'Tou
 const money = (value: number) => `${value.toLocaleString('fr-FR').replace(/[  ]/g, ' ')} F`;
 const errorText = (error: any, fallback: string) => error?.response?.data?.message ? translateMessage(error.response.data.message) : t(fallback);
 const date = (value: string) => new Date(value).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const EMPTY_FORM = { kind: 'OTHER', title: '', amount: '', message: '', recipientId: '' };
+const EMPTY_FORM = { kind: 'OTHER', title: '', amount: '', message: '', recipientId: '', leaveType: 'PERSONNELLE', leaveStart: '', leaveEnd: '' };
+const day = (value?: string | null) => value ? new Date(value).toLocaleDateString(locale(), { timeZone: 'UTC' }) : '';
 
 /**
  * Requests: anyone asks the direction or one person they can reach, who accepts or refuses with a note.
@@ -23,6 +24,7 @@ const EMPTY_FORM = { kind: 'OTHER', title: '', amount: '', message: '', recipien
 export function RequestsPage() {
   const [items, setItems] = useState<StaffRequest[]>([]);
   const [kinds, setKinds] = useState<Record<string, string>>({});
+  const [leaveTypes, setLeaveTypes] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(0);
   const [canDecide, setCanDecide] = useState(false);
   const [filter, setFilter] = useState('PENDING');
@@ -39,7 +41,7 @@ export function RequestsPage() {
   const load = async (background = false) => {
     try {
       const data = await requestsApi.list(filter);
-      setItems(data.items); setKinds(data.kinds); setPending(data.pending); setCanDecide(data.canDecide);
+      setItems(data.items); setKinds(data.kinds); setLeaveTypes(data.leaveTypes || {}); setPending(data.pending); setCanDecide(data.canDecide);
       if (!background) setError('');
       // The staff starts with the form; the direction with the list.
       if (!background && !data.canDecide && !data.items.length && filter === 'PENDING') setFormOpen(true);
@@ -57,16 +59,17 @@ export function RequestsPage() {
     event.preventDefault();
     setSending(true); setError(''); setNotice('');
     try {
-      const created = await requestsApi.create({ ...form, recipientId: form.recipientId || undefined });
+      const { leaveType, leaveStart, leaveEnd, ...rest } = form;
+      const created = await requestsApi.create({ ...rest, recipientId: form.recipientId || undefined, ...(form.kind === 'LEAVE' ? { leaveType, leaveStart, leaveEnd: leaveEnd || leaveStart } : {}) });
       setForm(EMPTY_FORM); setFormOpen(false);
       setNotice(t('Demande {0} envoyée à {1}. Vous serez prévenu(e) de la réponse.', [created.requestNumber, created.recipientName || t('la direction')]));
       if (filter !== 'PENDING' && filter !== '') setFilter('PENDING'); else await load(true);
     } catch (e) { setError(errorText(e, 'Envoi impossible.')); }
     finally { setSending(false); }
   };
-  const act = async (id: string, run: () => Promise<StaffRequest>, done: string) => {
+  const act = async (id: string, run: () => Promise<StaffRequest>, done: string | ((result: StaffRequest) => string)) => {
     setBusy(id); setError(''); setNotice('');
-    try { await run(); setNotice(done); await load(true); }
+    try { const result = await run(); setNotice(typeof done === 'function' ? done(result) : done); await load(true); }
     catch (e) { setError(errorText(e, 'Action impossible.')); await load(true); }
     finally { setBusy(''); }
   };
@@ -93,6 +96,10 @@ export function RequestsPage() {
       </select></label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium">{t('Type')}<select value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3">{Object.entries(kinds).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}</select></label>
+        {form.kind === 'LEAVE' && <label className="text-sm font-medium">{t('Type d’absence')}<select value={form.leaveType} onChange={e => setForm({ ...form, leaveType: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-3">{Object.entries(leaveTypes).map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}</select></label>}
+        {form.kind === 'LEAVE' && <label className="text-sm font-medium">{t('Du')}<input type="date" required value={form.leaveStart} onChange={e => setForm({ ...form, leaveStart: e.target.value, leaveEnd: form.leaveEnd && form.leaveEnd >= e.target.value ? form.leaveEnd : e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /></label>}
+        {form.kind === 'LEAVE' && <label className="text-sm font-medium">{t('Au (inclus)')}<input type="date" required min={form.leaveStart} value={form.leaveEnd} onChange={e => setForm({ ...form, leaveEnd: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /></label>}
+        {form.kind === 'LEAVE' && !form.recipientId && <p className="text-xs text-slate-500 sm:col-span-2">{t('Une fois accordée par la direction, vos jours de travail de cette période sont notés « Excusé » dans le pointage.')}</p>}
         {showAmount && <label className="text-sm font-medium">{t('Montant (facultatif)')}<input inputMode="numeric" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value.replace(/[^\d\s]/g, '') })} placeholder={t('Ex. 10 000')} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /></label>}
       </div>
       <label className="block text-sm font-medium">{t('Objet')}<input required minLength={3} maxLength={120} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder={t('Ex. Remise pour la famille Diop')} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /></label>
@@ -127,12 +134,13 @@ export function RequestsPage() {
               <span className={`rounded-full border px-3 py-1 text-xs font-bold ${status.tone}`}>{t(status.label)}</span>
             </div>
           </div>
+          {item.kind === 'LEAVE' && item.leaveStart && <p className="mt-2 text-sm font-medium text-slate-800">{t(leaveTypes[item.leaveType || ''] || item.leaveType || '')} · {item.leaveStart === item.leaveEnd ? t('le {0}', [day(item.leaveStart)]) : t('du {0} au {1}', [day(item.leaveStart), day(item.leaveEnd)])}</p>}
           {item.message && <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{item.message}</p>}
           {item.decidedByName && item.status !== 'PENDING' && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-700"><strong>{t(status.label)}</strong> {t('par {0}', [item.decidedByName])}{item.decidedAt ? ` · ${date(item.decidedAt)}` : ''}{item.decisionNote ? ` — ${item.decisionNote}` : ''}</p>}
           {item.canAnswer && <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
             <label className="block text-sm font-medium">{t('Réponse (obligatoire pour un refus)')}<textarea rows={2} maxLength={1000} value={notes[item.id] || ''} onChange={e => setNotes({ ...notes, [item.id]: e.target.value })} className="mt-1 w-full rounded-lg border border-slate-300 p-2.5" /></label>
             <div className="grid grid-cols-2 gap-2 sm:flex">
-              <button type="button" disabled={busy === item.id} onClick={() => act(item.id, () => requestsApi.decide(item.id, 'APPROVED', notes[item.id] || ''), t('Demande {0} acceptée.', [item.requestNumber]))} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 font-semibold text-white disabled:opacity-50"><Check className="h-5 w-5" />{t('Accepter')}</button>
+              <button type="button" disabled={busy === item.id} onClick={() => act(item.id, () => requestsApi.decide(item.id, 'APPROVED', notes[item.id] || ''), r => t('Demande {0} acceptée.', [item.requestNumber]) + (r.excusedDays?.length ? ' ' + t('{0} jour(s) notés « Excusé » dans le pointage.', [r.excusedDays.length]) : ''))} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 font-semibold text-white disabled:opacity-50"><Check className="h-5 w-5" />{t('Accepter')}</button>
               <button type="button" disabled={busy === item.id} onClick={() => { if (!(notes[item.id] || '').trim()) { setError(t('Indiquez le motif du refus dans la réponse.')); return; } void act(item.id, () => requestsApi.decide(item.id, 'REJECTED', notes[item.id] || ''), t('Demande {0} refusée.', [item.requestNumber])); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-5 font-semibold text-rose-700 disabled:opacity-50"><X className="h-5 w-5" />{t('Refuser')}</button>
             </div>
           </div>}

@@ -6,6 +6,25 @@ import { ActingUser, actorStamp } from '../audit/actor';
 import { announce } from '../inbox/inbox-events';
 import { money } from '../inbox/audit-events';
 import { contactsOf } from '../chat/directory';
+import { StaffAttendanceService } from '../staff-attendance/staff-attendance.service';
+
+export const LEAVE_TYPES: Record<string, string> = { PROFESSIONNELLE: 'Professionnelle', PERSONNELLE: 'Personnelle', SYNDICALE: 'Syndicale' };
+
+/** The period of a leave: both dates, in order, 90 days at most. */
+export function leavePeriod(body: { leaveType?: string | null; leaveStart?: string | null; leaveEnd?: string | null }) {
+  const day = (value: unknown) => {
+    const text = String(value || '');
+    const date = new Date(`${text}T00:00:00.000Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== text) throw new BadRequestException('Indiquez les dates de début et de fin de l’absence.');
+    return date;
+  };
+  const leaveStart = day(body?.leaveStart), leaveEnd = day(body?.leaveEnd || body?.leaveStart);
+  if (leaveEnd < leaveStart) throw new BadRequestException('La fin de l’absence doit être après son début.');
+  if ((leaveEnd.getTime() - leaveStart.getTime()) / 86400000 > 90) throw new BadRequestException('Une demande couvre 90 jours au plus.');
+  const leaveType = String(body?.leaveType || 'PERSONNELLE');
+  if (!(leaveType in LEAVE_TYPES)) throw new BadRequestException('Type d’absence invalide.');
+  return { leaveType, leaveStart, leaveEnd };
+}
 
 export const REQUEST_KINDS: Record<string, string> = {
   DISCOUNT: 'Réduction ou remise',
@@ -30,7 +49,7 @@ type RequestRow = { id: string; authorId: string; recipientId: string | null };
  */
 @Injectable()
 export class RequestsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly staff: StaffAttendanceService) {}
 
   /** The administrator sees every request; the director those to the direction and their own; the others theirs (sent or received). */
   async list(actor: ActingUser, status?: string) {
@@ -43,7 +62,7 @@ export class RequestsService {
     ]);
     return {
       items: items.map(item => ({ ...item, mine: item.authorId === actor.userId, toMe: item.recipientId === actor.userId, canAnswer: item.status === 'PENDING' && this.answers(actor, item) })),
-      pending, canDecide: decider, kinds: REQUEST_KINDS,
+      pending, canDecide: decider, kinds: REQUEST_KINDS, leaveTypes: LEAVE_TYPES,
     };
   }
 
@@ -58,7 +77,7 @@ export class RequestsService {
     return isDecider(actor) && (request.authorId !== actor.userId || isAdmin(actor));
   }
 
-  async create(actor: ActingUser, body: { kind?: string; title?: string; message?: string; amount?: number | string | null; recipientId?: string | null }) {
+  async create(actor: ActingUser, body: { kind?: string; title?: string; message?: string; amount?: number | string | null; recipientId?: string | null; leaveType?: string | null; leaveStart?: string | null; leaveEnd?: string | null }) {
     const author = actorStamp(actor);
     let recipient: { id: string; name: string; roles: string[] } | null = null;
     if (body?.recipientId) {
@@ -76,12 +95,13 @@ export class RequestsService {
       amount = Number(String(body.amount).replace(/\s/g, ''));
       if (!Number.isInteger(amount) || amount <= 0 || amount > 100_000_000) throw new BadRequestException('Montant invalide.');
     }
+    const leave = kind === 'LEAVE' ? leavePeriod(body) : {};
     let request: StaffRequest | null = null;
     for (let attempt = 0; !request; attempt++) {
       const requestNumber = `DEM-${new Date().getFullYear()}-${randomBytes(3).toString('hex').toUpperCase()}`;
       try {
         request = await this.prisma.$transaction(async tx => {
-          const created = await tx.staffRequest.create({ data: { requestNumber, kind, title, message, amount, authorId: author.id, authorName: author.name, authorRole: author.role,
+          const created = await tx.staffRequest.create({ data: { requestNumber, kind, title, message, amount, ...leave, authorId: author.id, authorName: author.name, authorRole: author.role,
             recipientId: recipient?.id ?? null, recipientName: recipient?.name ?? null, recipientRole: recipient?.roles[0] ?? null } });
           await tx.businessAudit.create({ data: { action: 'REQUEST_CREATED', entityId: created.id, actorId: author.id, actorName: author.name, actorRole: author.role,
             details: JSON.stringify({ requestNumber, kind, title, amount, recipient: recipient?.name ?? 'Direction' }) } });
@@ -115,16 +135,24 @@ export class RequestsService {
       if (request.authorId === actor.userId && !isAdmin(actor)) throw new ForbiddenException('Votre propre demande est traitée par l’administrateur.');
     }
     const author = actorStamp(actor);
+    let excusedDays: string[] = [];
     await this.prisma.$transaction(async tx => {
       const updated = await tx.staffRequest.updateMany({ where: { id, status: 'PENDING' }, data: { status: decision, decidedById: author.id, decidedByName: author.name, decisionNote: note || null, decidedAt: new Date() } });
       if (updated.count !== 1) throw new ConflictException('Cette demande a déjà été traitée ou annulée. Actualisez la liste.');
       await tx.businessAudit.create({ data: { action: 'REQUEST_DECIDED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason: note || null,
         details: JSON.stringify({ requestNumber: request.requestNumber, title: request.title, decision }) } });
+      // A leave accepted by the direction: the author's working days of the period become excused.
+      if (decision === 'APPROVED' && request.kind === 'LEAVE' && !request.recipientId && request.leaveStart && request.leaveEnd) {
+        const person = await tx.user.findUnique({ where: { keycloakId: request.authorId }, select: { id: true } });
+        if (person) excusedDays = await this.staff.excuseLeave(tx, person.id, request.leaveStart, request.leaveEnd, `Absence autorisée (${request.requestNumber})`);
+        if (excusedDays.length) await tx.businessAudit.create({ data: { action: 'LEAVE_EXCUSED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role,
+          details: JSON.stringify({ requestNumber: request.requestNumber, person: request.authorName, days: excusedDays }) } });
+      }
     });
     const accepted = decision === 'APPROVED';
     announce({ sourceKey: `request:${id}:decision`, category: 'demandes', actorId: author.id, keycloakIds: [request.authorId], link: '/requests', ...(request.recipientId ? { staff: false } : {}),
       title: `Demande ${accepted ? 'acceptée' : 'refusée'} : ${request.title}`, body: `${author.name} a ${accepted ? 'accepté' : 'refusé'} la demande ${request.requestNumber} de ${request.authorName}${note ? ` — ${note}` : '.'}` });
-    return this.prisma.staffRequest.findUnique({ where: { id } });
+    return { ...(await this.prisma.staffRequest.findUnique({ where: { id } })), excusedDays };
   }
 
   async cancel(actor: ActingUser, id: string) {

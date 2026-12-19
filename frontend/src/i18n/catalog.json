@@ -12443,5 +12443,485 @@
     "fr": "Redoublant cette année",
     "en": "Repeating this year",
     "ar": "معيد هذه السنة"
+  },
+  "1. L’école dans PLANETE": {
+    "fr": "1. L’école dans PLANETE",
+    "en": "1. The school in PLANETE",
+    "ar": "1. المدرسة في PLANETE"
+  },
+  "2. Le modèle PLANETE": {
+    "fr": "2. Le modèle PLANETE",
+    "en": "2. The PLANETE template",
+    "ar": "2. نموذج PLANETE"
+  },
+  "3. Les classes à exporter": {
+    "fr": "3. Les classes à exporter",
+    "en": "3. Classes to export",
+    "ar": "3. الأقسام المراد تصديرها"
+  },
+  "Absent à partir de (facultatif)": {
+    "fr": "Absent à partir de (facultatif)",
+    "en": "Absent from (optional)",
+    "ar": "غائب ابتداءً من (اختياري)"
+  },
+  "Ajouter un cours": {
+    "fr": "Ajouter un cours",
+    "en": "Add a course",
+    "ar": "إضافة حصة"
+  },
+  "Annuler ce signalement ?": {
+    "fr": "Annuler ce signalement ?",
+    "en": "Cancel this report?",
+    "ar": "إلغاء هذا التبليغ؟"
+  },
+  "Au (inclus)": {
+    "fr": "Au (inclus)",
+    "en": "To (included)",
+    "ar": "إلى (مشمول)"
+  },
+  "Aucun": {
+    "fr": "Aucun",
+    "en": "None",
+    "ar": "لا شيء"
+  },
+  "Aucun cours dans les emplois du temps des classes pour cet enseignant.": {
+    "fr": "Aucun cours dans les emplois du temps des classes pour cet enseignant.",
+    "en": "No course for this teacher in the class timetables.",
+    "ar": "لا توجد حصص لهذا المعلم في جداول الأقسام."
+  },
+  "Aucun cours non assuré ce mois-ci.": {
+    "fr": "Aucun cours non assuré ce mois-ci.",
+    "en": "No course missed this month.",
+    "ar": "لا توجد حصص غير مُنجزة هذا الشهر."
+  },
+  "Aucun cours prévu ce jour dans les emplois du temps.": {
+    "fr": "Aucun cours prévu ce jour dans les emplois du temps.",
+    "en": "No course planned that day in the timetables.",
+    "ar": "لا توجد حصص مقررة في هذا اليوم في الجداول."
+  },
+  "Aucun incident déclaré ce jour.": {
+    "fr": "Aucun incident déclaré ce jour.",
+    "en": "No incident reported that day.",
+    "ar": "لم يُبلَّغ عن أي حادث في هذا اليوم."
+  },
+  "Aucun modèle déposé : l’export utilise une copie du modèle montré dans le guide PLANETE. Pour être sûr que PLANETE accepte le fichier, téléchargez le « Template XLS » depuis PLANETE (Élèves > Template XLS) et déposez-le ici.": {
+    "fr": "Aucun modèle déposé : l’export utilise une copie du modèle montré dans le guide PLANETE. Pour être sûr que PLANETE accepte le fichier, téléchargez le « Template XLS » depuis PLANETE (Élèves > Template XLS) et déposez-le ici.",
+    "en": "No template deposited: the export uses a copy of the template shown in the PLANETE guide. To be sure PLANETE accepts the file, download the “Template XLS” from PLANETE (Élèves > Template XLS) and deposit it here.",
+    "ar": "لم يُودَع أي نموذج: يستعمل التصدير نسخة من النموذج المعروض في دليل PLANETE. لضمان قبول الملف، نزّل «Template XLS» من PLANETE (Élèves > Template XLS) وأودِعه هنا."
+  },
+  "Ce qui s’est passé": {
+    "fr": "Ce qui s’est passé",
+    "en": "What happened",
+    "ar": "ما الذي حدث"
+  },
+  "Choisir": {
+    "fr": "Choisir",
+    "en": "Choose",
+    "ar": "اختر"
+  },
+  "Cliquez sur + pour ajouter un cours à un jour, sur un cours pour le modifier. Un enseignant ne peut pas avoir deux cours en même temps ; deux groupes d’une classe (filles / garçons…) peuvent en avoir.": {
+    "fr": "Cliquez sur + pour ajouter un cours à un jour, sur un cours pour le modifier. Un enseignant ne peut pas avoir deux cours en même temps ; deux groupes d’une classe (filles / garçons…) peuvent en avoir.",
+    "en": "Click + to add a course to a day, a course to change it. A teacher cannot have two courses at the same time; two groups of a class (girls / boys…) can.",
+    "ar": "اضغط + لإضافة حصة إلى يوم، أو على حصة لتعديلها. لا يمكن للمعلم أن تكون له حصتان في الوقت نفسه؛ ويمكن ذلك لفوجين من القسم (بنات / بنين…)."
+  },
+  "Code école": {
+    "fr": "Code école",
+    "en": "School code",
+    "ar": "رمز المدرسة"
+  },
+  "Cours du jour": {
+    "fr": "Cours du jour",
+    "en": "Courses of the day",
+    "ar": "حصص اليوم"
+  },
+  "Cours enregistré.": {
+    "fr": "Cours enregistré.",
+    "en": "Course saved.",
+    "ar": "تم حفظ الحصة."
+  },
+  "Cours non assurés": {
+    "fr": "Cours non assurés",
+    "en": "Courses not held",
+    "ar": "الحصص غير المُنجزة"
+  },
+  "Cours supprimé.": {
+    "fr": "Cours supprimé.",
+    "en": "Course deleted.",
+    "ar": "تم حذف الحصة."
+  },
+  "Début": {
+    "fr": "Début",
+    "en": "Start",
+    "ar": "البداية"
+  },
+  "Déclarer": {
+    "fr": "Déclarer",
+    "en": "Report",
+    "ar": "تبليغ"
+  },
+  "Déjà avec IEN": {
+    "fr": "Déjà avec IEN",
+    "en": "Already with IEN",
+    "ar": "لديهم IEN"
+  },
+  "Emploi du temps de chaque classe, et de chaque enseignant tiré de ceux des classes. Le pointage du personnel en déduit les jours de cours et l’heure d’arrivée attendue de chaque enseignant.": {
+    "fr": "Emploi du temps de chaque classe, et de chaque enseignant tiré de ceux des classes. Le pointage du personnel en déduit les jours de cours et l’heure d’arrivée attendue de chaque enseignant.",
+    "en": "Each class’s timetable, and each teacher’s taken from them. Staff attendance derives each teacher’s teaching days and expected arrival time from it.",
+    "ar": "جدول كل قسم، وجدول كل معلم مأخوذ منها. يستنتج منها تسجيل الحضور أيام التدريس ووقت الوصول المنتظر لكل معلم."
+  },
+  "Emploi du temps de {0}": {
+    "fr": "Emploi du temps de {0}",
+    "en": "Timetable of {0}",
+    "ar": "جدول {0}"
+  },
+  "Emploi du temps des classes": {
+    "fr": "Emploi du temps des classes",
+    "en": "Class timetables",
+    "ar": "جداول الأقسام"
+  },
+  "Emploi du temps · {0}": {
+    "fr": "Emploi du temps · {0}",
+    "en": "Timetable · {0}",
+    "ar": "الجدول · {0}"
+  },
+  "Emplois du temps": {
+    "fr": "Emplois du temps",
+    "en": "Timetables",
+    "ar": "جداول الحصص"
+  },
+  "Enregistré par": {
+    "fr": "Enregistré par",
+    "en": "Recorded by",
+    "ar": "سجّله"
+  },
+  "Ex. Filles": {
+    "fr": "Ex. Filles",
+    "en": "E.g. Girls",
+    "ar": "مثال: بنات"
+  },
+  "Ex. bagarre entre deux élèves, accident en récréation…": {
+    "fr": "Ex. bagarre entre deux élèves, accident en récréation…",
+    "en": "E.g. fight between two pupils, accident at break…",
+    "ar": "مثال: شجار بين تلميذين، حادث في الاستراحة…"
+  },
+  "Fichiers prêts : importez-les classe par classe dans PLANETE (Élèves > Import élèves).": {
+    "fr": "Fichiers prêts : importez-les classe par classe dans PLANETE (Élèves > Import élèves).",
+    "en": "Files ready: import them class by class in PLANETE (Élèves > Import élèves).",
+    "ar": "الملفات جاهزة: استوردها قسمًا قسمًا في PLANETE (Élèves > Import élèves)."
+  },
+  "Fin": {
+    "fr": "Fin",
+    "en": "End",
+    "ar": "النهاية"
+  },
+  "Groupe (facultatif)": {
+    "fr": "Groupe (facultatif)",
+    "en": "Group (optional)",
+    "ar": "الفوج (اختياري)"
+  },
+  "Heure": {
+    "fr": "Heure",
+    "en": "Time",
+    "ar": "الساعة"
+  },
+  "Heures": {
+    "fr": "Heures",
+    "en": "Hours",
+    "ar": "الساعات"
+  },
+  "Heures perdues": {
+    "fr": "Heures perdues",
+    "en": "Hours lost",
+    "ar": "الساعات الضائعة"
+  },
+  "Imprimer / PDF": {
+    "fr": "Imprimer / PDF",
+    "en": "Print / PDF",
+    "ar": "طباعة / PDF"
+  },
+  "Incidents": {
+    "fr": "Incidents",
+    "en": "Incidents",
+    "ar": "الحوادث"
+  },
+  "Incidents du mois": {
+    "fr": "Incidents du mois",
+    "en": "Incidents of the month",
+    "ar": "حوادث الشهر"
+  },
+  "Jours de cours et heure du premier cours, tirés des emplois du temps des classes. Modifiez-les dans « Emplois du temps ».": {
+    "fr": "Jours de cours et heure du premier cours, tirés des emplois du temps des classes. Modifiez-les dans « Emplois du temps ».",
+    "en": "Teaching days and time of the first course, taken from the class timetables. Change them in “Timetables”.",
+    "ar": "أيام التدريس ووقت أول حصة، مأخوذة من جداول الأقسام. عدّلها في «جداول الحصص»."
+  },
+  "Le directeur": {
+    "fr": "Le directeur",
+    "en": "The director",
+    "ar": "المدير"
+  },
+  "Le redoublement et l’existence de l’extrait de naissance se règlent dans la fiche de chaque élève (par défaut : passant, extrait « Oui »). Quand PLANETE a attribué les IEN, saisissez-les dans les fiches : ces élèves ne seront plus exportés.": {
+    "fr": "Le redoublement et l’existence de l’extrait de naissance se règlent dans la fiche de chaque élève (par défaut : passant, extrait « Oui »). Quand PLANETE a attribué les IEN, saisissez-les dans les fiches : ces élèves ne seront plus exportés.",
+    "en": "Repeating and the birth certificate are set in each pupil’s record (by default: passing, certificate “Yes”). Once PLANETE has given the IENs, enter them in the records: those pupils will no longer be exported.",
+    "ar": "يُضبط الإعادة ووجود شهادة الميلاد في بطاقة كل تلميذ (افتراضيًا: ناجح، شهادة «نعم»). بعد أن يمنح PLANETE أرقام IEN، أدخلها في البطاقات: لن يُصدَّر هؤلاء التلاميذ بعد ذلك."
+  },
+  "Le surveillant": {
+    "fr": "Le surveillant",
+    "en": "The supervisor",
+    "ar": "المراقب"
+  },
+  "Les cours du jour viennent des emplois du temps. Signalez un cours non assuré (absence, absence autorisée, faits de grève) et déclarez les incidents survenus en classe. Ces signalements sont distincts des demandes d’absence accordées.": {
+    "fr": "Les cours du jour viennent des emplois du temps. Signalez un cours non assuré (absence, absence autorisée, faits de grève) et déclarez les incidents survenus en classe. Ces signalements sont distincts des demandes d’absence accordées.",
+    "en": "The day’s courses come from the timetables. Report a course not held (absence, authorised absence, strike) and report incidents in class. These reports are separate from granted leave requests.",
+    "ar": "حصص اليوم مأخوذة من الجداول. بلّغ عن حصة لم تُنجز (غياب، غياب مأذون، إضراب) وصرّح بالحوادث في القسم. هذه التبليغات منفصلة عن طلبات الغياب المقبولة."
+  },
+  "Lieu de naissance manquant ({0}) — à compléter dans la fiche de l’élève avant l’export :": {
+    "fr": "Lieu de naissance manquant ({0}) — à compléter dans la fiche de l’élève avant l’export :",
+    "en": "Place of birth missing ({0}) — complete it in the pupil’s record before the export:",
+    "ar": "مكان الولادة ناقص ({0}) — أكمله في بطاقة التلميذ قبل التصدير:"
+  },
+  "Modifier le cours": {
+    "fr": "Modifier le cours",
+    "en": "Change the course",
+    "ar": "تعديل الحصة"
+  },
+  "Modèle PLANETE enregistré : les exports l’utiliseront.": {
+    "fr": "Modèle PLANETE enregistré : les exports l’utiliseront.",
+    "en": "PLANETE template saved: exports will use it.",
+    "ar": "تم حفظ نموذج PLANETE: ستستعمله عمليات التصدير."
+  },
+  "Modèle déposé": {
+    "fr": "Modèle déposé",
+    "en": "Deposited template",
+    "ar": "النموذج المودَع"
+  },
+  "Mon emploi du temps": {
+    "fr": "Mon emploi du temps",
+    "en": "My timetable",
+    "ar": "جدولي"
+  },
+  "Niveau PLANETE": {
+    "fr": "Niveau PLANETE",
+    "en": "PLANETE level",
+    "ar": "مستوى PLANETE"
+  },
+  "Nom école": {
+    "fr": "Nom école",
+    "en": "School name",
+    "ar": "اسم المدرسة"
+  },
+  "Non assuré": {
+    "fr": "Non assuré",
+    "en": "Not held",
+    "ar": "لم تُنجز"
+  },
+  "Non exportées (PLANETE n’a pas ce niveau)": {
+    "fr": "Non exportées (PLANETE n’a pas ce niveau)",
+    "en": "Not exported (PLANETE has no such level)",
+    "ar": "غير مُصدَّرة (لا يوجد هذا المستوى في PLANETE)"
+  },
+  "Observation (facultatif)": {
+    "fr": "Observation (facultatif)",
+    "en": "Remark (optional)",
+    "ar": "ملاحظة (اختياري)"
+  },
+  "Ouvrir les élèves": {
+    "fr": "Ouvrir les élèves",
+    "en": "Open pupils",
+    "ar": "فتح التلاميذ"
+  },
+  "Par classe": {
+    "fr": "Par classe",
+    "en": "By class",
+    "ar": "حسب القسم"
+  },
+  "Par enseignant": {
+    "fr": "Par enseignant",
+    "en": "By teacher",
+    "ar": "حسب المعلم"
+  },
+  "Prépare le fichier d’import des élèves de PLANETE 3 (premier enrôlement), une classe par fichier. Dans PLANETE : Élèves > Import élèves, choisissez le niveau et la classe, puis le fichier correspondant. Les élèves qui ont déjà un IEN ne sont pas repris.": {
+    "fr": "Prépare le fichier d’import des élèves de PLANETE 3 (premier enrôlement), une classe par fichier. Dans PLANETE : Élèves > Import élèves, choisissez le niveau et la classe, puis le fichier correspondant. Les élèves qui ont déjà un IEN ne sont pas repris.",
+    "en": "Prepares the PLANETE 3 pupil import file (first enrolment), one class per file. In PLANETE: Élèves > Import élèves, choose the level and class, then the matching file. Pupils who already have an IEN are left out.",
+    "ar": "يُعدّ ملف استيراد التلاميذ إلى PLANETE 3 (أول تسجيل)، قسم في كل ملف. في PLANETE: Élèves > Import élèves، اختر المستوى والقسم ثم الملف المناسب. التلاميذ الذين لديهم IEN لا يُعاد تصديرهم."
+  },
+  "Rapport de fin de journée": {
+    "fr": "Rapport de fin de journée",
+    "en": "End-of-day report",
+    "ar": "تقرير نهاية اليوم"
+  },
+  "Rapport de fin de journée du {0}": {
+    "fr": "Rapport de fin de journée du {0}",
+    "en": "End-of-day report of {0}",
+    "ar": "تقرير نهاية يوم {0}"
+  },
+  "Redoublants": {
+    "fr": "Redoublants",
+    "en": "Repeaters",
+    "ar": "المعيدون"
+  },
+  "Retirer le modèle déposé ? L’export reprendra le modèle du guide.": {
+    "fr": "Retirer le modèle déposé ? L’export reprendra le modèle du guide.",
+    "en": "Remove the deposited template? The export will go back to the guide’s template.",
+    "ar": "سحب النموذج المودَع؟ سيعود التصدير إلى نموذج الدليل."
+  },
+  "Salle (facultatif)": {
+    "fr": "Salle (facultatif)",
+    "en": "Room (optional)",
+    "ar": "القاعة (اختياري)"
+  },
+  "Sans enseignant": {
+    "fr": "Sans enseignant",
+    "en": "No teacher",
+    "ar": "بدون معلم"
+  },
+  "Sans extrait": {
+    "fr": "Sans extrait",
+    "en": "No certificate",
+    "ar": "بدون شهادة"
+  },
+  "Signalements dont le cours a été retiré de l’emploi du temps": {
+    "fr": "Signalements dont le cours a été retiré de l’emploi du temps",
+    "en": "Reports whose course was removed from the timetable",
+    "ar": "تبليغات حُذفت حصتها من الجدول"
+  },
+  "Supprimer ce cours de l’emploi du temps ?": {
+    "fr": "Supprimer ce cours de l’emploi du temps ?",
+    "en": "Delete this course from the timetable?",
+    "ar": "حذف هذه الحصة من الجدول؟"
+  },
+  "Supprimer cet incident ?": {
+    "fr": "Supprimer cet incident ?",
+    "en": "Delete this incident?",
+    "ar": "حذف هذا الحادث؟"
+  },
+  "Type d’absence": {
+    "fr": "Type d’absence",
+    "en": "Type of absence",
+    "ar": "نوع الغياب"
+  },
+  "Télécharger les fichiers PLANETE ({0} élèves)": {
+    "fr": "Télécharger les fichiers PLANETE ({0} élèves)",
+    "en": "Download the PLANETE files ({0} pupils)",
+    "ar": "تنزيل ملفات PLANETE ({0} تلميذ)"
+  },
+  "Une fois accordée par la direction, vos jours de travail de cette période sont notés « Excusé » dans le pointage.": {
+    "fr": "Une fois accordée par la direction, vos jours de travail de cette période sont notés « Excusé » dans le pointage.",
+    "en": "Once granted by the direction, your working days in that period are marked “Excused” in the attendance.",
+    "ar": "بعد موافقة الإدارة، تُسجَّل أيام عملك في هذه الفترة «معذور» في الحضور."
+  },
+  "Voir le modèle utilisé": {
+    "fr": "Voir le modèle utilisé",
+    "en": "See the template used",
+    "ar": "عرض النموذج المستعمل"
+  },
+  "arabe": {
+    "fr": "arabe",
+    "en": "Arabic",
+    "ar": "عربي"
+  },
+  "du {0} au {1}": {
+    "fr": "du {0} au {1}",
+    "en": "from {0} to {1}",
+    "ar": "من {0} إلى {1}"
+  },
+  "dès": {
+    "fr": "dès",
+    "en": "from",
+    "ar": "ابتداءً من"
+  },
+  "le {0}": {
+    "fr": "le {0}",
+    "en": "on {0}",
+    "ar": "يوم {0}"
+  },
+  "{0} cours prévus · {1} non assurés": {
+    "fr": "{0} cours prévus · {1} non assurés",
+    "en": "{0} courses planned · {1} not held",
+    "ar": "{0} حصة مقررة · {1} لم تُنجز"
+  },
+  "{0} cours · {1} par semaine": {
+    "fr": "{0} cours · {1} par semaine",
+    "en": "{0} courses · {1} a week",
+    "ar": "{0} حصة · {1} في الأسبوع"
+  },
+  "{0} jour(s) notés « Excusé » dans le pointage.": {
+    "fr": "{0} jour(s) notés « Excusé » dans le pointage.",
+    "en": "{0} day(s) marked “Excused” in the attendance.",
+    "ar": "{0} يوم سُجّل «معذور» في الحضور."
+  },
+  "À compléter": {
+    "fr": "À compléter",
+    "en": "To complete",
+    "ar": "للإكمال"
+  },
+  "À exporter": {
+    "fr": "À exporter",
+    "en": "To export",
+    "ar": "للتصدير"
+  },
+  "École enregistrée.": {
+    "fr": "École enregistrée.",
+    "en": "School saved.",
+    "ar": "تم حفظ المدرسة."
+  },
+  "Professionnelle": {
+    "fr": "Professionnelle",
+    "en": "Professional",
+    "ar": "مهني"
+  },
+  "Personnelle": {
+    "fr": "Personnelle",
+    "en": "Personal",
+    "ar": "شخصي"
+  },
+  "Syndicale": {
+    "fr": "Syndicale",
+    "en": "Union",
+    "ar": "نقابي"
+  },
+  "Absence autorisée": {
+    "fr": "Absence autorisée",
+    "en": "Authorised absence",
+    "ar": "غياب مأذون"
+  },
+  "Faits de grève": {
+    "fr": "Faits de grève",
+    "en": "Strike",
+    "ar": "إضراب"
+  },
+  "Journée": {
+    "fr": "Journée",
+    "en": "Day",
+    "ar": "اليوم"
+  },
+  "Toutes les classes": {
+    "fr": "Toutes les classes",
+    "en": "All classes",
+    "ar": "كل الأقسام"
+  },
+  "Mois": {
+    "fr": "Mois",
+    "en": "Month",
+    "ar": "الشهر"
+  },
+  "Départ anticipé · {0} min": {
+    "fr": "Départ anticipé · {0} min",
+    "en": "Early departure · {0} min",
+    "ar": "مغادرة مبكرة · {0} دقيقة"
+  },
+  "départ anticipé de {0} min (fin des cours à {1})": {
+    "fr": "départ anticipé de {0} min (fin des cours à {1})",
+    "en": "early departure of {0} min (classes end at {1})",
+    "ar": "مغادرة مبكرة بـ {0} دقيقة (نهاية الحصص {1})"
+  },
+  "attendu de {0} à {1}": {
+    "fr": "attendu de {0} à {1}",
+    "en": "expected from {0} to {1}",
+    "ar": "منتظر من {0} إلى {1}"
+  },
+  "Départs anticipés": {
+    "fr": "Départs anticipés",
+    "en": "Early departures",
+    "ar": "المغادرات المبكرة"
   }
 }

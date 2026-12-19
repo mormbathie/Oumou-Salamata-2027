@@ -109,6 +109,7 @@ model User {
   staffAttendances StaffAttendance[]
   staffCard StaffQrCard?
   workSchedule StaffWorkSchedule?
+  timetableSlots TimetableSlot[] @relation("TimetableTeacher")
   quranCircles QuranCircleTeacher[]
   arabicClasses ArabicClass[] @relation("ArabicClassTeacher")
   classGroups   ClassGroup[] @relation("ClassGroupTeacher")
@@ -127,6 +128,74 @@ model StaffWorkSchedule {
   updatedAt     DateTime @updatedAt
 }
 
+// One course of a class's weekly timetable (French class or Arabic class), for the class's school year.
+// The teachers' weeks for the staff attendance are read from it.
+model TimetableSlot {
+  id            String       @id @default(uuid())
+  classroomId   String?
+  classroom     Classroom?   @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  arabicClassId String?
+  arabicClass   ArabicClass? @relation(fields: [arabicClassId], references: [id], onDelete: Cascade)
+  weekday       Int // 1 Monday … 6 Saturday, 0 Sunday
+  start         String // HH:MM
+  end           String // HH:MM
+  subject       String
+  teacherId     String?
+  teacher       User?        @relation("TimetableTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  room          String?
+  // Part of the class having this course at the same time as another part (girls / boys…).
+  groupName     String?
+  updatedByName String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  lessonReports LessonReport[]
+
+  @@index([teacherId, weekday])
+  @@index([classroomId])
+  @@index([arabicClassId])
+}
+
+// End-of-day report: a course of the timetable that did not take place on a date. The class, subject,
+// hours and teacher are copied so the record stays true if the timetable changes later.
+model LessonReport {
+  id            String         @id @default(uuid())
+  slotId        String?
+  slot          TimetableSlot? @relation(fields: [slotId], references: [id], onDelete: SetNull)
+  date          DateTime
+  className     String
+  subject       String
+  start         String
+  end           String
+  teacherId     String?
+  teacherName   String?
+  type          String // ABSENCE, AUTHORIZED (absence autorisée), STRIKE (faits de grève)
+  fromTime      String? // when the absence began, if not at the start of the course
+  note          String?
+  recordedById   String?
+  recordedByName String?
+  createdAt     DateTime       @default(now())
+
+  @@unique([slotId, date])
+  @@index([date])
+  @@index([teacherId, date])
+}
+
+// End-of-day report: an incident in a class (a fight, an accident, a disturbance…) on a date.
+model ClassIncident {
+  id             String   @id @default(uuid())
+  classroomId    String?
+  arabicClassId  String?
+  className      String
+  date           DateTime
+  time           String?
+  description    String
+  recordedById   String?
+  recordedByName String?
+  createdAt      DateTime @default(now())
+
+  @@index([date])
+}
+
 model StaffQrCard {
   teacherId String @id
   teacher User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
@@ -142,6 +211,8 @@ model StaffAttendance {
   checkInAt   DateTime?
   checkOutAt  DateTime?
   minutesLate Int              @default(0)
+  // Left before the end of the last course of the day in the class timetables.
+  minutesEarly Int             @default(0)
   checkInById String?
   checkInByName String?
   checkOutById String?
@@ -209,6 +280,7 @@ model Classroom {
   grades          Grade[]
   reportCards     ReportCard[]
   attendances     Attendance[]
+  timetableSlots  TimetableSlot[]
 }
 
 model Parent {
@@ -437,6 +509,7 @@ model ArabicClass {
   grades         Grade[]
   reportCards    ReportCard[]
   groups         ArabicClassGroup[]
+  timetableSlots TimetableSlot[]
 
   @@unique([academicYearId, name])
 }
@@ -812,6 +885,11 @@ model StaffRequest {
   decidedByName String?
   decisionNote  String?
   decidedAt     DateTime?
+  // Leave (kind LEAVE): professional, personal or union, from one day to another. Once the direction accepts
+  // it, the author's working days in that period are recorded as excused in the staff attendance.
+  leaveType     String? // PROFESSIONNELLE, PERSONNELLE, SYNDICALE
+  leaveStart    DateTime?
+  leaveEnd      DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
