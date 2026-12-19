@@ -8,7 +8,7 @@ import { FeaturesService } from '../features/features.service';
 
 // Parent tables precede dependent tables so an entire workbook can be inserted atomically.
 export const BUSINESS_MODELS = [
-  'SupplyArticle', 'AcademicYear', 'Parent', 'Subject', 'QuranCircle', 'ArabicClass', 'Student', 'StudentGuardian', 'Classroom', 'ClassroomTeacher', 'Enrollment',
+  'SupplyArticle', 'AcademicYear', 'Parent', 'Subject', 'QuranCircle', 'ArabicClass', 'Student', 'StudentGuardian', 'Classroom', 'ClassroomTeacher', 'ClassGroup', 'Enrollment',
   'Grade', 'ReportCard', 'Invoice', 'Payment', 'Attendance', 'StaffAttendance',
   'SchoolHoliday', 'SchoolCalendarSettings', 'StudentDocument', 'ParentDocument', 'FeatureFlag',
   'PickupPerson', 'PreschoolDiary', 'PreschoolHealthLog', 'QuranMemorization', 'QuranCircleTeacher',

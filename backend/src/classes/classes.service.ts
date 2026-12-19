@@ -1,5 +1,5 @@
 import { shownEmail } from '../users/account-email';
-import { seesFamilies, taughtBy, teacherOnly, teaches, withRole } from '../auth/role-scope';
+import { pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly, teaches, withRole } from '../auth/role-scope';
 import { ActingUser, actorStamp } from '../audit/actor';
 import { applyPolicy, priceClass, programId, readPolicy } from '../fee-settings/fee-policy';
 import { PROGRAMS, LEVELS, schoolFees, optionTariffs } from '../school/school-options';
@@ -38,7 +38,9 @@ export class ClassesService {
           academicYear: true,
           teacher: { select: { id: true, firstName: true, lastName: true, email: true } },
           coTeachers: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
-          _count: { select: { enrollments: { where: { status: 'REGISTERED', student: { status: 'ACTIVE' } } } } },
+          // In a class shared by groups, the teacher counts the pupils of their own group.
+          _count: { select: { enrollments: { where: { status: 'REGISTERED', student: { status: 'ACTIVE' }, ...pupilsTaughtBy(requester.email) } } } },
+          groups: { where: { teacher: { is: { email: { equals: requester.email, mode: 'insensitive' } } } }, select: { id: true, name: true } },
         },
         orderBy: { level: 'asc' },
       });
@@ -52,6 +54,7 @@ export class ClassesService {
           select: { id: true, firstName: true, lastName: true, email: true },
         },
         coTeachers: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
+        groups: { orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }], select: { id: true, name: true, teacher: { select: { firstName: true, lastName: true } }, _count: { select: { enrollments: { where: { status: 'REGISTERED', student: { status: 'ACTIVE' } } } } } } },
         _count: {
           select: { enrollments: { where: { status: 'REGISTERED', student: { status: 'ACTIVE' } } } },
         },
@@ -74,6 +77,7 @@ export class ClassesService {
         teacher: true,
         coTeachers: { include: { user: { select: { id: true, firstName: true, lastName: true, email: true } } }, orderBy: { createdAt: 'asc' } },
         enrollments: {
+          ...(isTeacher ? { where: pupilsTaughtBy(requester?.email) } : {}),
           include: {
             student: {
               include: {

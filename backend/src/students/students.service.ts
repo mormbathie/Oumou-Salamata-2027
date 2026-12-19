@@ -3,12 +3,13 @@ import { findOrCreateParent } from '../parents/parent-identity';
 import { schoolFees, schoolOptions, validateProgramAge, validateOptionsForClass, registrationAdjustment, registrationSnapshot } from '../school/school-options';
 import { Injectable, NotFoundException, BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { DocumentsService } from '../documents/documents.service';
+import { placeInGroup } from '../classes/class-groups.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@prisma/client';
 import { ActingUser, actorStamp } from '../audit/actor';
 import { createHash, randomUUID } from 'node:crypto';
 import { normalizeEmail } from '../common/email';
-import { familyEmails, isMainParent, isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, teacherEmails, teaches, arabicTaughtBy, teachesArabic } from '../auth/role-scope';
+import { familyEmails, isMainParent, isOwnChild, ownChildren, seesFamilies, teacherOnly, withoutFamily, taughtBy, arabicTaughtBy, teachesArabic, teacherEmails, pupilsTaughtBy, pupilTeacherEmails, teachesPupil } from '../auth/role-scope';
 
 // Roles that see every pupil on their own: a teacher or parent holding one of them is not restricted.
 const ALL_PUPILS = ['ADMIN', 'DIRECTEUR', 'COMPTABLE'];
@@ -58,7 +59,8 @@ export class StudentsService {
       // An Arabic teacher also sees the pupils of his Arabic classes, whatever their French class.
       const arabic = !classId && await this.prisma.arabicClass.count({ where: arabicTaughtBy(requester.email) }) ? { arabicClass: { is: arabicTaughtBy(requester.email) } } : null;
       if ((classroomIds.length === 0 && !own && !arabic) || (classId && !classroomIds.includes(classId))) return [];
-      const taught: Prisma.StudentWhereInput = { enrollments: { some: { classroomId: classId ? classId : { in: classroomIds } } } };
+      // A teacher leading a group of the class (girls / boys…) sees only that group.
+      const taught: Prisma.StudentWhereInput = { enrollments: { some: { ...pupilsTaughtBy(requester.email), classroomId: classId ? classId : { in: classroomIds } } } };
       const reach = [taught, ...(arabic ? [arabic] : []), ...(own ? [own] : [])];
       where.AND = [reach.length > 1 ? { OR: reach } : taught];
     } else if (classId) {
@@ -77,6 +79,7 @@ export class StudentsService {
           where: { academicYear: { isCurrent: true } },
           include: {
             classroom: true,
+            classGroup: { select: { id: true, name: true } },
             academicYear: true,
           },
           orderBy: { enrollmentDate: 'desc' },
@@ -112,7 +115,7 @@ export class StudentsService {
         guardians: { include: { parent: isTeacher ? { select: { id: true, firstName: true, lastName: true, phone: true, relation: true, email: true } } : true }, orderBy: { createdAt: 'asc' } },
         ...((isManager || isParent) ? { documents: { orderBy: { createdAt: 'desc' as const } } } : {}),
         enrollments: {
-          include: { classroom: { include: teacherEmails }, academicYear: true },
+          include: { classroom: { include: { ...teacherEmails, groups: { select: { teacher: { select: { email: true } } } } } }, classGroup: { select: { id: true, name: true, teacher: { select: { email: true } } } }, academicYear: true },
           orderBy: [{ academicYear: { isCurrent: 'desc' } }, { academicYear: { startDate: 'desc' } }],
         },
         arabicClass: { select: { id: true, name: true, level: true, academicYear: { select: { isCurrent: true } }, teacher: { select: { email: true, firstName: true, lastName: true } } } },
@@ -146,7 +149,7 @@ export class StudentsService {
     if (isParent && !isMainParent(student as any, requester) && (student as any).parent?.documents) (student as any).parent = { ...(student as any).parent, documents: [] };
     const ownChild = isTeacher && roles.includes('PARENT') && isOwnChild(student as any, requester);
     if (isTeacher && !ownChild &&
-        !student.enrollments.some((item) => teaches(item.classroom, requester.email)) && !teachesArabic(student.arabicClass, requester.email)) {
+        !student.enrollments.some((item) => teachesPupil(item as any, requester.email)) && !teachesArabic(student.arabicClass, requester.email)) {
       throw new NotFoundException(`Élève avec l'ID ${id} non trouvé`);
     }
     if (roles.includes('COMPTABLE') && !isManager) {
@@ -179,7 +182,7 @@ export class StudentsService {
         id: true,
         ...familyEmails,
         enrollments: {
-          select: { classroom: { select: teacherEmails } },
+          select: pupilTeacherEmails,
         },
         arabicClass: { select: { academicYear: { select: { isCurrent: true } }, teacher: { select: { email: true } } } },
       },
@@ -188,7 +191,7 @@ export class StudentsService {
 
     // Union of the account's roles: each role opens the photos it would open on its own.
     const allowed = roles.some((role) => [...ALL_PUPILS, 'CONTROLEUR_PRESENCE'].includes(role)) ||
-      (roles.includes('ENSEIGNANT') && (student.enrollments.some((item) => teaches(item.classroom, requester.email)) || teachesArabic(student.arabicClass, requester.email))) ||
+      (roles.includes('ENSEIGNANT') && (student.enrollments.some((item) => teachesPupil(item, requester.email)) || teachesArabic(student.arabicClass, requester.email))) ||
       (roles.includes('PARENT') && isOwnChild(student, { ...requester, emailVerified: true }));
     if (!allowed) throw new NotFoundException('Élève introuvable.');
     return this.documents.studentPhoto(id);
@@ -328,6 +331,8 @@ export class StudentsService {
             registeredByRole: author.role,
           },
         });
+        // A class shared by groups (girls / boys…): the new pupil joins the group of their sex.
+        await placeInGroup(tx, student.id, academicYearId);
 
         // Generate Registration invoice if requested
         if (data.generateInvoice !== false) {
@@ -499,6 +504,7 @@ export class StudentsService {
           await tx.enrollment.upsert({ where: { studentId_academicYearId: { studentId: id, academicYearId: classroom.academicYearId } },
             update: { classroomId: classroom.id, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role },
             create: { studentId: id, classroomId: classroom.id, academicYearId: classroom.academicYearId, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role } });
+          await placeInGroup(tx, id, classroom.academicYearId);
         }
       });
     }
@@ -519,11 +525,13 @@ export class StudentsService {
       validateProgramAge(classroom.program, student.dateOfBirth);
       validateOptionsForClass(student, classroom);
       if (await tx.studentDeparture.findUnique({ where: { studentId: data.studentId } })) throw new BadRequestException('Cet élève a quitté l’établissement.');
-      return tx.enrollment.upsert({
+      const enrollment = await tx.enrollment.upsert({
         where: { studentId_academicYearId: { studentId: data.studentId, academicYearId: data.academicYearId } },
         update: { classroomId: data.classroomId, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role },
         create: { ...data, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role },
       });
+      await placeInGroup(tx, data.studentId, data.academicYearId);
+      return enrollment;
     });
   }
 

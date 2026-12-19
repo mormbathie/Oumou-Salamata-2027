@@ -110,6 +110,7 @@ model User {
   staffCard StaffQrCard?
   quranCircles QuranCircleTeacher[]
   arabicClasses ArabicClass[] @relation("ArabicClassTeacher")
+  classGroups   ClassGroup[] @relation("ClassGroupTeacher")
 }
 
 model StaffQrCard {
@@ -186,6 +187,7 @@ model Classroom {
   teacher         User?         @relation("TeacherClasses", fields: [teacherId], references: [id])
   // Other teachers of the class (Arabic, Quran, sport…), besides the main teacher.
   coTeachers      ClassroomTeacher[]
+  groups          ClassGroup[]
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
@@ -295,9 +297,35 @@ model Enrollment {
   registeredById   String?
   registeredByName String?
   registeredByRole String?
+  // Group of the class this pupil belongs to (e.g. girls with one teacher, boys with another); always a group of `classroom`.
+  classGroupId    String?
+  classGroup      ClassGroup?   @relation(fields: [classGroupId], references: [id], onDelete: SetNull)
   createdAt       DateTime      @default(now())
 
   @@unique([studentId, academicYearId])
+  @@index([classGroupId])
+}
+
+/**
+ * A class shared by several teachers, each with their own pupils (Moyenne section girls with one teacher,
+ * boys with another). The class stays one class for fees, invoices, statistics and year transition; a
+ * teacher leading a group of a class sees only that group's pupils, and report cards rank within the group.
+ */
+model ClassGroup {
+  id          String       @id @default(uuid())
+  classroomId String
+  classroom   Classroom    @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  name        String
+  gender      String? // FEMALE or MALE: new pupils of this sex join this group by themselves
+  teacherId   String?
+  teacher     User?        @relation("ClassGroupTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  enrollments Enrollment[]
+
+  @@unique([classroomId, name])
+  @@index([teacherId])
 }
 
 model Subject {

@@ -62,7 +62,7 @@ const TeacherHome: React.FC = () => {
   const status = !badges ? '' : !todayRecord?.checkInAt ? t('Pas encore pointé aujourd’hui') : todayRecord.checkOutAt ? `${t('Arrivée')} ${time(todayRecord.checkInAt)} · ${t('Départ')} ${time(todayRecord.checkOutAt)}` : `${t('Arrivé à')} ${time(todayRecord.checkInAt)}${todayRecord.minutesLate ? ` · ${todayRecord.minutesLate} min ${t('de retard')}` : ''}`;
   const pupils = classes.reduce((sum, item) => sum + (item._count?.enrollments || 0), 0) + arabic.reduce((sum, item) => sum + (item._count?.students || item.students?.length || 0), 0);
   const rows: HomeRow[] = [
-    ...classes.map(item => ({ key: item.id, title: item.name, subtitle: t('Classe de français'), right: `${item._count?.enrollments || 0} ${t('élèves')}`, to: `/students?classId=${item.id}` })),
+    ...classes.map(item => ({ key: item.id, title: item.name, subtitle: item.groups?.length ? `${t('Classe de français')} · ${t('Groupe')} ${item.groups.map((group: any) => group.name).join(', ')}` : t('Classe de français'), right: `${item._count?.enrollments || 0} ${t('élèves')}`, to: `/students?classId=${item.id}` })),
     ...arabic.map(item => ({ key: item.id, title: item.name, subtitle: t('Classe d’arabe'), right: `${item._count?.students ?? item.students?.length ?? 0} ${t('élèves')}`, to: '/class-lists' })),
   ];
   const shortcuts: Shortcut[] = [

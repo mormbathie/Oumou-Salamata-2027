@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActingUser, actorStamp } from '../audit/actor';
-import { isOwnChild, familyEmails, taughtBy } from '../auth/role-scope';
+import { isOwnChild, familyEmails, pupilsTaughtBy } from '../auth/role-scope';
 import { JUZ_AMMA_FIRST, SURAHS } from './quran-surahs';
 
 export const MEMORIZATION_STATUSES = ['LEARNING', 'MEMORIZED', 'REVIEW'] as const;
@@ -69,7 +69,7 @@ export class QuranMemorizationService {
       if (circles.length) or.push({ quranCircleId: { in: circles } });
     }
     if (roles.includes('ENSEIGNANT') && user?.email) {
-      or.push({ enrollments: { some: { status: 'REGISTERED', academicYear: { isCurrent: true }, classroom: taughtBy(user.email) } } });
+      or.push({ enrollments: { some: { status: 'REGISTERED', academicYear: { isCurrent: true }, ...pupilsTaughtBy(user.email) } } });
     }
     return or.length ? { OR: or } : { id: { in: [] } };
   }

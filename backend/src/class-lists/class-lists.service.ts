@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import ExcelJS from 'exceljs';
 import { PrismaService } from '../prisma/prisma.service';
 import { banner, schoolLogo } from '../data-transfer/export-design';
-import { arabicTaughtBy, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
+import { arabicTaughtBy, pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
 
 // Columns the user can choose for a class list (order = display order).
 export const CLASS_LIST_COLUMNS = [
@@ -51,7 +51,8 @@ export class ClassListsService {
     if (query.classId) classWhere.id = String(query.classId);
     const arabicWhere: Prisma.ArabicClassWhereInput = { academicYear: { isCurrent: true } };
     if (query.classId) arabicWhere.id = String(query.classId);
-    if (teacherOnly(roles, ALL_CLASSES)) {
+    const teacher = teacherOnly(roles, ALL_CLASSES);
+    if (teacher) {
       if (!requester?.email) throw new ForbiddenException('Aucune classe ne vous est affectée.');
       Object.assign(classWhere, taughtBy(requester.email));
       Object.assign(arabicWhere, arabicTaughtBy(requester.email));
@@ -65,8 +66,9 @@ export class ClassListsService {
         teacher: { select: { firstName: true, lastName: true } },
         coTeachers: { select: { user: { select: { firstName: true, lastName: true } } }, orderBy: { createdAt: 'asc' } },
         enrollments: {
-          where: { status: 'REGISTERED', student: studentWhere },
-          select: { enrollmentDate: true, student: { select: {
+          // A teacher leading a group of the class (girls / boys…) lists only that group.
+          where: { status: 'REGISTERED', student: studentWhere, ...(teacher ? pupilsTaughtBy(requester.email) : {}) },
+          select: { enrollmentDate: true, classGroup: { select: { name: true } }, student: { select: {
             id: true, matricule: true, firstName: true, lastName: true, dateOfBirth: true, placeOfBirth: true, gender: true,
             ...(families ? { parent: { select: { firstName: true, lastName: true, phone: true } } } : {}),
           } } },
@@ -100,7 +102,7 @@ export class ClassListsService {
     const rank = (level: string) => { const index = levels.indexOf(String(level).toUpperCase()); return index < 0 ? 999 : index; };
     classrooms.sort((a: any, b: any) => Number(Boolean(a.arabic)) - Number(Boolean(b.arabic)) || rank(a.level) - rank(b.level) || a.name.localeCompare(b.name, 'fr'));
     return classrooms.map(classroom => {
-      const students = classroom.enrollments.map(({ student, enrollmentDate }) => ({ ...student, enrollmentDate } as any)).sort(compare);
+      const students = classroom.enrollments.map(({ student, enrollmentDate, classGroup }: any) => ({ ...student, enrollmentDate, groupName: classGroup?.name } as any)).sort(compare);
       const teachers = [fullName(classroom.teacher), ...classroom.coTeachers.map(row => fullName(row.user))].filter(Boolean);
       return {
         id: classroom.id, name: classroom.name, level: classroom.level, academicYear: classroom.academicYear.name,
@@ -109,7 +111,7 @@ export class ClassListsService {
         students: students.map((student, index) => ({
           index: index + 1, id: student.id, matricule: student.matricule, lastName: student.lastName, firstName: student.firstName,
           dateOfBirth: day(student.dateOfBirth), placeOfBirth: student.placeOfBirth || '', gender: student.gender === 'FEMALE' ? 'F' : 'M',
-          classroom: (student as any).frenchClass || classroom.name,
+          classroom: (student as any).frenchClass || (student.groupName ? `${classroom.name} — ${student.groupName}` : classroom.name),
           enrollmentDate: day(student.enrollmentDate),
           // Families' names and phone numbers stay with the administration: never loaded for a teacher.
           parentName: families ? fullName(student.parent) : '', parentPhone: families ? student.parent?.phone || '' : '', signature: '',

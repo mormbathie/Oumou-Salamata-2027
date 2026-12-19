@@ -63,7 +63,7 @@ const ADMIN_CATEGORY: Record<string, InboxCategory> = { SUPPLY_ARTICLE_CREATE: '
 // Account and sign-in matters: the administrators only.
 const SECURITY: Record<string, string> = {
   USER_SESSIONS_REVOKED: 'Sessions d’un utilisateur fermées', USERNAME_SENT: 'Identifiant envoyé par e-mail', ACCOUNT_PIN_SET: 'Code de verrouillage choisi',
-  ACCOUNT_PIN_CHANGED: 'Code de verrouillage changé', ACCOUNT_PIN_LOCKED: 'Code de verrouillage bloqué', ACCOUNT_PIN_RESET: 'Code de verrouillage réinitialisé par l’administrateur', STAFF_DOOR_PUNCH_AWAY: 'Pointage à la porte loin de l’école ou sans position', ACCOUNT_PHONE_SAVED: 'Numéro de connexion enregistré',
+  ACCOUNT_PIN_CHANGED: 'Code de verrouillage changé', ACCOUNT_PIN_LOCKED: 'Code de verrouillage bloqué', ACCOUNT_PIN_RESET: 'Code de verrouillage réinitialisé par l’administrateur', STAFF_DOOR_PUNCH_AWAY: 'Pointage à la porte loin de l’école ou sans position', CLASS_GROUPS_UPDATED: 'Groupes d’une classe modifiés', CLASS_GROUPS_SPLIT_BY_GENDER: 'Classe répartie en filles et garçons', CLASS_GROUP_PUPILS_MOVED: 'Élèves déplacés dans un groupe', ACCOUNT_PHONE_SAVED: 'Numéro de connexion enregistré',
   BACKUP_DOWNLOADED: 'Sauvegarde des données téléchargée', BACKUP_COPY_CREATED: 'Copie des données faite',
 };
 // Announced otherwise (payments are grouped by the reader), or internal steps without interest.

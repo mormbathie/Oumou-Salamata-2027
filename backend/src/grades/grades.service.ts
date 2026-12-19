@@ -1,8 +1,8 @@
-import { seesFamilies, taughtBy } from '../auth/role-scope';
+import { pupilsTaughtBy, seesFamilies, taughtBy } from '../auth/role-scope';
 import { ArabicClassesService } from '../classes/arabic-classes.service';
 import { ForbiddenException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Term } from '@prisma/client';
+import { Prisma, Term } from '@prisma/client';
 
 /** Kinds of assessment a teacher can enter; each is numbered (Devoir 1, Devoir 2…). Only compositions make the report card. */
 export const ASSESSMENT_KINDS = ['COMPOSITION', 'DEVOIR', 'EXERCICE', 'INTERRO'] as const;
@@ -49,6 +49,20 @@ export class GradesService {
       where: taughtBy(requester.email), select: { id: true },
     });
     return classes.map((item) => item.id);
+  }
+
+  /** Enrollments a teacher may mark: in a class shared by groups (girls / boys…), only their own group. */
+  private static pupilFilter(requester: any): Prisma.EnrollmentWhereInput {
+    const roles: string[] = requester?.roles || [];
+    if (!roles.includes('ENSEIGNANT') || roles.includes('ADMIN') || roles.includes('DIRECTEUR')) return {};
+    return pupilsTaughtBy(requester?.email);
+  }
+
+  private async assertSeesPupil(studentId: string, group: Group, requester: any) {
+    const filter = GradesService.pupilFilter(requester);
+    if (group.track !== 'FR' || !Object.keys(filter).length) return;
+    const found = await this.prisma.enrollment.findFirst({ where: { studentId, classroomId: group.classroomId, ...filter }, select: { id: true } });
+    if (!found) throw new ForbiddenException('Cet élève n’est pas dans votre groupe.');
   }
 
   private async assertCanTeachClass(classroomId: string, requester: any) {
@@ -103,6 +117,7 @@ export class GradesService {
         if (classroomId && !assignedIds.includes(classroomId)) throw new ForbiddenException('Cette classe ne vous est pas affectée.');
         where.classroomId = classroomId || { in: assignedIds };
         where.track = 'FR';
+        where.student = { enrollments: { some: GradesService.pupilFilter(requester) } };
       } else if (classroomId) Object.assign(where, { classroomId, track: 'FR' });
     }
     if (subjectId) where.subjectId = subjectId;
@@ -189,7 +204,7 @@ export class GradesService {
     const enrollments = await this.prisma.enrollment.findMany({
       where: {
         studentId: { in: submittedStudentIds }, status: 'REGISTERED', academicYearId,
-        ...(group.track === 'AR' ? { student: { arabicClassId: group.arabicClassId } } : { classroomId: group.classroomId }),
+        ...(group.track === 'AR' ? { student: { arabicClassId: group.arabicClassId } } : { classroomId: group.classroomId, ...GradesService.pupilFilter(requester) }),
       },
       select: { studentId: true, classroomId: true },
     });
@@ -234,6 +249,7 @@ export class GradesService {
   async generateReportCard(studentId: string, classroomId: string | undefined, term: Term, academicYearId?: string, requester?: any, arabicClassId?: string) {
     const group = await this.group({ classroomId, arabicClassId }, requester);
     const yrId = await this.yearId(academicYearId, group);
+    await this.assertSeesPupil(studentId, group, requester);
     await this.saveReportCard(studentId, group, term, yrId);
     await this.updateClassRankings(group, term, yrId);
     return this.getReportCardDetails(studentId, classroomId, term, yrId, requester, arabicClassId);
@@ -269,7 +285,7 @@ export class GradesService {
     const yrId = await this.yearId(academicYearId, group);
     const pupils = group.track === 'AR'
       ? await this.prisma.student.findMany({ where: { arabicClassId: group.arabicClassId, status: 'ACTIVE', enrollments: { some: { academicYearId: yrId, status: 'REGISTERED' } } }, select: { id: true } })
-      : (await this.prisma.enrollment.findMany({ where: { classroomId: group.classroomId, academicYearId: yrId, status: 'REGISTERED' }, select: { studentId: true } })).map((row) => ({ id: row.studentId }));
+      : (await this.prisma.enrollment.findMany({ where: { classroomId: group.classroomId, academicYearId: yrId, status: 'REGISTERED', ...GradesService.pupilFilter(requester) }, select: { studentId: true } })).map((row) => ({ id: row.studentId }));
 
     let successCount = 0;
     for (const pupil of pupils) {
@@ -288,6 +304,7 @@ export class GradesService {
     };
   }
 
+  /** Ranks, class average, lowest and highest: within the class, or within each group of a class shared by groups. */
   private async updateClassRankings(group: Group, term: Term, academicYearId: string) {
     const reportCards = await this.prisma.reportCard.findMany({
       where: { ...GradesService.groupWhere(group), term, academicYearId },
@@ -296,24 +313,37 @@ export class GradesService {
 
     if (reportCards.length === 0) return;
 
-    const averages = reportCards.map((rc) => rc.overallAverage);
-    const classAvg = Math.round((averages.reduce((a, b) => a + b, 0) / averages.length) * 100) / 100;
-    const minAvg = Math.min(...averages);
-    const maxAvg = Math.max(...averages);
+    const groupOf = new Map<string, string>();
+    if (group.track === 'FR') {
+      const enrollments = await this.prisma.enrollment.findMany({ where: { classroomId: group.classroomId, academicYearId, classGroupId: { not: null } }, select: { studentId: true, classGroupId: true } });
+      for (const row of enrollments) groupOf.set(row.studentId, row.classGroupId!);
+    }
+    const parts = new Map<string, typeof reportCards>();
+    for (const card of reportCards) {
+      const key = groupOf.get(card.studentId) || '';
+      parts.set(key, [...(parts.get(key) || []), card]);
+    }
 
-    for (let i = 0; i < reportCards.length; i++) {
-      // Equal averages share the rank of the first of them.
-      const rank = averages.indexOf(reportCards[i].overallAverage) + 1;
-      await this.prisma.reportCard.update({
-        where: { id: reportCards[i].id },
-        data: { rank, classAverage: classAvg, minAverage: minAvg, maxAverage: maxAvg },
-      });
+    for (const cards of parts.values()) {
+      const averages = cards.map((rc) => rc.overallAverage);
+      const classAvg = Math.round((averages.reduce((a, b) => a + b, 0) / averages.length) * 100) / 100;
+      const minAvg = Math.min(...averages);
+      const maxAvg = Math.max(...averages);
+      for (let i = 0; i < cards.length; i++) {
+        // Equal averages share the rank of the first of them.
+        const rank = averages.indexOf(cards[i].overallAverage) + 1;
+        await this.prisma.reportCard.update({
+          where: { id: cards[i].id },
+          data: { rank, classAverage: classAvg, minAverage: minAvg, maxAverage: maxAvg },
+        });
+      }
     }
   }
 
   async getReportCardDetails(studentId: string, classroomId: string | undefined, term: Term, academicYearId?: string, requester?: any, arabicClassId?: string) {
     const group = await this.group({ classroomId, arabicClassId }, requester);
     const yrId = await this.yearId(academicYearId, group);
+    await this.assertSeesPupil(studentId, group, requester);
 
     const reportCard = await this.prisma.reportCard.findFirst({
       where: { studentId, term, academicYearId: yrId, ...GradesService.groupWhere(group) },
@@ -396,7 +426,7 @@ export class GradesService {
     const yrId = await this.yearId(academicYearId, group);
 
     return this.prisma.reportCard.findMany({
-      where: { ...GradesService.groupWhere(group), term, academicYearId: yrId },
+      where: { ...GradesService.groupWhere(group), term, academicYearId: yrId, ...(group.track === 'FR' && Object.keys(GradesService.pupilFilter(requester)).length ? { student: { enrollments: { some: { classroomId: group.classroomId, ...GradesService.pupilFilter(requester) } } } } : {}) },
       include: {
         student: true,
         classroom: true,

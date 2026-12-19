@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { actorStamp } from '../audit/actor';
-import { ownChildren, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
+import { ownChildren, pupilsTaughtBy, seesFamilies, taughtBy, teacherOnly } from '../auth/role-scope';
 
 // Preschool (maternelle: TPS, PS, MS, GS): pupils by section, people allowed to collect them, the pick-up
 // register, the daily notebook shared with the family, and health (allergies, infirmary visits).
@@ -13,8 +13,8 @@ export const MOODS = ['HAPPY', 'CALM', 'TIRED', 'UPSET'];
 const ELEMENTARY = ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'];
 // Same reading as the school options: a preschool level, or the preschool program on a class without an elementary level.
 const preschoolClass: Prisma.ClassroomWhereInput = { OR: [{ level: { in: Object.keys(SECTIONS) } }, { AND: [{ program: 'PRESCHOOL' }, { level: { notIn: ELEMENTARY } }] }] };
-const currentEnrollment = (classroom: Prisma.ClassroomWhereInput = {}): Prisma.EnrollmentListRelationFilter =>
-  ({ some: { status: 'REGISTERED', academicYear: { isCurrent: true }, classroom: { AND: [preschoolClass, classroom] } } });
+const currentEnrollment = (classroom: Prisma.ClassroomWhereInput = {}, pupils: Prisma.EnrollmentWhereInput = {}): Prisma.EnrollmentListRelationFilter =>
+  ({ some: { AND: [{ status: 'REGISTERED', academicYear: { isCurrent: true }, classroom: { AND: [preschoolClass, classroom] } }, pupils] } });
 const HEALTH_EDITORS = ['ADMIN', 'DIRECTEUR'];
 
 const text = (value: unknown, max: number, label: string, required = false) => {
@@ -55,6 +55,8 @@ export class PreschoolService {
     if (teacherOnly(requester?.roles, ['ADMIN', 'DIRECTEUR', 'CONTROLEUR_PRESENCE'])) {
       if (!requester?.email) throw new ForbiddenException('Aucune classe ne vous est affectée.');
       Object.assign(classroom, taughtBy(requester.email));
+      // In a class shared by groups (girls / boys…), only the teacher's own group.
+      return { status: 'ACTIVE', departure: { is: null }, enrollments: currentEnrollment(classroom, pupilsTaughtBy(requester.email)) };
     }
     return { status: 'ACTIVE', departure: { is: null }, enrollments: currentEnrollment(classroom) };
   }
