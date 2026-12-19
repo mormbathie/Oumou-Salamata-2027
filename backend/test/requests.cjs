@@ -1,10 +1,10 @@
 // Requests on a real database: who may be asked, who answers, who is told, and that nothing else changes.
 process.env.NODE_ENV='test';
 const assert=require('node:assert/strict');const{randomUUID}=require('node:crypto');const{PrismaClient}=require('@prisma/client');
-const{InboxService}=require('../dist/src/inbox/inbox.service');const{RequestsService}=require('../dist/src/requests/requests.service');
+const{InboxService}=require('../dist/src/inbox/inbox.service');const{RequestsService}=require('../dist/src/requests/requests.service');const{StaffAttendanceService}=require('../dist/src/staff-attendance/staff-attendance.service');
 (async()=>{
  if(!process.env.DATABASE_URL?.includes('_test'))throw Error('Isolated test DB required');
- const db=new PrismaClient(),tag=randomUUID().slice(0,8),inbox=new InboxService(db),requests=new RequestsService(db);const users=[];
+ const db=new PrismaClient(),tag=randomUUID().slice(0,8),inbox=new InboxService(db),requests=new RequestsService(db,new StaffAttendanceService(db));const users=[];
  const told=async(kc,text)=>{for(let i=0;i<40;i++){const rows=await db.inboxNotification.findMany({where:{userId:kc}});if(rows.some(row=>row.title.includes(text)))return true;await new Promise(r=>setTimeout(r,25));}return false;};
  try{
   inbox.onModuleInit();
@@ -23,13 +23,21 @@ const{InboxService}=require('../dist/src/inbox/inbox.service');const{RequestsSer
   await assert.rejects(requests.create(teacher,{kind:'EXPENSE',title:'Craies',amount:'-5'}),/Montant invalide/);
 
   // To the direction: the director answers, never the author; a refusal needs a reason; answered once only.
-  const leave=await requests.create(teacher,{kind:'LEAVE',title:'Absence vendredi',message:'Rendez-vous médical'});
+  await assert.rejects(requests.create(teacher,{kind:'LEAVE',title:'Absence vendredi'}),/dates/);
+  // Monday 7 and Tuesday 8 January 2030: working days of the school calendar.
+  const leave=await requests.create(teacher,{kind:'LEAVE',title:'Absence vendredi',message:'Rendez-vous médical',leaveType:'PERSONNELLE',leaveStart:'2030-01-07',leaveEnd:'2030-01-08'});
   assert.match(leave.requestNumber,/^DEM-\d{4}-[0-9A-F]{6}$/);
   assert.ok(await told(director.userId,'Absence vendredi'));assert.ok(await told(admin.userId,'Absence vendredi'));
   assert.equal((await requests.list(cashier)).items.some(i=>i.id===leave.id),false,'the accountant does not see a request to the direction');
   await assert.rejects(requests.decide(cashier,leave.id,{decision:'APPROVED'}),/direction/);
   await assert.rejects(requests.decide(director,leave.id,{decision:'REJECTED'}),/motif/);
-  await requests.decide(director,leave.id,{decision:'APPROVED',note:'Accordé'});
+  const accepted=await requests.decide(director,leave.id,{decision:'APPROVED',note:'Accordé'});
+  // The accepted leave excuses the teacher's working days of the period in the staff attendance.
+  const teacherRow=users.find(u=>u.keycloakId===teacher.userId);
+  const excused=await db.staffAttendance.findMany({where:{teacherId:teacherRow.id,date:{gte:new Date('2030-01-07'),lte:new Date('2030-01-08')}}});
+  const settings=await db.schoolCalendarSettings.findUnique({where:{id:1}});const rest=(settings?.restDays??'0,6').split(',').filter(Boolean).map(Number);
+  const expectedDays=['2030-01-07','2030-01-08'].filter(d=>!rest.includes(new Date(d).getUTCDay()));
+  assert.deepEqual(accepted.excusedDays,expectedDays);assert.equal(excused.length,expectedDays.length);assert.ok(excused.every(r=>r.status==='EXCUSED'&&r.reason.includes(leave.requestNumber)));
   assert.ok(await told(teacher.userId,'Demande acceptée'));
   await assert.rejects(requests.decide(admin,leave.id,{decision:'REJECTED',note:'Non'}),/déjà été traitée/);
 
@@ -53,7 +61,7 @@ const{InboxService}=require('../dist/src/inbox/inbox.service');const{RequestsSer
   // Answering a discount request records a reply only: no invoice, payment, discount or tariff changes.
   assert.equal(JSON.stringify(await Promise.all([db.invoice.count(),db.payment.count(),db.studentDiscount.count(),db.schoolFeeSettings.findMany()])),moneyBefore);
   const audits=await db.businessAudit.findMany({where:{entityId:{in:[leave.id,own.id,discount.id]}}});
-  assert.deepEqual(audits.map(a=>a.action).sort(),['REQUEST_CANCELLED','REQUEST_CREATED','REQUEST_CREATED','REQUEST_CREATED','REQUEST_DECIDED','REQUEST_DECIDED']);
+  assert.deepEqual(audits.map(a=>a.action).sort(),['LEAVE_EXCUSED','REQUEST_CANCELLED','REQUEST_CREATED','REQUEST_CREATED','REQUEST_CREATED','REQUEST_DECIDED','REQUEST_DECIDED']);
   console.log('PASS requests: reachable recipients, parents kept from teachers, direction and personal answers, notifications, withdrawal, audits, money untouched');
  }finally{
   inbox.onModuleDestroy();

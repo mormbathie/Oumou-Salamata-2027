@@ -89,6 +89,7 @@ jobs:
           node test/features.cjs
           node test/inbox.cjs
           node test/requests.cjs
+          node test/timetable.cjs
           node test/chat.cjs
           node test/whatsapp.cjs
           node test/family-billing.cjs
