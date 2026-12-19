@@ -5,45 +5,79 @@ import { cleanFileName } from './financialPrint';
 const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const TERMS: Record<string, string> = { TRIMESTRE_1: '1er Trimestre', TRIMESTRE_2: 'Second term', TRIMESTRE_3: 'Third term' };
 
+/** The Arabic report card is written in Arabic, right to left; its figures stay 0-9. */
+const ARABIC = {
+  title: 'كشف النقاط', year: 'السنة الدراسية', matricule: 'رقم التسجيل', className: 'القسم',
+  subject: 'المادة', barème: 'الدرجة الكاملة', note: 'الدرجة المحصلة', appreciation: 'التقدير', total: 'المجموع العام',
+  average: 'المعدل', rank: 'الرتبة', classAverage: 'معدل القسم',
+  teacher: 'توقيع المعلم', director: 'تأشيرة المدير', parent: 'توقيع ولي الأمر',
+  terms: { TRIMESTRE_1: 'الفصل الدراسي الأول', TRIMESTRE_2: 'الفصل الدراسي الثاني', TRIMESTRE_3: 'الفصل الدراسي الثالث' } as Record<string, string>,
+};
+/** Appreciations given by the server (see appreciationOn10), in Arabic. */
+const ARABIC_APPRECIATIONS: Record<string, string> = {
+  'Très bien - Félicitations': 'حسن جدا - تهانينا',
+  'Bien - Tableau d\'honneur': 'حسن - لوحة الشرف',
+  'Assez bien - Encouragements': 'مستحسن - تشجيعات',
+  'Passable': 'مقبول',
+  'Insuffisant - Doit redoubler d\'efforts': 'ضعيف - عليه مضاعفة الجهود',
+};
+export const arabicAppreciation = (text: unknown) => ARABIC_APPRECIATIONS[String(text ?? '')] ?? String(text ?? '');
+
+/** Figures kept left to right inside Arabic text, e.g. "8.94 / 10". */
+const figure = (value: unknown) => `<span dir="ltr">${escape(value)}</span>`;
+
 /**
  * One A4 page (`.sheet`, as htmlToPdf expects): letterhead, pupil, marks, average and rank, then the signatures
- * and the school's contacts kept at the foot of the page, with room to sign.
+ * and the school's contacts kept at the foot of the page, with room to sign. An Arabic report card (track AR) is
+ * entirely in Arabic and right to left.
  */
 export function reportCardHtml(card: any, autoPrint = true) {
-  const year = card.academicYear?.name || school.year;
-  const term = t(TERMS[card.term] || String(card.term || ''));
-  const className = card.track === 'AR' && card.arabicClass?.name ? card.arabicClass.name : card.classroom?.name;
-  const rows = (card.subjectBreakdown || []).map((line: any) => `<tr><td dir="auto">${escape(line.subjectName)}</td><td class="num">${escape(line.maxScore)}</td><td class="num">${escape(line.score)}</td><td>${escape(line.remarks || line.appreciation)}</td></tr>`).join('');
+  const ar = card.track === 'AR';
   const lang = getLanguage();
-  return `<!doctype html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escape(t('Bulletin de notes'))} — ${escape(card.student?.firstName)} ${escape(card.student?.lastName)}</title><style>
+  const rtl = ar || lang === 'ar';
+  const L = ar ? {
+    title: ARABIC.title, term: ARABIC.terms[card.term] || String(card.term || ''), year: ARABIC.year, matricule: ARABIC.matricule, className: ARABIC.className,
+    subject: ARABIC.subject, barème: ARABIC.barème, note: ARABIC.note, appreciation: ARABIC.appreciation, total: ARABIC.total,
+    average: ARABIC.average, rank: ARABIC.rank, classAverage: ARABIC.classAverage, teacher: ARABIC.teacher, director: ARABIC.director, parent: ARABIC.parent,
+  } : {
+    title: t('Bulletin de notes'), term: t(TERMS[card.term] || String(card.term || '')), year: t('Année scolaire'), matricule: t('Matricule'), className: t('Class'),
+    subject: t('Subject'), barème: t('Barème'), note: t('Note'), appreciation: t('Appréciation'), total: t('OVERALL TOTAL'),
+    average: t('Moyenne'), rank: t('Student Rank'), classAverage: t('Class Average'), teacher: t('Teacher'), director: t('Principal’s Approval'), parent: t('Parent’s Signature'),
+  };
+  const appreciation = (text: unknown) => ar ? arabicAppreciation(text) : String(text ?? '');
+  const year = card.academicYear?.name || school.year;
+  const className = ar && card.arabicClass?.name ? card.arabicClass.name : card.classroom?.name;
+  const rows = (card.subjectBreakdown || []).map((line: any) => `<tr><td dir="auto">${escape(line.subjectName)}</td><td class="num">${figure(line.maxScore)}</td><td class="num">${figure(line.score)}</td><td dir="auto">${escape(line.remarks || appreciation(line.appreciation))}</td></tr>`).join('');
+  return `<!doctype html><html lang="${ar ? 'ar' : lang}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escape(t('Bulletin de notes'))} — ${escape(card.student?.firstName)} ${escape(card.student?.lastName)}</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#fff}
-body{font:12px/1.45 Arial,sans-serif;color:#172c25;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:12px/1.45 Arial,'Noto Naskh Arabic','Noto Sans Arabic',Tahoma,sans-serif;color:#172c25;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet{width:210mm;height:297mm;padding:14mm 15mm 12mm;display:flex;flex-direction:column;overflow:hidden;background:#fff}
 header{display:flex;align-items:center;gap:18px;border-bottom:2px solid #167341;padding-bottom:10px}
 header img{width:105px;height:100px;object-fit:contain}header h1{font-size:16px;text-transform:uppercase;margin:0 0 4px;color:#14532d}header p{font-size:11px;margin:2px 0}
 .title{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px}
-.title h2{margin:0;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#14532d}.title span{font-size:12px;color:#475569}
+.title h2{margin:0;font-size:15px;text-transform:uppercase;color:#14532d}.title span{font-size:12px;color:#475569}
 .pupil{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #d1ddd5;border-radius:6px;padding:8px 10px;margin-bottom:12px}
 .pupil b{font-size:13px;text-transform:uppercase}
 table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border:1px solid #d1ddd5;text-align:start}th{background:#ecfdf5}
 .num{text-align:center;width:16%}tr.total th{background:#ecfdf5}
 .results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.results div{border:1px solid #d1ddd5;border-radius:6px;padding:7px 9px}.results span{display:block;font-size:10px;color:#586a60;text-transform:uppercase}.results strong{font-size:14px}
+.results div{border:1px solid #d1ddd5;border-radius:6px;padding:7px 9px}.results span.label{display:block;font-size:10px;color:#586a60;text-transform:uppercase}.results strong{font-size:14px}
 .appreciation{margin-top:8px}
 .foot{margin-top:auto}
 .signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px dashed #9ca3af;padding-top:8px}
 .signatures div{height:30mm;font-weight:bold;color:#334155}.signatures div:nth-child(2){text-align:center}.signatures div:last-child{text-align:end}
 footer{text-align:center;color:#64748b;font-size:10px;border-top:1px solid #e2e8f0;padding-top:6px}
+${rtl ? 'body{font-size:13px}th,td{font-size:13px}.title h2{font-size:17px}.results span.label{font-size:12px}.signatures div{font-size:13px}' : ''}
 ${autoPrint ? '@media screen{body{background:#e2e8f0}.sheet{margin:10mm auto;box-shadow:0 2px 10px rgba(0,0,0,.15)}}' : ''}
 </style></head><body><div class="sheet">
-<header><img src="${escape(new URL(school.logo, window.location.origin).href)}" alt="${escape(school.name)}"><div><h1>${escape(school.name)}</h1><p>${escape(school.address)}</p><p>${escape(school.phones.join(' / '))}</p><p>${escape(school.email)} · ${escape(school.website)}</p></div></header>
-<div class="title"><h2>${escape(t('Bulletin de notes'))} — ${escape(term)}</h2><span>${escape(t('Année scolaire'))} ${escape(year)}</span></div>
-<div class="pupil"><b>${escape(card.student?.firstName)} ${escape(card.student?.lastName)}</b><span>${escape(t('Matricule'))} : ${escape(card.student?.matricule)} · ${escape(t('Class'))} : <span dir="auto">${escape(className)}</span></span></div>
-<table><thead><tr><th>${escape(t('Subject'))}</th><th class="num">${escape(t('Barème'))}</th><th class="num">${escape(t('Note'))}</th><th>${escape(t('Appréciation'))}</th></tr></thead><tbody>${rows}<tr class="total"><th>${escape(t('OVERALL TOTAL'))}</th><th class="num">${escape(card.totalMaxScore)}</th><th class="num">${escape(card.totalScore)}</th><th></th></tr></tbody></table>
-<div class="results"><div><span>${escape(t('Moyenne'))}</span><strong>${escape(card.overallAverage)} / 10</strong></div><div><span>${escape(t('Student Rank'))}</span><strong>${escape(card.rank ?? '—')}</strong></div><div><span>${escape(t('Class Average'))}</span><strong>${escape(card.classAverage ?? '—')} / 10</strong></div></div>
-<p class="appreciation"><b>${escape(t('Appréciation'))} :</b> ${escape(card.appreciation)}</p>
-<div class="foot"><div class="signatures"><div>${escape(t('Teacher'))}</div><div>${escape(t('Principal’s Approval'))}</div><div>${escape(t('Parent’s Signature'))}</div></div>
-<footer>${escape(school.phones.join(' / '))} · ${escape(school.email)} · ${escape(school.website)}</footer></div>
+<header><img src="${escape(new URL(school.logo, window.location.origin).href)}" alt="${escape(school.name)}"><div dir="ltr" style="text-align:${rtl ? 'right' : 'left'}"><h1>${escape(school.name)}</h1><p>${escape(school.address)}</p><p>${escape(school.phones.join(' / '))}</p><p>${escape(school.email)} · ${escape(school.website)}</p></div></header>
+<div class="title"><h2>${escape(L.title)} — ${escape(L.term)}</h2><span>${escape(L.year)} ${figure(year)}</span></div>
+<div class="pupil"><b dir="auto">${escape(card.student?.firstName)} ${escape(card.student?.lastName)}</b><span>${escape(L.matricule)} : ${figure(card.student?.matricule)} · ${escape(L.className)} : <span dir="auto">${escape(className)}</span></span></div>
+<table><thead><tr><th>${escape(L.subject)}</th><th class="num">${escape(L.barème)}</th><th class="num">${escape(L.note)}</th><th>${escape(L.appreciation)}</th></tr></thead><tbody>${rows}<tr class="total"><th>${escape(L.total)}</th><th class="num">${figure(card.totalMaxScore)}</th><th class="num">${figure(card.totalScore)}</th><th></th></tr></tbody></table>
+<div class="results"><div><span class="label">${escape(L.average)}</span><strong>${figure(`${card.overallAverage} / 10`)}</strong></div><div><span class="label">${escape(L.rank)}</span><strong>${figure(card.rank ?? '—')}</strong></div><div><span class="label">${escape(L.classAverage)}</span><strong>${figure(`${card.classAverage ?? '—'} / 10`)}</strong></div></div>
+<p class="appreciation"><b>${escape(L.appreciation)} :</b> ${escape(appreciation(card.appreciation))}</p>
+<div class="foot"><div class="signatures"><div>${escape(L.teacher)}</div><div>${escape(L.director)}</div><div>${escape(L.parent)}</div></div>
+<footer dir="ltr">${escape(school.phones.join(' / '))} · ${escape(school.email)} · ${escape(school.website)}</footer></div>
 </div>${autoPrint ? `<script>window.addEventListener('load',function(){window.focus();window.print()})</script>` : ''}</body></html>`;
 }
 

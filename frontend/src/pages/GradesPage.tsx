@@ -1,4 +1,4 @@
-import { printReportCard, downloadReportCardPdf } from '../utils/reportCard';
+import { printReportCard, downloadReportCardPdf, arabicAppreciation } from '../utils/reportCard';
 import { SchoolHeader } from '../components/SchoolHeader';
 import { t } from "../i18n/index";
 import React, { useEffect, useState } from 'react';
@@ -40,6 +40,9 @@ export const GradesPage: React.FC = () => {
   const [gradesInput, setGradesInput] = useState<Record<string, { score: string; remarks: string }>>({});
   const [classReportCards, setClassReportCards] = useState<any[]>([]);
   const [selectedReportCard, setSelectedReportCard] = useState<any>(null);
+  // An Arabic report card is shown in Arabic, right to left (figures stay 0-9).
+  const isArabicCard = selectedReportCard?.track === 'AR';
+  const L = (french: string, arabic: string) => (isArabicCard ? arabic : french);
   const [showReportCardModal, setShowReportCardModal] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -528,28 +531,29 @@ export const GradesPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto">
             {/* Header / Printable Document */}
-            <div id="school-report-card" className="p-8 space-y-6">
+            <div id="school-report-card" className="p-8 space-y-6" dir={isArabicCard ? 'rtl' : undefined}>
               {/* Republic & School Header */}
-              <SchoolHeader title={selectedReportCard.track === 'AR' ? t('BULLETIN DE NOTES — ARABE') : t('BULLETIN DE NOTES')} year={selectedReportCard.academicYear?.name || '2026/2027'} />
+              {/* The letterhead stays left to right (phone numbers, address), even on an Arabic report card. */}
+              <div dir="ltr"><SchoolHeader title={isArabicCard ? 'كشف النقاط' : t('BULLETIN DE NOTES')} year={selectedReportCard.academicYear?.name || '2026/2027'} /></div>
 
               {/* Student Details Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Student :")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{L(t("Student :"), 'التلميذ :')}</span>
                   <span className="font-bold text-slate-800">
                     {selectedReportCard.student?.firstName} {selectedReportCard.student?.lastName}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Matricule :")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{L(t("Matricule :"), 'رقم التسجيل :')}</span>
                   <span className="font-mono text-emerald-700 font-bold">{selectedReportCard.student?.matricule}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Class:")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{L(t("Class:"), 'القسم :')}</span>
                   <span className="font-bold text-slate-800">{selectedReportCard.arabicClass ? `${selectedReportCard.arabicClass.name} · ${selectedReportCard.classroom?.name}` : selectedReportCard.classroom?.name}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{t("Class teacher:")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-semibold block">{L(t("Class teacher:"), 'المعلم :')}</span>
                   <span className="font-medium text-slate-700">
                     {(() => { const teacher = selectedReportCard.arabicClass ? selectedReportCard.arabicClass.teacher : selectedReportCard.classroom?.teacher; return teacher?.firstName ? `${teacher.firstName} ${teacher.lastName}` : '—'; })()}
                   </span>
@@ -558,33 +562,33 @@ export const GradesPage: React.FC = () => {
 
               {/* Grades Table */}
               <div className="border border-slate-200 rounded-xl overflow-hidden text-xs">
-                <table className="w-full text-left">
+                <table className="w-full text-start">
                   <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
                     <tr>
-                      <th className="px-4 py-2.5">{t("Subjects Taught")}</th>
-                      <th className="px-3 py-2.5 text-center">{t("Barème")}</th>
-                      <th className="px-3 py-2.5 text-center">{t("Note")}</th>
-                      <th className="px-4 py-2.5">{t("Appréciation")}</th>
+                      <th className="px-4 py-2.5 text-start">{L(t("Subjects Taught"), 'المادة')}</th>
+                      <th className="px-3 py-2.5 text-center">{L(t("Barème"), 'الدرجة الكاملة')}</th>
+                      <th className="px-3 py-2.5 text-center">{L(t("Note"), 'الدرجة المحصلة')}</th>
+                      <th className="px-4 py-2.5 text-start">{L(t("Appréciation"), 'التقدير')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {selectedReportCard.subjectBreakdown?.map((sub: any, i: number) => (
                       <tr key={i} className="hover:bg-slate-50">
-                        <td className="px-4 py-2.5 font-semibold text-slate-800">{sub.subjectName}</td>
-                        <td className="px-3 py-2.5 text-center font-mono">{sub.maxScore}{sub.coefficient !== 1 ? ` × ${sub.coefficient}` : ''}</td>
+                        <td dir="auto" className="px-4 py-2.5 text-start font-semibold text-slate-800">{sub.subjectName}</td>
+                        <td dir="ltr" className="px-3 py-2.5 text-center font-mono">{sub.maxScore}{sub.coefficient !== 1 ? ` × ${sub.coefficient}` : ''}</td>
                         <td className="px-3 py-2.5 text-center font-bold text-emerald-700">{sub.score}</td>
-                        <td className="px-4 py-2.5 text-slate-600 italic text-[11px]">{sub.remarks || sub.appreciation}</td>
+                        <td className="px-4 py-2.5 text-slate-600 italic text-[11px]">{sub.remarks || (isArabicCard ? arabicAppreciation(sub.appreciation) : sub.appreciation)}</td>
                       </tr>
                     ))}
                   </tbody>
                   {/* Footer Totals */}
                   <tfoot className="bg-slate-100 font-bold text-slate-800 border-t border-slate-200">
                     <tr>
-                      <td className="px-4 py-2.5 uppercase">{t("OVERALL TOTAL")}</td>
+                      <td className="px-4 py-2.5 uppercase">{L(t("OVERALL TOTAL"), 'المجموع العام')}</td>
                       <td className="px-3 py-2.5 text-center">{selectedReportCard.totalMaxScore}</td>
                       <td className="px-3 py-2.5 text-center font-mono">{selectedReportCard.totalScore}</td>
                       <td className="px-4 py-2.5 text-emerald-700 font-semibold">
-                        <span className="text-sm text-emerald-800 font-black">{t("Moyenne : {0} / 10", [selectedReportCard.overallAverage])}</span> · {selectedReportCard.appreciation}
+                        <span className="text-sm text-emerald-800 font-black">{isArabicCard ? <>المعدل : <span dir="ltr">{selectedReportCard.overallAverage} / 10</span></> : t("Moyenne : {0} / 10", [selectedReportCard.overallAverage])}</span> · {isArabicCard ? arabicAppreciation(selectedReportCard.appreciation) : selectedReportCard.appreciation}
                       </td>
                     </tr>
                   </tfoot>
@@ -605,21 +609,21 @@ export const GradesPage: React.FC = () => {
               {/* Statistics & Ranking */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-center">
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("Student Rank")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{L(t("Student Rank"), 'الرتبة')}</span>
                   <span className="text-xl font-black text-emerald-700">
-                    {selectedReportCard.rank ? `${selectedReportCard.rank}e` : '-'}
+                    {selectedReportCard.rank ? (isArabicCard ? selectedReportCard.rank : `${selectedReportCard.rank}e`) : '-'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("Class Average")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{L(t("Class Average"), 'معدل القسم')}</span>
                   <span className="text-base font-bold text-slate-700">{selectedReportCard.classAverage || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("Plus Forte Moyenne")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{L(t("Plus Forte Moyenne"), 'أعلى معدل')}</span>
                   <span className="text-base font-bold text-emerald-600">{selectedReportCard.maxAverage || '-'}</span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{t("Plus Faible Moyenne")}</span>
+                  <span className="text-[10px] text-slate-400 uppercase font-bold block">{L(t("Plus Faible Moyenne"), 'أدنى معدل')}</span>
                   <span className="text-base font-bold text-rose-500">{selectedReportCard.minAverage || '-'}</span>
                 </div>
               </div>
@@ -627,16 +631,16 @@ export const GradesPage: React.FC = () => {
               {/* Remarks and Signatures */}
               <div className="pt-4 grid grid-cols-3 gap-4 text-xs border-t border-slate-200">
                 <div className="text-center p-3 border border-slate-200 rounded-xl">
-                  <p className="font-bold text-slate-700 mb-10">{t("Visa de l'Enseignant")}</p>
-                  <p className="text-[10px] text-slate-300">{t("Signature")}</p>
+                  <p className="font-bold text-slate-700 mb-10">{L(t("Visa de l'Enseignant"), 'توقيع المعلم')}</p>
+                  <p className="text-[10px] text-slate-300">{L(t("Signature"), 'التوقيع')}</p>
                 </div>
                 <div className="text-center p-3 border border-slate-200 rounded-xl">
-                  <p className="font-bold text-slate-700 mb-10">{t("Principal’s Approval")}</p>
-                  <p className="text-[10px] text-slate-300">{t("Cachet & Signature")}</p>
+                  <p className="font-bold text-slate-700 mb-10">{L(t("Principal’s Approval"), 'تأشيرة المدير')}</p>
+                  <p className="text-[10px] text-slate-300">{L(t("Cachet & Signature"), 'الختم والتوقيع')}</p>
                 </div>
                 <div className="text-center p-3 border border-slate-200 rounded-xl">
-                  <p className="font-bold text-slate-700 mb-10">{t("Parent’s Signature")}</p>
-                  <p className="text-[10px] text-slate-300">{t("Vu et pris connaissance")}</p>
+                  <p className="font-bold text-slate-700 mb-10">{L(t("Parent’s Signature"), 'توقيع ولي الأمر')}</p>
+                  <p className="text-[10px] text-slate-300">{L(t("Vu et pris connaissance"), 'اطلعت عليه')}</p>
                 </div>
               </div>
             </div>
