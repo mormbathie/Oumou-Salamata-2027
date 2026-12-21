@@ -108,6 +108,7 @@ jobs:
           node test/class-groups.cjs
           node test/teacher-subject.cjs
           node test/arabic-groups.cjs
+          node test/class-change.cjs
           TEST_DATABASE_URL="$DATABASE_URL" node test/additive-financial-patch.cjs
       - name: Verify deployment rollback scenarios
         working-directory: .

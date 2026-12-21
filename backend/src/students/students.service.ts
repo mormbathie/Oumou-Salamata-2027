@@ -5,6 +5,8 @@ import { Injectable, NotFoundException, BadRequestException, ConflictException, 
 import { planeteFields } from './planete-fields';
 import { DocumentsService } from '../documents/documents.service';
 import { placeInGroup } from '../classes/class-groups.service';
+import { TuitionBillingService } from '../finances/tuition-billing.service';
+import { monthLabel, validMonth } from '../finances/invoice-reporting';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@prisma/client';
 import { ActingUser, actorStamp } from '../audit/actor';
@@ -513,10 +515,119 @@ export class StudentsService {
             create: { studentId: id, classroomId: classroom.id, academicYearId: classroom.academicYearId, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role } });
           await placeInGroup(tx, id, classroom.academicYearId);
         }
+        // Another class of the same year: the open monthly invoices from this month on follow its tariff.
+        if (data.classroomId && classroom && enrollment && enrollment.classroomId !== classroom.id && enrollment.academicYearId === classroom.academicYearId) {
+          const billing = new TuitionBillingService(this.prisma);
+          const lines = await billing.repriceOpenTuition(tx, id, classroom, new Date().toISOString().slice(0, 7));
+          await billing.applyReprice(tx, id, lines, author, `Changement de classe : ${enrollment.classroom.name} → ${classroom.name}`);
+        }
       });
     }
 
     return this.findOne(id, { roles: ['ADMIN', 'DIRECTEUR'] });
+  }
+
+  /**
+   * Moves a pupil to another class of the same school year (e.g. from the Quran boarding to the French-Arabic boarding).
+   * From `fromMonth` on (this month by default), the open monthly invoices take the new class's tariff and name; earlier
+   * months, and months already paid, stay as billed. The next months are then billed by the monthly run at the new tariff.
+   * With `preview`, nothing is written: the changes are only listed.
+   */
+  async changeClass(id: string, data: { classroomId?: string; fromMonth?: string; preview?: boolean; adjustRegistration?: boolean }, actor: ActingUser) {
+    const author = actorStamp(actor);
+    const fromMonth = data?.fromMonth || new Date().toISOString().slice(0, 7);
+    if (typeof data?.classroomId !== 'string' || !data.classroomId || data.classroomId.length > 100) throw new BadRequestException('Choisissez la nouvelle classe.');
+    if (!validMonth(fromMonth)) throw new BadRequestException('Mois de départ AAAA-MM requis.');
+    const billing = new TuitionBillingService(this.prisma);
+    const run = async (tx: Prisma.TransactionClient) => {
+      if (!data.preview) await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id = ${id} FOR UPDATE`);
+      const student = await tx.student.findUnique({ where: { id }, include: { departure: true, enrollments: { where: { academicYear: { isCurrent: true }, status: 'REGISTERED' }, take: 1, include: { classroom: true, academicYear: true } } } });
+      if (!student) throw new NotFoundException('Élève introuvable.');
+      if (student.departure) throw new BadRequestException('Cet élève a quitté l’établissement.');
+      const enrollment = student.enrollments[0];
+      if (!enrollment) throw new BadRequestException('L’élève n’est inscrit dans aucune classe cette année : utilisez « Modifier » pour l’affecter.');
+      const classroom = await tx.classroom.findUnique({ where: { id: data.classroomId } });
+      if (!classroom) throw new BadRequestException('Classe sélectionnée introuvable.');
+      if (classroom.academicYearId !== enrollment.academicYearId) throw new BadRequestException('La nouvelle classe doit être de la même année scolaire.');
+      if (classroom.id === enrollment.classroomId) throw new BadRequestException('L’élève est déjà dans cette classe.');
+      const year = enrollment.academicYear;
+      if (fromMonth < year.startDate.toISOString().slice(0, 7) || fromMonth > year.endDate.toISOString().slice(0, 7)) throw new BadRequestException('Le mois de départ est hors de l’année scolaire.');
+      validateProgramAge(classroom.program, student.dateOfBirth);
+      validateOptionsForClass(student, classroom);
+      const lines = await billing.repriceOpenTuition(tx, id, classroom, fromMonth);
+      const [oldPriced, newPriced] = await Promise.all([priceClass(tx, enrollment.classroom), priceClass(tx, classroom)]);
+      // Registration: the difference between the two classes' registration fees, added to (or taken from) the pupil's
+      // registration invoice only when asked; the extra amount is then cashed with an ordinary receipt.
+      const registrations = await tx.invoice.findMany({ where: { studentId: id, academicYearId: enrollment.academicYearId, type: InvoiceType.REGISTRATION, cancelledAt: null } });
+      const registrationInvoice = registrations.length === 1 ? registrations[0] : null;
+      const delta = schoolFees(student, newPriced).registrationFee - schoolFees(student, oldPriced).registrationFee;
+      const registration = registrationInvoice && delta !== 0 ? {
+        invoiceId: registrationInvoice.id, invoiceNumber: registrationInvoice.invoiceNumber, previousAmount: registrationInvoice.amount, paidAmount: registrationInvoice.paidAmount,
+        delta, amount: registrationInvoice.amount + delta, possible: registrationInvoice.amount + delta >= registrationInvoice.paidAmount && registrationInvoice.amount + delta >= 0,
+      } : null;
+      if (data.adjustRegistration && !registration) throw new BadRequestException(registrations.length > 1 ? 'Plusieurs factures d’inscription existent : faites vérifier le dossier.' : 'Aucune différence d’inscription à ajuster.');
+      if (data.adjustRegistration && !registration!.possible) throw new BadRequestException('L’inscription ferait passer le montant dû sous les paiements encaissés. Une régularisation comptable est nécessaire.');
+      const summary = {
+        registration,
+        student: { id: student.id, name: `${student.firstName} ${student.lastName}`, matricule: student.matricule },
+        from: { id: enrollment.classroomId, name: enrollment.classroom.name, monthlyTuition: schoolFees(student, oldPriced).monthlyTuition },
+        to: { id: classroom.id, name: classroom.name, monthlyTuition: schoolFees(student, newPriced).monthlyTuition },
+        fromMonth, fromMonthLabel: monthLabel(fromMonth), lines,
+        updateCount: lines.filter(line => line.action === 'UPDATE').length,
+        difference: lines.filter(line => line.action === 'UPDATE').reduce((sum, line) => sum + line.amount - line.previousAmount, 0),
+      };
+      if (data.preview) return summary;
+      await tx.enrollment.update({ where: { id: enrollment.id }, data: { classroomId: classroom.id, registeredById: author.id, registeredByName: author.name, registeredByRole: author.role } });
+      await placeInGroup(tx, id, classroom.academicYearId);
+      const reason = `Changement de classe : ${enrollment.classroom.name} → ${classroom.name} (à partir de ${monthLabel(fromMonth)})`;
+      const updated = await billing.applyReprice(tx, id, lines, author, reason);
+      if (data.adjustRegistration && registration) {
+        await tx.$queryRaw(Prisma.sql`SELECT id FROM "Invoice" WHERE id = ${registration.invoiceId} FOR UPDATE`);
+        const invoice = await tx.invoice.findUniqueOrThrow({ where: { id: registration.invoiceId } });
+        if (invoice.amount !== registration.previousAmount || invoice.paidAmount !== registration.paidAmount || invoice.cancelledAt) throw new ConflictException('L’inscription vient d’être encaissée ou modifiée. Rechargez l’aperçu.');
+        const balance = registration.amount - invoice.paidAmount;
+        await tx.invoice.update({ where: { id: invoice.id }, data: {
+          amount: registration.amount, balance, title: invoice.title.replace(enrollment.classroom.name, classroom.name),
+          ...(invoice.grossAmount != null ? { grossAmount: invoice.grossAmount + delta } : {}),
+          status: balance <= 0 ? InvoiceStatus.PAID : invoice.paidAmount > 0 ? InvoiceStatus.PARTIAL : InvoiceStatus.UNPAID } });
+        await tx.businessAudit.create({ data: { action: 'REGISTRATION_ADJUSTED_CLASS_CHANGE', entityId: invoice.id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
+          details: JSON.stringify({ studentId: id, invoiceNumber: invoice.invoiceNumber, previousAmount: invoice.amount, amount: registration.amount, delta, paidAmount: invoice.paidAmount, balance }) } });
+      }
+      await tx.student.update({ where: { id }, data: { updatedById: author.id, updatedByName: author.name } });
+      await tx.businessAudit.create({ data: { action: 'STUDENT_CLASS_CHANGED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
+        details: JSON.stringify({ student: summary.student.name, matricule: student.matricule, from: summary.from, to: summary.to, fromMonth, invoicesUpdated: updated, difference: summary.difference, registrationAdjusted: Boolean(data.adjustRegistration && registration) }) } });
+      return { ...summary, updateCount: updated, message: `${summary.student.name} est maintenant en ${classroom.name}. ${updated} mensualité(s) mise(s) au nouveau tarif ; les prochaines seront générées à ${summary.to.monthlyTuition.toLocaleString('fr-FR')} F.${data.adjustRegistration && registration ? ` Inscription portée à ${registration.amount.toLocaleString('fr-FR')} F (reste ${(registration.amount - registration.paidAmount).toLocaleString('fr-FR')} F à encaisser).` : ''}` };
+    };
+    return data.preview
+      ? this.prisma.$transaction(async tx => { await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY'); return run(tx); }, { isolationLevel: 'RepeatableRead' })
+      : this.prisma.$transaction(run, { timeout: 30000 });
+  }
+
+  /**
+   * The day the pupil really started this school year, when it was typed into the application later (e.g. a pupil
+   * present since November but recorded on 14 December). The monthly billing bills from that month on: the months it
+   * opens are then offered by « Mensualités manquantes ». Each correction is kept in the audit log.
+   */
+  async setEnrollmentDate(id: string, data: { date?: string; reason?: string }, actor: ActingUser) {
+    const author = actorStamp(actor);
+    const text = String(data?.date || '');
+    const reason = String(data?.reason || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || !Number.isFinite(new Date(`${text}T00:00:00Z`).getTime())) throw new BadRequestException('Date d’entrée invalide (AAAA-MM-JJ).');
+    if (reason.length < 5 || reason.length > 500) throw new BadRequestException('Indiquez le motif de la correction (5 caractères au moins).');
+    const date = new Date(`${text}T00:00:00Z`);
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id = ${id} FOR UPDATE`);
+      const enrollment = await tx.enrollment.findFirst({ where: { studentId: id, status: 'REGISTERED', academicYear: { isCurrent: true } }, include: { academicYear: true, student: { select: { firstName: true, lastName: true, matricule: true, departure: true } } } });
+      if (!enrollment) throw new BadRequestException('L’élève n’est inscrit dans aucune classe cette année.');
+      if (enrollment.student.departure) throw new BadRequestException('Cet élève a quitté l’établissement.');
+      if (date < new Date(enrollment.academicYear.startDate.toISOString().slice(0, 10) + 'T00:00:00Z') || date > enrollment.academicYear.endDate) throw new BadRequestException(`La date doit être dans l’année scolaire ${enrollment.academicYear.name}.`);
+      if (date > new Date()) throw new BadRequestException('La date d’entrée ne peut pas être dans le futur.');
+      const previous = enrollment.enrollmentDate;
+      await tx.enrollment.update({ where: { id: enrollment.id }, data: { enrollmentDate: date } });
+      await tx.businessAudit.create({ data: { action: 'STUDENT_ENROLLMENT_DATE_CHANGED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
+        details: JSON.stringify({ student: `${enrollment.student.firstName} ${enrollment.student.lastName}`, matricule: enrollment.student.matricule, previous: previous.toISOString().slice(0, 10), date: text }) } });
+      return { enrollmentDate: date, previous };
+    });
   }
 
   async enroll(data: { studentId: string; classroomId: string; academicYearId: string }, actor: ActingUser) {

@@ -1,6 +1,7 @@
 import { school } from '../config/school';
 import { getLanguage, t } from '../i18n';
 import { cleanFileName } from './financialPrint';
+import { marksHtml, schoolMarks, type SchoolMarks } from './schoolMarks';
 
 const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const TERMS: Record<string, string> = { TRIMESTRE_1: '1er Trimestre', TRIMESTRE_2: 'Second term', TRIMESTRE_3: 'Third term' };
@@ -31,7 +32,7 @@ const figure = (value: unknown) => `<span dir="ltr">${escape(value)}</span>`;
  * and the school's contacts kept at the foot of the page, with room to sign. An Arabic report card (track AR) is
  * entirely in Arabic and right to left.
  */
-export function reportCardHtml(card: any, autoPrint = true) {
+export function reportCardHtml(card: any, autoPrint = true, marks: SchoolMarks | null = null) {
   const ar = card.track === 'AR';
   const lang = getLanguage();
   const rtl = ar || lang === 'ar';
@@ -65,7 +66,8 @@ table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border:1px solid
 .appreciation{margin-top:8px}
 .foot{margin-top:auto}
 .signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px dashed #9ca3af;padding-top:8px}
-.signatures div{height:30mm;font-weight:bold;color:#334155}.signatures div:nth-child(2){text-align:center}.signatures div:last-child{text-align:end}
+.signatures>div{height:30mm;font-weight:bold;color:#334155}.signatures>div:nth-child(2){text-align:center;position:relative}.signatures>div:last-child{text-align:end}
+.marks{position:absolute;left:50%;top:5mm;width:46mm;height:25mm;transform:translateX(-50%)}.marks .stamp{position:absolute;left:3mm;top:0;width:25mm;height:25mm;object-fit:contain;opacity:.92}.marks .signature{position:absolute;right:0;bottom:1mm;width:26mm;height:12mm;object-fit:contain}
 footer{text-align:center;color:#64748b;font-size:10px;border-top:1px solid #e2e8f0;padding-top:6px}
 ${rtl ? 'body{font-size:13px}th,td{font-size:13px}.title h2{font-size:17px}.results span.label{font-size:12px}.signatures div{font-size:13px}' : ''}
 ${autoPrint ? '@media screen{body{background:#e2e8f0}.sheet{margin:10mm auto;box-shadow:0 2px 10px rgba(0,0,0,.15)}}' : ''}
@@ -76,7 +78,7 @@ ${autoPrint ? '@media screen{body{background:#e2e8f0}.sheet{margin:10mm auto;box
 <table><thead><tr><th>${escape(L.subject)}</th><th class="num">${escape(L.barème)}</th><th class="num">${escape(L.note)}</th><th>${escape(L.appreciation)}</th></tr></thead><tbody>${rows}<tr class="total"><th>${escape(L.total)}</th><th class="num">${figure(card.totalMaxScore)}</th><th class="num">${figure(card.totalScore)}</th><th></th></tr></tbody></table>
 <div class="results"><div><span class="label">${escape(L.average)}</span><strong>${figure(`${card.overallAverage} / 10`)}</strong></div><div><span class="label">${escape(L.rank)}</span><strong>${figure(card.rank ?? '—')}</strong></div><div><span class="label">${escape(L.classAverage)}</span><strong>${figure(`${card.classAverage ?? '—'} / 10`)}</strong></div></div>
 <p class="appreciation"><b>${escape(L.appreciation)} :</b> ${escape(appreciation(card.appreciation))}</p>
-<div class="foot"><div class="signatures"><div>${escape(L.teacher)}</div><div>${escape(L.director)}</div><div>${escape(L.parent)}</div></div>
+<div class="foot"><div class="signatures"><div>${escape(L.teacher)}</div><div>${escape(L.director)}${marksHtml(marks)}</div><div>${escape(L.parent)}</div></div>
 <footer dir="ltr">${escape(school.phones.join(' / '))} · ${escape(school.email)} · ${escape(school.website)}</footer></div>
 </div>${autoPrint ? `<script>window.addEventListener('load',function(){window.focus();window.print()})</script>` : ''}</body></html>`;
 }
@@ -85,7 +87,8 @@ export function printReportCard(card: any) {
   const w = window.open('', '_blank', 'width=900,height=850');
   if (!w) { window.alert(t('Allow pop-ups to print the receipt.')); return; }
   w.opener = null;
-  w.document.open(); w.document.write(reportCardHtml(card)); w.document.close();
+  // The window is opened on the click (pop-up blockers), then filled once the director's stamp is read.
+  void schoolMarks().then(marks => { w.document.open(); w.document.write(reportCardHtml(card, true, marks)); w.document.close(); });
 }
 
 /** Downloads the report card as an A4 PDF, page for page as it prints. File: "Bulletin-Mamadou-Saliou-Diallo-TRIMESTRE-1.pdf". */
@@ -98,7 +101,8 @@ export async function downloadReportCardPdf(card: any) {
   document.body.appendChild(frame);
   try {
     const doc = frame.contentDocument!;
-    doc.open(); doc.write(reportCardHtml(card, false)); doc.close();
+    const marks = await schoolMarks();
+    doc.open(); doc.write(reportCardHtml(card, false, marks)); doc.close();
     await Promise.all(Array.from(doc.images).map(image => image.complete ? Promise.resolve() : new Promise(done => { image.onload = image.onerror = () => done(null); })));
     await doc.fonts?.ready;
     const canvas = await html2canvas(doc.querySelector('.sheet') as HTMLElement, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });

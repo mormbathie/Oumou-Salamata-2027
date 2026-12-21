@@ -12923,5 +12923,210 @@
     "fr": "Départs anticipés",
     "en": "Early departures",
     "ar": "المغادرات المبكرة"
+  },
+  "Cachet et signature du directeur": {
+    "fr": "Cachet et signature du directeur",
+    "en": "Director’s stamp and signature",
+    "ar": "ختم المدير وتوقيعه"
+  },
+  "Ils sont apposés automatiquement sur les reçus électroniques (PDF) et sur les bulletins, imprimés ou téléchargés. Ils n’y figurent que s’ils sont enregistrés ici : aucun cachet n’est dessiné à leur place.": {
+    "fr": "Ils sont apposés automatiquement sur les reçus électroniques (PDF) et sur les bulletins, imprimés ou téléchargés. Ils n’y figurent que s’ils sont enregistrés ici : aucun cachet n’est dessiné à leur place.",
+    "en": "They are added automatically to electronic receipts (PDF) and to report cards, printed or downloaded. They appear only if saved here: no stamp is drawn in their place.",
+    "ar": "يوضعان تلقائيًا على الوصولات الإلكترونية (PDF) وعلى كشوف النقاط، المطبوعة أو المنزَّلة. لا يظهران إلا إذا سُجّلا هنا: لا يُرسم أي ختم بدلًا منهما."
+  },
+  "Enregistré : les prochains reçus téléchargés et les bulletins porteront ce cachet et cette signature.": {
+    "fr": "Enregistré : les prochains reçus téléchargés et les bulletins porteront ce cachet et cette signature.",
+    "en": "Saved: the next downloaded receipts and the report cards will carry this stamp and signature.",
+    "ar": "تم الحفظ: ستحمل الوصولات المنزَّلة القادمة وكشوف النقاط هذا الختم وهذا التوقيع."
+  },
+  "Changer de classe": {
+    "fr": "Changer de classe",
+    "en": "Change class",
+    "ar": "تغيير القسم"
+  },
+  "Mensualités manquantes": {
+    "fr": "Mensualités manquantes",
+    "en": "Missing monthly fees",
+    "ar": "الأقساط الشهرية الناقصة"
+  },
+  "Les mensualités non payées à partir du mois choisi passent au tarif de la nouvelle classe. Les mois d’avant et les mois déjà payés ne changent pas ; les prochaines mensualités seront générées au nouveau tarif.": {
+    "fr": "Les mensualités non payées à partir du mois choisi passent au tarif de la nouvelle classe. Les mois d’avant et les mois déjà payés ne changent pas ; les prochaines mensualités seront générées au nouveau tarif.",
+    "en": "Unpaid monthly fees from the chosen month take the new class’s tariff. Earlier months and months already paid do not change; the next monthly fees will be generated at the new tariff.",
+    "ar": "تنتقل الأقساط غير المدفوعة ابتداءً من الشهر المختار إلى تعريفة القسم الجديد. لا تتغير الأشهر السابقة ولا الأشهر المدفوعة؛ وستُنشأ الأقساط القادمة بالتعريفة الجديدة."
+  },
+  "Nouvelle classe": {
+    "fr": "Nouvelle classe",
+    "en": "New class",
+    "ar": "القسم الجديد"
+  },
+  "Choisir…": {
+    "fr": "Choisir…",
+    "en": "Choose…",
+    "ar": "اختر…"
+  },
+  "Nouveau tarif à partir de": {
+    "fr": "Nouveau tarif à partir de",
+    "en": "New tariff from",
+    "ar": "التعريفة الجديدة ابتداءً من"
+  },
+  "/mois": {
+    "fr": "/mois",
+    "en": "/month",
+    "ar": "/شهر"
+  },
+  "Aucune mensualité à partir de {0} : les prochaines seront générées au nouveau tarif.": {
+    "fr": "Aucune mensualité à partir de {0} : les prochaines seront générées au nouveau tarif.",
+    "en": "No monthly fee from {0}: the next ones will be generated at the new tariff.",
+    "ar": "لا يوجد قسط ابتداءً من {0}: ستُنشأ الأقساط القادمة بالتعريفة الجديدة."
+  },
+  "{0} mensualité(s) mise(s) à jour, différence : {1}.": {
+    "fr": "{0} mensualité(s) mise(s) à jour, différence : {1}.",
+    "en": "{0} monthly fee(s) updated, difference: {1}.",
+    "ar": "تحديث {0} قسط(أقساط)، الفرق: {1}."
+  },
+  "Voir l’aperçu": {
+    "fr": "Voir l’aperçu",
+    "en": "Preview",
+    "ar": "معاينة"
+  },
+  "Confirmer le changement": {
+    "fr": "Confirmer le changement",
+    "en": "Confirm the change",
+    "ar": "تأكيد التغيير"
+  },
+  "Les mois passés et le mois en cours que la génération automatique n’a pas facturés (par exemple un élève inscrit après le passage du mois). Les montants suivent la classe, les options et la réduction de l’élève.": {
+    "fr": "Les mois passés et le mois en cours que la génération automatique n’a pas facturés (par exemple un élève inscrit après le passage du mois). Les montants suivent la classe, les options et la réduction de l’élève.",
+    "en": "Past months and the current month the automatic run did not bill (for example a pupil enrolled after that month’s run). Amounts follow the pupil’s class, options and discount.",
+    "ar": "الأشهر الماضية والشهر الجاري التي لم تُفوترها الفوترة التلقائية (مثلًا تلميذ سُجّل بعد مرورها). تتبع المبالغ قسم التلميذ وخياراته وتخفيضه."
+  },
+  "Aucune mensualité manquante : tous les mois jusqu’à aujourd’hui sont facturés.": {
+    "fr": "Aucune mensualité manquante : tous les mois jusqu’à aujourd’hui sont facturés.",
+    "en": "No missing monthly fee: every month up to today is billed.",
+    "ar": "لا يوجد قسط ناقص: كل الأشهر حتى اليوم مفوترة."
+  },
+  "Seuls l’administrateur et le directeur peuvent générer ces mensualités.": {
+    "fr": "Seuls l’administrateur et le directeur peuvent générer ces mensualités.",
+    "en": "Only the administrator and the director can generate these monthly fees.",
+    "ar": "المسؤول والمدير فقط يمكنهما إنشاء هذه الأقساط."
+  },
+  "Générer {0} mensualité(s)": {
+    "fr": "Générer {0} mensualité(s)",
+    "en": "Generate {0} monthly fee(s)",
+    "ar": "إنشاء {0} قسط(أقساط)"
+  },
+  "Changement impossible.": {
+    "fr": "Changement impossible.",
+    "en": "Change failed.",
+    "ar": "تعذّر التغيير."
+  },
+  "Génération impossible.": {
+    "fr": "Génération impossible.",
+    "en": "Generation failed.",
+    "ar": "تعذّر الإنشاء."
+  },
+  "Nouveau tarif": {
+    "fr": "Nouveau tarif",
+    "en": "New tariff",
+    "ar": "تعريفة جديدة"
+  },
+  "Inchangée": {
+    "fr": "Inchangée",
+    "en": "Unchanged",
+    "ar": "دون تغيير"
+  },
+  "Déjà payée : inchangée": {
+    "fr": "Déjà payée : inchangée",
+    "en": "Already paid: unchanged",
+    "ar": "مدفوع مسبقًا: دون تغيير"
+  },
+  "Déjà payée au-delà : inchangée": {
+    "fr": "Déjà payée au-delà : inchangée",
+    "en": "Already paid beyond: unchanged",
+    "ar": "مدفوع بما يتجاوز: دون تغيير"
+  },
+  "Déjà facturée": {
+    "fr": "Déjà facturée",
+    "en": "Already billed",
+    "ar": "مفوتر مسبقًا"
+  },
+  "Incluse dans l’inscription": {
+    "fr": "Incluse dans l’inscription",
+    "en": "Included in the registration",
+    "ar": "مشمول في التسجيل"
+  },
+  "Exonérée (réduction)": {
+    "fr": "Exonérée (réduction)",
+    "en": "Exempt (discount)",
+    "ar": "معفى (تخفيض)"
+  },
+  "Pas encore inscrit ce mois-là": {
+    "fr": "Pas encore inscrit ce mois-là",
+    "en": "Not enrolled yet that month",
+    "ar": "لم يكن مسجلًا في ذلك الشهر"
+  },
+  "Deux mensualités pour ce mois : à vérifier": {
+    "fr": "Deux mensualités pour ce mois : à vérifier",
+    "en": "Two monthly fees for this month: to check",
+    "ar": "قسطان لهذا الشهر: للتحقق"
+  },
+  "Une ancienne mensualité sans mois : à confirmer dans Finances": {
+    "fr": "Une ancienne mensualité sans mois : à confirmer dans Finances",
+    "en": "An old monthly fee without a month: to confirm in Finances",
+    "ar": "قسط قديم بلا شهر: يُؤكَّد في المالية"
+  },
+  "Mois inclus dans l’inscription à confirmer": {
+    "fr": "Mois inclus dans l’inscription à confirmer",
+    "en": "Month included in the registration to confirm",
+    "ar": "الشهر المشمول في التسجيل للتأكيد"
+  },
+  "Tarif de la classe à vérifier": {
+    "fr": "Tarif de la classe à vérifier",
+    "en": "Class tariff to check",
+    "ar": "تعريفة القسم للتحقق"
+  },
+  "Entré(e) à l’école le": {
+    "fr": "Entré(e) à l’école le",
+    "en": "Started school on",
+    "ar": "التحق بالمدرسة في"
+  },
+  "facturé à partir de ce mois": {
+    "fr": "facturé à partir de ce mois",
+    "en": "billed from that month",
+    "ar": "يُفوتر ابتداءً من ذلك الشهر"
+  },
+  "Corriger": {
+    "fr": "Corriger",
+    "en": "Correct",
+    "ar": "تصحيح"
+  },
+  "Date d’entrée réelle": {
+    "fr": "Date d’entrée réelle",
+    "en": "Actual start date",
+    "ar": "تاريخ الالتحاق الفعلي"
+  },
+  "Motif": {
+    "fr": "Motif",
+    "en": "Reason",
+    "ar": "السبب"
+  },
+  "Ex. : présent depuis novembre, saisi en décembre": {
+    "fr": "Ex. : présent depuis novembre, saisi en décembre",
+    "en": "E.g. present since November, recorded in December",
+    "ar": "مثال: حاضر منذ نوفمبر، سُجّل في ديسمبر"
+  },
+  "Ajuster l’inscription au tarif de la nouvelle classe": {
+    "fr": "Ajuster l’inscription au tarif de la nouvelle classe",
+    "en": "Adjust the registration to the new class’s fee",
+    "ar": "تعديل التسجيل حسب تعريفة القسم الجديد"
+  },
+  "déjà payé": {
+    "fr": "déjà payé",
+    "en": "already paid",
+    "ar": "مدفوع مسبقًا"
+  },
+  "reste à encaisser": {
+    "fr": "reste à encaisser",
+    "en": "left to collect",
+    "ar": "المتبقي للتحصيل"
   }
 }

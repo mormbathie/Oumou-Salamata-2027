@@ -94,6 +94,78 @@ export class TuitionBillingService {
    createdById:author.id,createdByName:author.name,createdByRole:author.role,
   }});
  }
+ /**
+  * A pupil's open monthly invoices (from `fromMonth` on) priced for `classroom`: tariff of that class, the pupil's options
+  * and discount (same rules as the monthly billing), title naming that class. A month already paid in full, or already
+  * paid beyond the new amount, is kept as billed (an accounting decision); earlier months are never touched.
+  */
+ async repriceOpenTuition(tx:Prisma.TransactionClient,studentId:string,classroom:any,fromMonth:string){
+  if(!validMonth(fromMonth))throw new BadRequestException('Mois de départ AAAA-MM requis.');
+  const student=await tx.student.findUniqueOrThrow({where:{id:studentId}});
+  const priced=await priceClass(tx,classroom);
+  const rule=await tx.studentDiscount.findFirst({where:{studentId,academicYearId:classroom.academicYearId,revokedAt:null},orderBy:{id:'asc'}});
+  const invoices=await tx.invoice.findMany({where:{studentId,academicYearId:classroom.academicYearId,type:'TUITION',cancelledAt:null,billingMonth:{gte:fromMonth}},orderBy:{billingMonth:'asc'}});
+  const grossAmount=schoolFees(student,priced).monthlyTuition;
+  return invoices.map(invoice=>{
+   const month=invoice.billingMonth!,discountAmount=tuitionDiscount(rule,month,grossAmount),amount=grossAmount-discountAmount;
+   const title=`Scolarité ${monthLabel(month)} - ${classroom.name}`;
+   const action=invoice.paidAmount>0&&invoice.balance<=0?'KEEP_PAID':amount<invoice.paidAmount?'KEEP_OVERPAID':amount===invoice.amount&&title===invoice.title?'SAME':'UPDATE';
+   return {invoiceId:invoice.id,invoiceNumber:invoice.invoiceNumber,month,label:monthLabel(month),previousTitle:invoice.title,title,previousAmount:invoice.amount,paidAmount:invoice.paidAmount,grossAmount,discountAmount,discountId:discountAmount?rule!.id:null,amount,action};
+  });
+ }
+ /** Writes the lines of repriceOpenTuition marked UPDATE (invoices locked first), one audit entry per invoice. */
+ async applyReprice(tx:Prisma.TransactionClient,studentId:string,lines:Awaited<ReturnType<TuitionBillingService['repriceOpenTuition']>>,author:{id:string;name:string;role:string},reason:string){
+  const changed=lines.filter(line=>line.action==='UPDATE');
+  if(!changed.length)return 0;
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM "Invoice" WHERE id IN (${Prisma.join(changed.map(line=>line.invoiceId).sort())}) ORDER BY id FOR UPDATE`);
+  for(const line of changed){
+   const invoice=await tx.invoice.findUniqueOrThrow({where:{id:line.invoiceId}});
+   if(invoice.cancelledAt||invoice.paidAmount!==line.paidAmount||invoice.amount!==line.previousAmount)throw new ConflictException('Une mensualité vient d’être encaissée ou modifiée. Rechargez l’aperçu.');
+   const balance=line.amount-invoice.paidAmount;
+   await tx.invoice.update({where:{id:invoice.id},data:{
+    amount:line.amount,balance,title:line.title,
+    ...(line.discountAmount||invoice.grossAmount!=null?{grossAmount:line.grossAmount,discountAmount:line.discountAmount,discountId:line.discountId}:{}),
+    status:balance<=0?'PAID':invoice.paidAmount>0?'PARTIAL':'UNPAID',
+   }});
+   await tx.businessAudit.create({data:{action:'TUITION_REPRICED_CLASS_CHANGE',entityId:invoice.id,actorId:author.id,actorName:author.name,actorRole:author.role,reason,
+    details:JSON.stringify({studentId,invoiceNumber:invoice.invoiceNumber,billingMonth:line.month,previousTitle:line.previousTitle,title:line.title,previousAmount:line.previousAmount,amount:line.amount,grossAmount:line.grossAmount,discountAmount:line.discountAmount,paidAmount:invoice.paidAmount,balance})}});
+  }
+  return changed.length;
+ }
+ /**
+  * Months of the current school year, up to `untilMonth`, that the monthly billing would bill this pupil but that have no
+  * invoice (typically a pupil enrolled after that month's automatic run). Other months are listed with their reason.
+  */
+ async missingTuition(studentId:string,untilMonth=new Date().toISOString().slice(0,7)){
+  if(typeof studentId!=='string'||!studentId||studentId.length>100)throw new BadRequestException('Élève requis.');
+  return this.prisma.$transaction(async tx=>{
+   await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');
+   const plan=await this.studentYearPlan(tx,studentId,'2000-01');
+   const upTo=(rows:any[])=>rows.filter(row=>row.month<=untilMonth);
+   const enrollment=await tx.enrollment.findFirst({where:{studentId,status:'REGISTERED',academicYear:{isCurrent:true}},select:{enrollmentDate:true}});
+   return {...plan,enrollmentDate:enrollment?.enrollmentDate||null,untilMonth,create:upTo(plan.create),skipped:upTo(plan.skipped),blocked:upTo(plan.blocked),total:upTo(plan.create).reduce((sum,row)=>sum+row.amount,0)};
+  },{isolationLevel:'RepeatableRead'});
+ }
+ /** Creates the chosen missing months, each exactly as the monthly billing would have (title, due date, discount). */
+ async generateMissingTuition(studentId:string,data:{months?:unknown},actor:ActingUser){
+  if(!actor?.roles?.some(role=>role==='ADMIN'||role==='DIRECTEUR'))throw new ForbiddenException('Réservé à l’administrateur et au directeur.');
+  const months=Array.isArray(data?.months)?data.months:[];
+  if(!months.length||months.length>12||months.some(month=>!validMonth(month))||new Set(months).size!==months.length)throw new BadRequestException('Choisissez les mois à générer (AAAA-MM).');
+  const author=actorStamp(actor),untilMonth=new Date().toISOString().slice(0,7);
+  try{return await this.prisma.$transaction(async tx=>{
+   await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id=${studentId} FOR UPDATE`);
+   const plan=await this.studentYearPlan(tx,studentId,'2000-01');
+   const created:any[]=[];
+   for(const month of [...months as string[]].sort()){
+    const line=plan.create.find(row=>row.month===month);
+    if(!line||month>untilMonth)throw new ConflictException(`${monthLabel(month)} ne peut pas être généré (déjà facturé, inclus dans l’inscription, exonéré ou à venir). Rechargez la liste.`);
+    const invoice=await this.createMonthInvoice(tx,plan,studentId,line,author);
+    created.push({month,label:line.label,amount:line.amount,invoiceNumber:invoice.invoiceNumber});
+   }
+   await tx.businessAudit.create({data:{action:'TUITION_MISSING_GENERATED',entityId:studentId,actorId:author.id,actorName:author.name,actorRole:author.role,details:JSON.stringify({classroom:plan.classroom,months:created})}});
+   return {createdCount:created.length,total:created.reduce((sum,row)=>sum+row.amount,0),created,message:`${created.length} mensualité(s) générée(s) : ${created.map(row=>row.label).join(', ')}.`};
+  },{timeout:30000});}catch(error){if(error instanceof Prisma.PrismaClientKnownRequestError&&error.code==='P2002')throw new ConflictException('Cette mensualité existe déjà. Rechargez la liste.');throw error;}
+ }
  async preview(data:TuitionBatch){
   return this.prisma.$transaction(async tx=>{await tx.$executeRawUnsafe('SET TRANSACTION READ ONLY');return this.plan(tx,data);},{isolationLevel:'RepeatableRead'});
  }

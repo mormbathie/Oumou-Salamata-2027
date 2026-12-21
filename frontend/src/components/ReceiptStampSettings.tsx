@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, ImageUp, Loader2, Stamp, Trash2 } from 'lucide-react';
 import { t, translateMessage } from '../i18n';
 import { receiptsApi, type ReceiptStamp } from '../services/api';
+import { forgetSchoolMarks } from '../utils/schoolMarks';
 
 /** Photo or scan → PNG with a transparent background (the white paper disappears), at most 600 px. */
 async function cleanImage(file: File) {
@@ -45,14 +46,14 @@ export function ReceiptStampSettings() {
   const save = async () => {
     if (!value) return;
     setSaving(true); setError(''); setMessage('');
-    try { setValue(await receiptsApi.saveStamp(value)); setMessage(t('Enregistré : les prochains reçus téléchargés porteront ce cachet et cette signature.')); }
+    try { setValue(await receiptsApi.saveStamp(value)); forgetSchoolMarks(); setMessage(t('Enregistré : les prochains reçus téléchargés et les bulletins porteront ce cachet et cette signature.')); }
     catch (e: any) { setError(e?.response?.data?.message ? translateMessage(e.response.data.message) : t('Enregistrement impossible.')); }
     finally { setSaving(false); }
   };
 
   return <section className="rounded-2xl border border-slate-200 bg-white p-5" data-live-pause="">
-    <h3 className="flex items-center gap-2 font-bold text-slate-900"><Stamp className="h-5 w-5 text-emerald-700" />{t('Cachet et signature des reçus parents')}</h3>
-    <p className="mt-1 text-sm text-slate-600">{t('Les reçus téléchargés en PDF portent un QR code de vérification. Le cachet et la signature n’y figurent que s’ils sont enregistrés ici : aucun cachet n’est dessiné à leur place.')}</p>
+    <h3 className="flex items-center gap-2 font-bold text-slate-900"><Stamp className="h-5 w-5 text-emerald-700" />{t('Cachet et signature du directeur')}</h3>
+    <p className="mt-1 text-sm text-slate-600">{t('Ils sont apposés automatiquement sur les reçus électroniques (PDF) et sur les bulletins, imprimés ou téléchargés. Ils n’y figurent que s’ils sont enregistrés ici : aucun cachet n’est dessiné à leur place.')}</p>
     {!value ? <p className="mt-4 text-sm text-slate-500">{error || t('Chargement…')}</p> : <>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {(['stamp', 'signature'] as const).map(key => <div key={key} className="rounded-xl border border-slate-200 p-4">

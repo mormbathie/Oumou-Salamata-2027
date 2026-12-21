@@ -2,6 +2,7 @@ import { billingMonthLabel } from './billing';
 import { school } from '../config/school';
 import { getLanguage, locale, roleLabel, t } from '../i18n';
 import { TWO_PAGE_CSS, cleanFileName, htmlToPdf, printScript } from './financialPrint';
+import { marksHtml, schoolMarks, type SchoolMarks } from './schoolMarks';
 
 export type GroupedLine = {
   amount: number; title: string; type?: string; billingMonth?: string | null; invoiceNumber?: string;
@@ -47,7 +48,7 @@ export function compactLines(lines: GroupedLine[]) {
 }
 
 /** One A4 sheet, two detachable copies, with the school's own header: a family receipt or a family statement. */
-export function groupedDocumentHtml(doc: GroupedDocument, autoPrint = true) {
+export function groupedDocumentHtml(doc: GroupedDocument, autoPrint = true, marks: SchoolMarks | null = null) {
   const receipt = doc.kind === 'receipt';
   const title = receipt ? t('REÇU DE PAIEMENT GROUPÉ') : t('FACTURE FAMILLE');
   const rows = compactLines(doc.lines);
@@ -64,7 +65,7 @@ export function groupedDocumentHtml(doc: GroupedDocument, autoPrint = true) {
       ${rows.map(row => `<tr><td>${escape(row.pupil)}${row.matricule ? `<small>${escape(row.matricule)}</small>` : ''}</td><td>${escape(row.classroom || '—')}</td><td>${escape(row.label)}</td><td class="num">${amount(row.amount)}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="3">${escape(t(receipt ? 'Amount received' : 'Total à payer'))}</td><td class="num">${amount(doc.total)}</td></tr></tfoot></table>
     ${receipt ? `<div class="metadata">${field('Payment method', methods[doc.paymentMethod || ''] || doc.paymentMethod)}${field('Référence', doc.paymentReference)}${field('Payment recorded by', `${doc.receivedBy || '—'}${doc.receivedByRole ? ` · ${roleLabel(doc.receivedByRole)}` : ''}`)}</div>` : ''}
-    <section class="signatures"><div>${escape(t('Parent / payer signature'))}</div><div>${escape(t('School office stamp and signature'))}</div></section>
+    <section class="signatures"><div>${escape(t('Parent / payer signature'))}</div><div>${marksHtml(marks)}${escape(t('School office stamp and signature'))}</div></section>
     <footer>${escape(t(receipt ? 'Please keep this receipt as proof of payment.' : 'Cette facture ne constitue pas un reçu de paiement.'))}</footer>
   </article>`;
   return `<!doctype html><html lang="${getLanguage()}" dir="${getLanguage() === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${escape(title)} · ${escape(doc.reference)}</title><style>
@@ -75,7 +76,7 @@ export function groupedDocumentHtml(doc: GroupedDocument, autoPrint = true) {
     table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #d7e2dc;padding:1mm 1.5mm;text-align:start;vertical-align:top}th{font-size:8.5px;color:#52685d;text-transform:uppercase;background:#ecfdf5}td small{display:block;font-size:8px;color:#52685d}
     .num{text-align:end;white-space:nowrap}tfoot td{border-top:1.5px solid #166534;border-bottom:0;font-weight:bold;font-size:12px;color:#14532d}
     .dense{font-size:8.5px;gap:.5mm;padding:3mm 4mm}.dense header img{width:13mm;height:13mm}.dense h1{font-size:10px}.dense header p{font-size:8px}.dense th,.dense td{padding:.4mm 1mm}.dense tfoot td{font-size:10px}
-    .signatures{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8mm;min-height:11mm;font-size:9px;text-align:center}.signatures>div{border-top:1px solid #94aaa0;padding-top:1.5mm}footer{font-size:8px;color:#52685d;text-align:center}
+    .signatures{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8mm;min-height:11mm;font-size:9px;text-align:center}.signatures>div{border-top:1px solid #94aaa0;padding-top:1.5mm;position:relative}.marks{position:absolute;left:50%;bottom:5mm;width:40mm;height:20mm;transform:translateX(-50%)}.marks .stamp{position:absolute;left:2mm;top:0;width:20mm;height:20mm;object-fit:contain;opacity:.92}.marks .signature{position:absolute;right:0;bottom:0;width:22mm;height:10mm;object-fit:contain}footer{font-size:8px;color:#52685d;text-align:center}
     .cut{display:flex;align-items:center;justify-content:center;gap:3mm;color:#64748b;font-size:8px}.cut:before,.cut:after{content:'';flex:1;border-top:1px dashed #94a3b8}
     @media screen{body{background:#e8eeeb;padding:8mm}.sheet{background:#fff;box-shadow:0 2px 14px #bbc8c0}}
     @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet{margin:0}}
@@ -91,10 +92,11 @@ export function printGroupedDocument(doc: GroupedDocument) {
 }
 
 /** File name: the pupil (or the family) followed by the reference. */
-export function downloadGroupedDocument(doc: GroupedDocument) {
+export async function downloadGroupedDocument(doc: GroupedDocument) {
   const pupils = [...new Set(doc.lines.map(pupilName))];
   const name = cleanFileName(pupils.length === 1 ? pupils[0] : `Famille ${doc.payer?.lastName || ''}`) || 'famille';
-  return htmlToPdf(groupedDocumentHtml(doc, false), `${name}-${cleanFileName(doc.reference)}.pdf`);
+  // The electronic copy carries the director's stamp and signature; the printed one is stamped by hand.
+  return htmlToPdf(groupedDocumentHtml(doc, false, await schoolMarks()), `${name}-${cleanFileName(doc.reference)}.pdf`);
 }
 
 /** The receipt returned by the server for a family, whole-year or grouped payment. */

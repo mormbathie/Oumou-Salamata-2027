@@ -68,6 +68,20 @@ export class StudentsController {
     return this.studentsService.update(id, body, actor);
   }
 
+  @Post(':id/change-class')
+  @Roles('ADMIN', 'DIRECTEUR')
+  @ApiOperation({ summary: 'Changer l’élève de classe ; ses mensualités ouvertes suivent le tarif de la nouvelle classe (aperçu possible)' })
+  async changeClass(@Param('id') id: string, @Body() body: { classroomId?: string; fromMonth?: string; preview?: boolean; adjustRegistration?: boolean }, @CurrentUser() actor: any) {
+    return this.studentsService.changeClass(id, body, actor);
+  }
+
+  @Put(':id/enrollment-date')
+  @Roles('ADMIN', 'DIRECTEUR')
+  @ApiOperation({ summary: 'Corriger la date d’entrée réelle de l’élève cette année (facturation des mois écoulés)' })
+  async setEnrollmentDate(@Param('id') id: string, @Body() body: { date?: string; reason?: string }, @CurrentUser() actor: any) {
+    return this.studentsService.setEnrollmentDate(id, body, actor);
+  }
+
   @Post('enroll')
   @Roles('ADMIN', 'DIRECTEUR')
   @ApiOperation({ summary: 'Affecter ou réinscrire un élève dans une classe' })

@@ -44,7 +44,7 @@ test('mandatory password update remains accessible before school prices load',()
  assert.ok(server.renderToStaticMarkup(React.createElement(FeeProvider,null,child)).includes('Chargement des tarifs'));
 });
 const groupedI18n={...i18n,t:(key,values=[])=>(catalog[key]?.fr||key).replace(/\{(\d+)\}/g,(_,i)=>String(values[Number(i)]??''))};
-const grouped=load('../src/utils/groupedPrint.ts',{'./billing':billing,'../i18n':groupedI18n,'../config/school':{school},'./financialPrint':print});
+const grouped=load('../src/utils/groupedPrint.ts',{'./billing':billing,'../i18n':groupedI18n,'../config/school':{school},'./financialPrint':print,'./schoolMarks':{marksHtml:m=>m?.stamp?'<span class="marks"><img class="stamp" src="'+m.stamp+'"></span>':'',schoolMarks:async()=>null}});
 test('grouped receipt merges consecutive months per pupil and keeps the school header',()=>{
  const awa={firstName:'Awa',lastName:'Diop',matricule:'AS-1',classroom:'CE1'},moussa={firstName:'Moussa',lastName:'Diop',matricule:'AS-2',classroom:'CI'};
  const lines=[...['2026-10','2026-11','2026-12'].map(m=>({amount:10000,title:'x',type:'TUITION',billingMonth:m,student:awa})),

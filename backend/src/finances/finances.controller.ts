@@ -53,6 +53,16 @@ export class FinancesController {
   @ApiQuery({ name: 'academicYearId', required: false })
   async getInvoices(@Query() query: InvoiceQuery) { return this.financesService.getInvoices(query); }
 
+  @Get('students/:studentId/missing-tuition')
+  @Roles('ADMIN','DIRECTEUR','COMPTABLE')
+  @ApiOperation({ summary: 'Mensualités manquantes d’un élève (mois passés et mois en cours non facturés)' })
+  missingTuition(@Param('studentId') studentId: string) { return this.tuition.missingTuition(studentId); }
+
+  @Post('students/:studentId/missing-tuition')
+  @Roles('ADMIN','DIRECTEUR')
+  @ApiOperation({ summary: 'Générer les mensualités manquantes choisies pour un élève' })
+  generateMissingTuition(@Param('studentId') studentId: string, @Body() body: { months?: string[] }, @CurrentUser() actor: any) { return this.tuition.generateMissingTuition(studentId, body, actor); }
+
   @Get('tuition/history-review')
   @Roles('ADMIN','DIRECTEUR','COMPTABLE')
   reviewTuition(@Query() query: InvoiceQuery) { return this.tuition.historyReview(query.academicYearId!, query); }

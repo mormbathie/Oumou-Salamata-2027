@@ -22,8 +22,13 @@ export class ReceiptsController {
   @ApiOperation({ summary: 'Cachet et signature enregistrés' })
   stamp() { return this.service.stampSettings(); }
 
+  /** Printed on every report card and electronic receipt: any signed-in account that prints one may read it. */
+  @Get('marks')
+  @ApiOperation({ summary: 'Cachet et signature du directeur, pour les bulletins et les reçus' })
+  marks() { return this.service.stampSettings(); }
+
   @Put('stamp') @Roles('ADMIN', 'DIRECTEUR')
-  @ApiOperation({ summary: 'Cachet et signature apposés sur les reçus des parents' })
+  @ApiOperation({ summary: 'Cachet et signature apposés sur les reçus et les bulletins' })
   saveStamp(@Body() body: any, @CurrentUser() user: any) { return this.service.saveStamp(body, user); }
 }
 

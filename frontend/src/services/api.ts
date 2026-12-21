@@ -118,6 +118,8 @@ export const dashboardApi = {
 
 export const studentsApi = {
   quote: (data: any) => api.post('/students/fee-quote', data).then(r=>r.data),
+  setEnrollmentDate: (id: string, data: { date: string; reason: string }) => api.put(`/students/${id}/enrollment-date`, data).then(r => r.data),
+  changeClass: (id: string, data: { classroomId: string; fromMonth: string; preview?: boolean; adjustRegistration?: boolean }) => api.post(`/students/${id}/change-class`, data).then(r => r.data),
   getAll: (params?: { classId?: string; search?: string; status?: string; fullDay?: string }) =>
     api.get('/students', { params }).then((r) => r.data),
   getOne: (id: string) => api.get(`/students/${id}`).then((r) => r.data),
@@ -254,6 +256,7 @@ export const receiptsApi = {
   seal: (paymentId: string) => api.get(`/receipts/seal/${encodeURIComponent(paymentId)}`).then(r => r.data as ReceiptStamp & { code: string; path: string }),
   verify: (code: string) => api.get(`/receipts/verify/${encodeURIComponent(code)}`).then(r => r.data as ReceiptCheck),
   stamp: () => api.get('/receipts/stamp').then(r => r.data as ReceiptStamp),
+  marks: () => api.get('/receipts/marks').then(r => r.data as ReceiptStamp),
   saveStamp: (body: ReceiptStamp) => api.put('/receipts/stamp', body).then(r => r.data as ReceiptStamp),
 };
 
@@ -396,6 +399,8 @@ export const monthlyReportApi = {
 };
 
 export const financesApi = {
+  missingTuition: (studentId: string) => api.get(`/finances/students/${studentId}/missing-tuition`).then(r => r.data),
+  generateMissingTuition: (studentId: string, months: string[]) => api.post(`/finances/students/${studentId}/missing-tuition`, { months }).then(r => r.data),
   paymentHistory: (skip = 0, take = 30) => api.get('/finances/payments', { params: { skip, take } }).then(r => r.data as { items: any[]; nextSkip: number | null }),
   overview: (params?: any) => api.get('/finances/overview', { params }).then(r=>r.data),
   autoStatus: () => api.get('/finances/tuition/auto-status').then(r=>r.data),
