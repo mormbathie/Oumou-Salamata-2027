@@ -99,6 +99,22 @@ const{StudentsService}=require('../dist/src/students/students.service');const{Tu
    lates.push({id:created.id});
    assert.deepEqual((await db.invoice.findMany({where:{studentId:created.id,type:'TUITION'},orderBy:{billingMonth:'asc'}})).map(i=>i.billingMonth)[0],month(2));
   }finally{for(const st of lates)await db.student.delete({where:{id:st.id}}).catch(()=>{});}
+  // An option that changes the tariff (full day): unpaid months follow it with the discount kept, paid months stay.
+  {const room=await db.classroom.create({data:{name:'MS '+tag,level:'MS',program:'PRESCHOOL',monthlyTuition:15000,registrationFee:50000,academicYearId:year.id}});
+   const kid=await db.student.create({data:{matricule:`QA-FD-${tag}`,firstName:'Mouhammad',lastName:tag,gender:'MALE',dateOfBirth:new Date('2022-01-01')}});
+   try{
+    await db.enrollment.create({data:{studentId:kid.id,classroomId:room.id,academicYearId:year.id,enrollmentDate:new Date(`${month(0)}-02T00:00:00Z`)}});
+    await db.studentDiscount.create({data:{studentId:kid.id,academicYearId:year.id,category:'SOCIAL',tuitionKind:'AMOUNT',tuitionValue:10000,startMonth:month(1),reason:'cas social',actorId:'qa',actorName:'QA',actorRole:'ADMIN'}});
+    await billing.generateMissingTuition(kid.id,{months:[month(0),month(1),month(2)]},admin);
+    const first=await db.invoice.findFirst({where:{studentId:kid.id,billingMonth:month(0)}});await db.invoice.update({where:{id:first.id},data:{paidAmount:first.amount,balance:0,status:'PAID'}});
+    const before=await db.invoice.findFirst({where:{studentId:kid.id,billingMonth:month(1)}});
+    await students.update(kid.id,{fullDay:true},admin);
+    const after=async m=>db.invoice.findFirst({where:{studentId:kid.id,billingMonth:m}});
+    assert.equal((await after(month(0))).amount,first.amount,'paid month kept');
+    const nov=await after(month(1));assert.equal(nov.amount,before.amount+20000);assert.equal(nov.discountAmount,10000);assert.equal(nov.title,before.title,'title kept');
+    assert.equal((await after(month(2))).amount,nov.amount);
+   }finally{await db.student.delete({where:{id:kid.id}});}
+  }
   console.log('PASS: class change — unpaid monthly fees from the chosen month follow the new class, paid and earlier months kept; missing months generated once, never ahead');
  }finally{
   if(year)await db.academicYear.delete({where:{id:year.id}});

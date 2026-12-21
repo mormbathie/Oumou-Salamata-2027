@@ -535,11 +535,15 @@ export class StudentsService {
             create: { studentId: id, classroomId: classroom.id, academicYearId: classroom.academicYearId, status: 'REGISTERED', registeredById: author.id, registeredByName: author.name, registeredByRole: author.role } });
           await placeInGroup(tx, id, classroom.academicYearId);
         }
-        // Another class of the same year: the open monthly invoices from this month on follow its tariff.
-        if (data.classroomId && classroom && enrollment && enrollment.classroomId !== classroom.id && enrollment.academicYearId === classroom.academicYearId) {
+        // Another class of the same year: the open monthly invoices from this month on follow its tariff. An option
+        // that changes the tariff (full day, transport, karate): every monthly invoice not yet paid follows it; months
+        // already paid stay as billed.
+        const classChanged = Boolean(data.classroomId && classroom && enrollment && enrollment.classroomId !== classroom.id && enrollment.academicYearId === classroom.academicYearId);
+        if (enrollment && classroom && classroom.academicYearId === enrollment.academicYearId && (classChanged || billingChanged)) {
           const billing = new TuitionBillingService(this.prisma);
-          const lines = await billing.repriceOpenTuition(tx, id, classroom, new Date().toISOString().slice(0, 7));
-          await billing.applyReprice(tx, id, lines, author, `Changement de classe : ${enrollment.classroom.name} → ${classroom.name}`);
+          const lines = await billing.repriceOpenTuition(tx, id, classroom, classChanged ? new Date().toISOString().slice(0, 7) : '2000-01', classChanged);
+          const changes = ['fullDay', 'karate', 'transportZone'].filter(key => data[key] !== undefined && (current[key] || false) !== (next[key] || false));
+          await billing.applyReprice(tx, id, lines, author, classChanged ? `Changement de classe : ${enrollment.classroom.name} → ${classroom.name}` : `Options modifiées : ${changes.map(key => ({ fullDay: 'journée continue', karate: 'karaté', transportZone: 'transport' } as Record<string, string>)[key]).join(', ')}`);
         }
       });
     }

@@ -99,7 +99,7 @@ export class TuitionBillingService {
   * and discount (same rules as the monthly billing), title naming that class. A month already paid in full, or already
   * paid beyond the new amount, is kept as billed (an accounting decision); earlier months are never touched.
   */
- async repriceOpenTuition(tx:Prisma.TransactionClient,studentId:string,classroom:any,fromMonth:string){
+ async repriceOpenTuition(tx:Prisma.TransactionClient,studentId:string,classroom:any,fromMonth:string,rename=true){
   if(!validMonth(fromMonth))throw new BadRequestException('Mois de départ AAAA-MM requis.');
   const student=await tx.student.findUniqueOrThrow({where:{id:studentId}});
   const priced=await priceClass(tx,classroom);
@@ -108,7 +108,7 @@ export class TuitionBillingService {
   const grossAmount=schoolFees(student,priced).monthlyTuition;
   return invoices.map(invoice=>{
    const month=invoice.billingMonth!,discountAmount=tuitionDiscount(rule,month,grossAmount),amount=grossAmount-discountAmount;
-   const title=`Scolarité ${monthLabel(month)} - ${classroom.name}`;
+   const title=rename?`Scolarité ${monthLabel(month)} - ${classroom.name}`:invoice.title;
    const action=invoice.paidAmount>0&&invoice.balance<=0?'KEEP_PAID':amount<invoice.paidAmount?'KEEP_OVERPAID':amount===invoice.amount&&title===invoice.title?'SAME':'UPDATE';
    return {invoiceId:invoice.id,invoiceNumber:invoice.invoiceNumber,month,label:monthLabel(month),previousTitle:invoice.title,title,previousAmount:invoice.amount,paidAmount:invoice.paidAmount,grossAmount,discountAmount,discountId:discountAmount?rule!.id:null,amount,action};
   });
