@@ -1,4 +1,4 @@
-import { printReportCard, downloadReportCardPdf, arabicAppreciation } from '../utils/reportCard';
+import { printReportCard, downloadReportCardPdf, arabicAppreciation, printReportCards, downloadReportCardsPdf } from '../utils/reportCard';
 import { SchoolHeader } from '../components/SchoolHeader';
 import { t } from "../i18n/index";
 import React, { useEffect, useState } from 'react';
@@ -217,6 +217,35 @@ export const GradesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Whole class at once: every pupil's report card, in alphabetical order, one page each.
+  const [bulkBusy, setBulkBusy] = useState<'' | 'print' | 'pdf'>('');
+  const [bulkProgress, setBulkProgress] = useState('');
+  const loadClassCards = async () => {
+    const pupils = [...classReportCards].sort((a, b) => `${a.student?.lastName} ${a.student?.firstName}`.localeCompare(`${b.student?.lastName} ${b.student?.firstName}`, 'fr'));
+    const cards: any[] = new Array(pupils.length);
+    let done = 0, next = 0;
+    // A few at a time: a class of 40 is ready in seconds without loading the server.
+    const worker = async () => {
+      while (next < pupils.length) {
+        const index = next++;
+        cards[index] = await gradesApi.getReportCardDetails({ studentId: pupils[index].studentId, ...where, term: selectedTerm });
+        setBulkProgress(t('{0} / {1} bulletins', [++done, pupils.length]));
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, pupils.length) }, worker));
+    return cards;
+  };
+  const handleBulk = async (action: 'print' | 'pdf') => {
+    if (bulkBusy || !classReportCards.length) return;
+    setBulkBusy(action); setBulkProgress('');
+    try {
+      if (action === 'print') await printReportCards(loadClassCards);
+      else await downloadReportCardsPdf(await loadClassCards(), `Bulletins ${classDetails?.name || ''} ${selectedTerm}`);
+    } catch (err: any) {
+      alert(t('Téléchargement impossible : {0}', [err?.response?.data?.message || err?.message || '']));
+    } finally { setBulkBusy(''); setBulkProgress(''); }
   };
 
   const handleViewBulletin = async (studentId: string) => {
@@ -449,7 +478,7 @@ export const GradesPage: React.FC = () => {
 
       {activeTab === 'report_cards' && !onlySubject && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between">
+          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-bold text-sm text-slate-800">
                 {t("Class report cards:")}{classDetails?.name} ({selectedTerm})
@@ -457,6 +486,24 @@ export const GradesPage: React.FC = () => {
               <p className="text-[11px] text-slate-500">
                 {t("Le bulletin se calcule sur les compositions : total des points / total des barèmes, moyenne sur 10.")}</p>
             </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+            {bulkProgress && <span className="text-[11px] text-slate-500">{bulkProgress}</span>}
+            <button
+              onClick={() => void handleBulk('print')}
+              disabled={!!bulkBusy || !classReportCards.length}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-md transition disabled:opacity-50"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>{bulkBusy === 'print' ? t('Préparation…') : t('Imprimer tous les bulletins')}</span>
+            </button>
+            <button
+              onClick={() => void handleBulk('pdf')}
+              disabled={!!bulkBusy || !classReportCards.length}
+              className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 rounded-xl text-xs font-bold transition disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{bulkBusy === 'pdf' ? t('Préparation…') : t('Tous les bulletins en PDF')}</span>
+            </button>
             <button
               onClick={handleGenerateClassBulletins}
               className="inline-flex items-center space-x-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md transition"
@@ -464,6 +511,7 @@ export const GradesPage: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t("Generate / Recalculate Report Cards")}</span>
             </button>
+            </div>
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
@@ -566,8 +614,8 @@ export const GradesPage: React.FC = () => {
                   <thead className="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold uppercase text-[11px]">
                     <tr>
                       <th className="px-4 py-2.5 text-start">{L(t("Subjects Taught"), 'المادة')}</th>
-                      <th className="px-3 py-2.5 text-center">{L(t("Barème"), 'الدرجة الكاملة')}</th>
                       <th className="px-3 py-2.5 text-center">{L(t("Note"), 'الدرجة المحصلة')}</th>
+                      <th className="px-3 py-2.5 text-center">{L(t("Barème"), 'الدرجة الكاملة')}</th>
                       <th className="px-4 py-2.5 text-start">{L(t("Appréciation"), 'التقدير')}</th>
                     </tr>
                   </thead>
@@ -575,8 +623,8 @@ export const GradesPage: React.FC = () => {
                     {selectedReportCard.subjectBreakdown?.map((sub: any, i: number) => (
                       <tr key={i} className="hover:bg-slate-50">
                         <td dir="auto" className="px-4 py-2.5 text-start font-semibold text-slate-800">{sub.subjectName}</td>
-                        <td dir="ltr" className="px-3 py-2.5 text-center font-mono">{sub.maxScore}{sub.coefficient !== 1 ? ` × ${sub.coefficient}` : ''}</td>
                         <td className="px-3 py-2.5 text-center font-bold text-emerald-700">{sub.score}</td>
+                        <td dir="ltr" className="px-3 py-2.5 text-center font-mono">{sub.maxScore}{sub.coefficient !== 1 ? ` × ${sub.coefficient}` : ''}</td>
                         <td className="px-4 py-2.5 text-slate-600 italic text-[11px]">{sub.remarks || (isArabicCard ? arabicAppreciation(sub.appreciation) : sub.appreciation)}</td>
                       </tr>
                     ))}
@@ -585,8 +633,8 @@ export const GradesPage: React.FC = () => {
                   <tfoot className="bg-slate-100 font-bold text-slate-800 border-t border-slate-200">
                     <tr>
                       <td className="px-4 py-2.5 uppercase">{L(t("OVERALL TOTAL"), 'المجموع العام')}</td>
-                      <td className="px-3 py-2.5 text-center">{selectedReportCard.totalMaxScore}</td>
                       <td className="px-3 py-2.5 text-center font-mono">{selectedReportCard.totalScore}</td>
+                      <td className="px-3 py-2.5 text-center">{selectedReportCard.totalMaxScore}</td>
                       <td className="px-4 py-2.5 text-emerald-700 font-semibold">
                         <span className="text-sm text-emerald-800 font-black">{isArabicCard ? <>المعدل : <span dir="ltr">{selectedReportCard.overallAverage} / 10</span></> : t("Moyenne : {0} / 10", [selectedReportCard.overallAverage])}</span> · {isArabicCard ? arabicAppreciation(selectedReportCard.appreciation) : selectedReportCard.appreciation}
                       </td>

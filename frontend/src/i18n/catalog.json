@@ -13233,5 +13233,30 @@
     "fr": "Règlement enregistré",
     "en": "Settlement recorded",
     "ar": "تم تسجيل التسوية"
+  },
+  "Imprimer tous les bulletins": {
+    "fr": "Imprimer tous les bulletins",
+    "en": "Print all report cards",
+    "ar": "طباعة كل الكشوف"
+  },
+  "Tous les bulletins en PDF": {
+    "fr": "Tous les bulletins en PDF",
+    "en": "All report cards as PDF",
+    "ar": "كل الكشوف بصيغة PDF"
+  },
+  "Préparation des bulletins…": {
+    "fr": "Préparation des bulletins…",
+    "en": "Preparing the report cards…",
+    "ar": "جارٍ تحضير الكشوف…"
+  },
+  "{0} / {1} bulletins": {
+    "fr": "{0} / {1} bulletins",
+    "en": "{0} / {1} report cards",
+    "ar": "{0} / {1} كشوف"
+  },
+  "Bulletins de la classe": {
+    "fr": "Bulletins de la classe",
+    "en": "Class report cards",
+    "ar": "كشوف القسم"
   }
 }
