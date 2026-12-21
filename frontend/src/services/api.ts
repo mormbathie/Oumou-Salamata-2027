@@ -118,6 +118,8 @@ export const dashboardApi = {
 
 export const studentsApi = {
   quote: (data: any) => api.post('/students/fee-quote', data).then(r=>r.data),
+  lateRegistrations: () => api.get('/students/late-registrations').then(r => r.data),
+  fixLateRegistrations: (data: { items: { studentId: string; date: string }[]; reason: string; preview?: boolean }) => api.post('/students/late-registrations', data).then(r => r.data),
   setEnrollmentDate: (id: string, data: { date: string; reason: string }) => api.put(`/students/${id}/enrollment-date`, data).then(r => r.data),
   changeClass: (id: string, data: { classroomId: string; fromMonth: string; preview?: boolean; adjustRegistration?: boolean }) => api.post(`/students/${id}/change-class`, data).then(r => r.data),
   getAll: (params?: { classId?: string; search?: string; status?: string; fullDay?: string }) =>

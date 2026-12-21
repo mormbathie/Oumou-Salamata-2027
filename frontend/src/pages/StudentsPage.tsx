@@ -2,6 +2,7 @@ import {useFeeSettings} from '../fees/FeeProvider';
 import { StudentPaymentStatus } from '../components/StudentPaymentStatus';
 import { RegistrationFees } from '../components/RegistrationFees';
 import { StudentBillingTools } from '../components/StudentBillingTools';
+import { LateRegistrationsModal } from '../components/LateRegistrationsModal';
 import { SchoolOptions } from '../components/SchoolOptions';
 import { programFor, ageWarning, effectiveFees, money, supportsFullDay } from '../config/school';
 import { printStudentInformation } from '../utils/schoolDocuments';
@@ -10,7 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
-  AlertTriangle, CheckCircle2, Download, Eye, FilePlus2, FileText, Pencil, Phone,
+  AlertTriangle, CalendarClock, CheckCircle2, Download, Eye, FilePlus2, FileText, Pencil, Phone,
   Search, ShieldCheck, Trash2, UserPlus, Users, X, Save, QrCode,
 } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
@@ -68,6 +69,7 @@ export const StudentsPage: React.FC = () => {
   useEffect(() => { setPage(1); }, [search, selectedClass, fullDayFilter, pageSize]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<any>(null);
+  const [showLate, setShowLate] = useState(false);
   const attendanceSummary = selectedStudent?.attendanceSummary || { total: 0, present: 0, absent: 0, late: 0, excused: 0 };
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [detailsTab, setDetailsTab] = useState<'overview' | 'documents'>('overview');
@@ -85,7 +87,7 @@ export const StudentsPage: React.FC = () => {
     placeOfBirth: '', bloodGroup: '', address: '', classroomId: '',
     parentChoice: 'new', parentId: '', parentFirstName: '', parentLastName: '',
     parentPhone: '', parentEmail: '', parentAddress: '', parentProfession: '',
-    parentRelation: 'Father', generateInvoice: true,
+    parentRelation: 'Father', generateInvoice: true, presentSince: '',
     supplies: false, fullDay: false, transportZone: null as number|null, karate:false, eveningClasses:false, emergencyContactName:'', emergencyContactPhone:'', healthNotes:'', schoolItemsProvided:'',
   });
 
@@ -233,7 +235,7 @@ export const StudentsPage: React.FC = () => {
         gender: formData.gender, dateOfBirth: formData.dateOfBirth,
         placeOfBirth: formData.placeOfBirth, bloodGroup: formData.bloodGroup,
         address: formData.address, classroomId: formData.classroomId,
-        generateInvoice: formData.generateInvoice,
+        generateInvoice: formData.generateInvoice, ...(manager && formData.presentSince ? { presentSince: formData.presentSince } : {}),
         supplies: formData.supplies, fullDay: formData.fullDay, transportZone: formData.transportZone, karate: formData.karate, eveningClasses: formData.eveningClasses, emergencyContactName: formData.emergencyContactName, emergencyContactPhone: formData.emergencyContactPhone, healthNotes: formData.healthNotes, schoolItemsProvided: formData.schoolItemsProvided,
       };
       if (formData.parentChoice === 'existing' && formData.parentId) {
@@ -266,7 +268,7 @@ export const StudentsPage: React.FC = () => {
       }
       setShowAddModal(false);
       setNewGuardians([]);
-      setFormData((previous) => ({ ...previous, firstName: '', lastName: '', parentFirstName: '', parentLastName: '', parentPhone: '', parentEmail: '', parentAddress: '', parentProfession: '', supplies: false, fullDay: false, transportZone: null, karate: false, eveningClasses: false, emergencyContactName: '', emergencyContactPhone: '', healthNotes: '', schoolItemsProvided: '', placeOfBirth: '', address: '', bloodGroup: '' }));
+      setFormData((previous) => ({ ...previous, firstName: '', lastName: '', parentFirstName: '', parentLastName: '', parentPhone: '', parentEmail: '', parentAddress: '', parentProfession: '', supplies: false, fullDay: false, transportZone: null, karate: false, eveningClasses: false, emergencyContactName: '', emergencyContactPhone: '', healthNotes: '', schoolItemsProvided: '', placeOfBirth: '', address: '', bloodGroup: '', presentSince: '' }));
       await loadData();
       await handleOpenDetails(created.id, manager ? 'documents' : 'overview');
     } catch (error: any) {
@@ -373,6 +375,7 @@ export const StudentsPage: React.FC = () => {
           <h2 className="text-xl font-bold text-slate-800">{t("Enrollment & Student Records")}</h2>
           <p className="text-xs text-slate-500">{t("Individual records and documents")}</p>
         </div>
+        {manager && <button onClick={() => setShowLate(true)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"><CalendarClock className="h-4 w-4" /><span>{t('Saisis en retard')}</span></button>}
         {canRegister && <button onClick={() => setShowAddModal(true)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white shadow-md hover:bg-emerald-700"><UserPlus className="h-4 w-4" /><span>{t("New enrollment")}</span></button>}
       </div>
 
@@ -443,6 +446,7 @@ export const StudentsPage: React.FC = () => {
         </div>
       </nav>}
 
+      {showLate && manager && <LateRegistrationsModal canManage={manager} onClose={() => setShowLate(false)} onDone={() => void loadData()} />}
       {showAddModal && canRegister && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-2 backdrop-blur-sm sm:p-4">
           <div className="max-h-[94dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
@@ -475,6 +479,7 @@ export const StudentsPage: React.FC = () => {
               </div>}</section>
               <GuardiansEditor value={newGuardians} onChange={setNewGuardians} inputClass={inputClass} />
 
+              {manager && <label className="block border-t border-slate-100 pt-4 text-xs font-medium text-slate-700">{t('Présent à l’école depuis (élève saisi en retard)')}<input type="date" value={formData.presentSince} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setFormData({ ...formData, presentSince: e.target.value })} className={inputClass} /><span className="mt-1 block font-normal text-slate-500">{t('À remplir seulement si l’élève vient déjà depuis un mois passé : ses mensualités depuis cette date sont créées tout de suite.')}</span></label>}
               <label className="flex items-start gap-2 border-t border-slate-100 pt-4 text-xs text-slate-700"><input type="checkbox" checked={formData.generateInvoice} onChange={(e) => setFormData({ ...formData, generateInvoice: e.target.checked })} className="mt-0.5 rounded text-emerald-600" />{t("Automatically create the enrollment fee invoice")}</label>
               <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end"><button type="button" onClick={() => setShowAddModal(false)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-600">{t("Cancel")}</button><button type="submit" disabled={!classes.length} className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50">{t("Confirm enrollment")}</button></div>
             </form>

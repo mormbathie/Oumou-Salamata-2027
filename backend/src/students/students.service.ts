@@ -7,6 +7,9 @@ import { DocumentsService } from '../documents/documents.service';
 import { placeInGroup } from '../classes/class-groups.service';
 import { TuitionBillingService } from '../finances/tuition-billing.service';
 import { monthLabel, validMonth } from '../finances/invoice-reporting';
+
+/** Thrown to undo a preview's transaction. */
+class PreviewRollback extends Error {}
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, Gender, StudentStatus, InvoiceType, InvoiceStatus } from '@prisma/client';
 import { ActingUser, actorStamp } from '../audit/actor';
@@ -259,7 +262,17 @@ export class StudentsService {
     duplicateOverrideReason?: string;
     /** Import of pupils already at school: the day they were registered this year (default: now). */
     enrollmentDate?: string;
+    /** A pupil already at school and typed in late (direction only): the day they really came, billed from then. */
+    presentSince?: string;
   }, actor: ActingUser) {
+    const presentSince = data.presentSince ? String(data.presentSince) : '';
+    if (presentSince) {
+      if (!actor?.roles?.some(role => role === 'ADMIN' || role === 'DIRECTEUR')) throw new ForbiddenException('Seuls l’administrateur et le directeur indiquent une date d’entrée passée.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(presentSince) || new Date(`${presentSince}T00:00:00Z`) > new Date()) throw new BadRequestException('Date « présent depuis » invalide ou dans le futur.');
+      if (!data.classroomId) throw new BadRequestException('Choisissez la classe de l’élève pour indiquer sa date d’entrée.');
+      const room = await this.prisma.classroom.findUnique({ where: { id: data.classroomId }, include: { academicYear: true } });
+      if (room && (new Date(`${presentSince}T00:00:00Z`) < new Date(room.academicYear.startDate.toISOString().slice(0, 10) + 'T00:00:00Z'))) throw new BadRequestException(`La date « présent depuis » doit être dans l’année scolaire ${room.academicYear.name}.`);
+    }
     const author = actorStamp(actor);
     const options = schoolOptions(data as any);
     const selectedClass = data.classroomId ? await this.prisma.classroom.findUnique({ where: { id: data.classroomId }, }) : null;
@@ -383,6 +396,9 @@ export class StudentsService {
     } });
     return student.id;
     });
+
+    // Typed in late: the months since the pupil really came are billed now, as the monthly run would have.
+    if (presentSince) await this.fixLateRegistrations({ items: [{ studentId, date: presentSince }], reason: `Présent depuis le ${presentSince.split('-').reverse().join('/')}, saisi le ${new Date().toISOString().slice(0, 10).split('-').reverse().join('/')}` }, actor);
 
     return this.findOne(studentId, { roles: ['ADMIN', 'DIRECTEUR'] });
   }
@@ -608,26 +624,88 @@ export class StudentsService {
    * present since November but recorded on 14 December). The monthly billing bills from that month on: the months it
    * opens are then offered by « Mensualités manquantes ». Each correction is kept in the audit log.
    */
-  async setEnrollmentDate(id: string, data: { date?: string; reason?: string }, actor: ActingUser) {
-    const author = actorStamp(actor);
-    const text = String(data?.date || '');
-    const reason = String(data?.reason || '').trim();
+  /** Moves the pupil's start date this year back to `text` (YYYY-MM-DD), inside the transaction, with an audit entry. */
+  private async moveStart(tx: Prisma.TransactionClient, id: string, text: string, reason: string, author: { id: string; name: string; role: string }) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || !Number.isFinite(new Date(`${text}T00:00:00Z`).getTime())) throw new BadRequestException('Date d’entrée invalide (AAAA-MM-JJ).');
     if (reason.length < 5 || reason.length > 500) throw new BadRequestException('Indiquez le motif de la correction (5 caractères au moins).');
     const date = new Date(`${text}T00:00:00Z`);
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id = ${id} FOR UPDATE`);
+    const enrollment = await tx.enrollment.findFirst({ where: { studentId: id, status: 'REGISTERED', academicYear: { isCurrent: true } }, include: { academicYear: true, classroom: { select: { name: true } }, student: { select: { firstName: true, lastName: true, matricule: true, departure: true } } } });
+    if (!enrollment) throw new BadRequestException('L’élève n’est inscrit dans aucune classe cette année.');
+    const who = `${enrollment.student.firstName} ${enrollment.student.lastName}`;
+    if (enrollment.student.departure) throw new BadRequestException(`${who} a quitté l’établissement.`);
+    if (date < new Date(enrollment.academicYear.startDate.toISOString().slice(0, 10) + 'T00:00:00Z') || date > enrollment.academicYear.endDate) throw new BadRequestException(`La date doit être dans l’année scolaire ${enrollment.academicYear.name}.`);
+    if (date > new Date()) throw new BadRequestException('La date d’entrée ne peut pas être dans le futur.');
+    const previous = enrollment.enrollmentDate;
+    await tx.enrollment.update({ where: { id: enrollment.id }, data: { enrollmentDate: date } });
+    await tx.businessAudit.create({ data: { action: 'STUDENT_ENROLLMENT_DATE_CHANGED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
+      details: JSON.stringify({ student: who, matricule: enrollment.student.matricule, previous: previous.toISOString().slice(0, 10), date: text }) } });
+    return { previous, student: { id, name: who, matricule: enrollment.student.matricule, classroom: enrollment.classroom.name } };
+  }
+
+  /**
+   * The day the pupil really started this school year, when it was typed into the application later (e.g. a pupil
+   * present since November but recorded on 14 December). The monthly billing bills from that month on: the months it
+   * opens are then offered by « Mensualités manquantes ». Each correction is kept in the audit log.
+   */
+  async setEnrollmentDate(id: string, data: { date?: string; reason?: string }, actor: ActingUser) {
+    const author = actorStamp(actor);
     return this.prisma.$transaction(async tx => {
-      await tx.$queryRaw(Prisma.sql`SELECT id FROM "Student" WHERE id = ${id} FOR UPDATE`);
-      const enrollment = await tx.enrollment.findFirst({ where: { studentId: id, status: 'REGISTERED', academicYear: { isCurrent: true } }, include: { academicYear: true, student: { select: { firstName: true, lastName: true, matricule: true, departure: true } } } });
-      if (!enrollment) throw new BadRequestException('L’élève n’est inscrit dans aucune classe cette année.');
-      if (enrollment.student.departure) throw new BadRequestException('Cet élève a quitté l’établissement.');
-      if (date < new Date(enrollment.academicYear.startDate.toISOString().slice(0, 10) + 'T00:00:00Z') || date > enrollment.academicYear.endDate) throw new BadRequestException(`La date doit être dans l’année scolaire ${enrollment.academicYear.name}.`);
-      if (date > new Date()) throw new BadRequestException('La date d’entrée ne peut pas être dans le futur.');
-      const previous = enrollment.enrollmentDate;
-      await tx.enrollment.update({ where: { id: enrollment.id }, data: { enrollmentDate: date } });
-      await tx.businessAudit.create({ data: { action: 'STUDENT_ENROLLMENT_DATE_CHANGED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role, reason,
-        details: JSON.stringify({ student: `${enrollment.student.firstName} ${enrollment.student.lastName}`, matricule: enrollment.student.matricule, previous: previous.toISOString().slice(0, 10), date: text }) } });
-      return { enrollmentDate: date, previous };
+      const moved = await this.moveStart(tx, id, String(data?.date || ''), String(data?.reason || '').trim(), author);
+      return { enrollmentDate: new Date(`${String(data.date)}T00:00:00Z`), previous: moved.previous };
     });
+  }
+
+  /** Pupils of this year whose recorded start is after the first month of the year: candidates for a late entry. */
+  async lateRegistrations() {
+    const year = await this.prisma.academicYear.findFirst({ where: { isCurrent: true } });
+    if (!year) return { academicYear: null, rows: [] };
+    const firstMonth = new Date(Date.UTC(year.startDate.getUTCFullYear(), year.startDate.getUTCMonth() + 1, 1));
+    const enrollments = await this.prisma.enrollment.findMany({
+      where: { academicYearId: year.id, status: 'REGISTERED', enrollmentDate: { gte: firstMonth }, student: { status: 'ACTIVE', departure: { is: null } } },
+      include: { classroom: { select: { name: true } }, student: { select: { id: true, matricule: true, firstName: true, lastName: true, createdAt: true,
+        invoices: { where: { academicYearId: year.id, type: InvoiceType.TUITION, cancelledAt: null }, select: { billingMonth: true, status: true }, orderBy: { billingMonth: 'asc' } } } } },
+      orderBy: [{ enrollmentDate: 'desc' }, { student: { lastName: 'asc' } }],
+    });
+    return { academicYear: { name: year.name, startDate: year.startDate }, rows: enrollments.map(e => ({
+      studentId: e.studentId, matricule: e.student.matricule, name: `${e.student.firstName} ${e.student.lastName}`, classroom: e.classroom.name,
+      enrollmentDate: e.enrollmentDate, createdAt: e.student.createdAt, months: e.student.invoices.map(i => ({ month: i.billingMonth, status: i.status })),
+    })) };
+  }
+
+  /**
+   * Pupils typed in late: each one's start date goes back to the day given, and every month the monthly billing would have
+   * billed since then (up to this month) is created at once, exactly as the automatic run would have. With `preview`,
+   * the same work is done and rolled back: the months and amounts are shown, nothing is kept.
+   */
+  async fixLateRegistrations(data: { items?: { studentId?: string; date?: string }[]; reason?: string; preview?: boolean }, actor: ActingUser) {
+    if (!actor?.roles?.some(role => role === 'ADMIN' || role === 'DIRECTEUR')) throw new ForbiddenException('Réservé à l’administrateur et au directeur.');
+    const author = actorStamp(actor);
+    const items = Array.isArray(data?.items) ? data.items : [];
+    const reason = String(data?.reason || '').trim();
+    if (!items.length || items.length > 100 || items.some(i => typeof i?.studentId !== 'string' || !i.studentId) || new Set(items.map(i => i.studentId)).size !== items.length) throw new BadRequestException('Choisissez les élèves (100 au plus).');
+    const thisMonth = new Date().toISOString().slice(0, 7);
+    const billing = new TuitionBillingService(this.prisma);
+    const work = async (tx: Prisma.TransactionClient) => {
+      const rows: any[] = [];
+      for (const item of [...items].sort((a, b) => a.studentId!.localeCompare(b.studentId!))) {
+        const moved = await this.moveStart(tx, item.studentId!, String(item.date || ''), reason, author);
+        if (new Date(`${item.date}T00:00:00Z`) >= moved.previous) throw new BadRequestException(`${moved.student.name} : la date doit être avant celle enregistrée (${moved.previous.toISOString().slice(0, 10).split('-').reverse().join('/')}).`);
+        const plan = await billing.studentYearPlan(tx, item.studentId!, '2000-01');
+        const lines = plan.create.filter(line => line.month <= thisMonth);
+        if (!data.preview) for (const line of lines) await billing.createMonthInvoice(tx, plan, item.studentId!, line, author);
+        const blocked = plan.blocked.filter(line => line.month <= thisMonth);
+        rows.push({ ...moved.student, previous: moved.previous, date: item.date, months: lines.map(line => ({ month: line.month, label: line.label, amount: line.amount, discountAmount: line.discountAmount })), blocked: blocked.map(line => ({ month: line.month, label: line.label, reason: line.reason })), total: lines.reduce((sum, line) => sum + line.amount, 0) });
+      }
+      const summary = { rows, createdCount: rows.reduce((n, row) => n + row.months.length, 0), total: rows.reduce((n, row) => n + row.total, 0) };
+      if (!data.preview) await tx.businessAudit.create({ data: { action: 'LATE_REGISTRATIONS_FIXED', entityId: 'late-registrations', actorId: author.id, actorName: author.name, actorRole: author.role, reason,
+        details: JSON.stringify(rows.map(row => ({ matricule: row.matricule, date: row.date, months: row.months.map((m: any) => m.month) }))) } });
+      return summary;
+    };
+    if (!data.preview) { const done = await this.prisma.$transaction(work, { timeout: 60000 }); return { ...done, message: `${done.rows.length} élève(s) corrigé(s), ${done.createdCount} mensualité(s) créée(s).` }; }
+    let result: any;
+    await this.prisma.$transaction(async tx => { result = await work(tx); throw new PreviewRollback(); }, { timeout: 60000 }).catch(error => { if (!(error instanceof PreviewRollback)) throw error; });
+    return result;
   }
 
   async enroll(data: { studentId: string; classroomId: string; academicYearId: string }, actor: ActingUser) {

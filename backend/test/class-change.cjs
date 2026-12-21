@@ -78,6 +78,27 @@ const{StudentsService}=require('../dist/src/students/students.service');const{Tu
    assert.deepEqual((await billing.missingTuition(late.id)).create.map(r=>r.month).slice(0,2),[month(1),month(2)]);
    assert.equal(await db.businessAudit.count({where:{action:'STUDENT_ENROLLMENT_DATE_CHANGED',entityId:late.id}}),1);
   }finally{await db.student.delete({where:{id:late.id}});}
+  // Several pupils typed in late, fixed together: the preview keeps nothing, the confirmation bills the months since.
+  const lates=[];
+  try{
+   for(const n of [1,2]){const st=await db.student.create({data:{matricule:`QA-BATCH${n}-${tag}`,firstName:'Late'+n,lastName:tag,gender:'MALE',dateOfBirth:new Date('2014-01-01')}});lates.push(st);
+    await db.enrollment.create({data:{studentId:st.id,classroomId:quran.id,academicYearId:year.id,enrollmentDate:new Date(`${thisMonth}-01T12:00:00Z`)}});}
+   assert.ok((await students.lateRegistrations()).rows.some(r=>r.studentId===lates[0].id));
+   const items=lates.map(st=>({studentId:st.id,date:`${month(1)}-01`}));
+   await assert.rejects(students.fixLateRegistrations({items,reason:'présents avant',preview:true},accountant),/administrateur/);
+   const pv=await students.fixLateRegistrations({items,reason:'présents avant',preview:true},admin);
+   assert.equal(pv.rows.length,2);assert.deepEqual(pv.rows[0].months.map(m=>m.month).slice(0,2),[month(1),month(2)]);
+   assert.equal(await db.invoice.count({where:{studentId:{in:lates.map(x=>x.id)}}}),0,'a preview keeps nothing');
+   assert.equal((await db.enrollment.findFirst({where:{studentId:lates[0].id}})).enrollmentDate.toISOString().slice(0,7),thisMonth);
+   const fixed=await students.fixLateRegistrations({items,reason:'présents avant'},admin);
+   assert.equal(fixed.createdCount,pv.createdCount);
+   assert.deepEqual((await db.invoice.findMany({where:{studentId:lates[0].id,type:'TUITION'},orderBy:{billingMonth:'asc'}})).map(i=>i.billingMonth),pv.rows.find(r=>r.id===lates[0].id).months.map(m=>m.month));
+   await assert.rejects(students.fixLateRegistrations({items,reason:'présents avant'},admin),/avant celle enregistrée/,'not twice');
+   // At registration: "present since" bills the months since at once.
+   const created=await students.create({firstName:'Nouveau',lastName:tag,gender:'MALE',dateOfBirth:'2014-01-01',classroomId:quran.id,generateInvoice:false,presentSince:`${month(2)}-05`},admin);
+   lates.push({id:created.id});
+   assert.deepEqual((await db.invoice.findMany({where:{studentId:created.id,type:'TUITION'},orderBy:{billingMonth:'asc'}})).map(i=>i.billingMonth)[0],month(2));
+  }finally{for(const st of lates)await db.student.delete({where:{id:st.id}}).catch(()=>{});}
   console.log('PASS: class change — unpaid monthly fees from the chosen month follow the new class, paid and earlier months kept; missing months generated once, never ahead');
  }finally{
   if(year)await db.academicYear.delete({where:{id:year.id}});

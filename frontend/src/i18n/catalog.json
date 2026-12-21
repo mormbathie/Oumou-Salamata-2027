@@ -13128,5 +13128,85 @@
     "fr": "reste à encaisser",
     "en": "left to collect",
     "ar": "المتبقي للتحصيل"
+  },
+  "Élèves saisis en retard": {
+    "fr": "Élèves saisis en retard",
+    "en": "Pupils recorded late",
+    "ar": "تلاميذ سُجّلوا متأخرين"
+  },
+  "Un élève présent avant sa saisie dans l’application n’a pas les mensualités des mois d’avant. Cochez-le, indiquez depuis quand il est là : sa date d’entrée est corrigée et ses mensualités manquantes sont créées, comme la génération automatique l’aurait fait.": {
+    "fr": "Un élève présent avant sa saisie dans l’application n’a pas les mensualités des mois d’avant. Cochez-le, indiquez depuis quand il est là : sa date d’entrée est corrigée et ses mensualités manquantes sont créées, comme la génération automatique l’aurait fait.",
+    "en": "A pupil present before being recorded in the application lacks the earlier monthly fees. Tick them and give the day they came: their start date is corrected and their missing monthly fees are created, as the automatic run would have.",
+    "ar": "التلميذ الحاضر قبل تسجيله في التطبيق تنقصه أقساط الأشهر السابقة. حدّده وأدخل تاريخ قدومه: يُصحَّح تاريخ التحاقه وتُنشأ أقساطه الناقصة كما كانت ستفعل الفوترة التلقائية."
+  },
+  "Présent à l’école depuis le": {
+    "fr": "Présent à l’école depuis le",
+    "en": "At school since",
+    "ar": "حاضر في المدرسة منذ"
+  },
+  "Aucun élève enregistré après cette date.": {
+    "fr": "Aucun élève enregistré après cette date.",
+    "en": "No pupil recorded after this date.",
+    "ar": "لا يوجد تلميذ مسجل بعد هذا التاريخ."
+  },
+  "Tout cocher": {
+    "fr": "Tout cocher",
+    "en": "Tick all",
+    "ar": "تحديد الكل"
+  },
+  "Entrée enregistrée le": {
+    "fr": "Entrée enregistrée le",
+    "en": "Start recorded on",
+    "ar": "تاريخ الالتحاق المسجل"
+  },
+  "aucune": {
+    "fr": "aucune",
+    "en": "none",
+    "ar": "لا شيء"
+  },
+  "Aperçu : {0} mensualité(s) à créer, {1}": {
+    "fr": "Aperçu : {0} mensualité(s) à créer, {1}",
+    "en": "Preview: {0} monthly fee(s) to create, {1}",
+    "ar": "معاينة: {0} قسط(أقساط) للإنشاء، {1}"
+  },
+  "entrée": {
+    "fr": "entrée",
+    "en": "start",
+    "ar": "الالتحاق"
+  },
+  "rien à créer": {
+    "fr": "rien à créer",
+    "en": "nothing to create",
+    "ar": "لا شيء للإنشاء"
+  },
+  "À vérifier": {
+    "fr": "À vérifier",
+    "en": "To check",
+    "ar": "للتحقق"
+  },
+  "Corriger et créer les mensualités": {
+    "fr": "Corriger et créer les mensualités",
+    "en": "Correct and create the monthly fees",
+    "ar": "التصحيح وإنشاء الأقساط"
+  },
+  "Correction impossible.": {
+    "fr": "Correction impossible.",
+    "en": "Correction failed.",
+    "ar": "تعذّر التصحيح."
+  },
+  "Saisis en retard": {
+    "fr": "Saisis en retard",
+    "en": "Recorded late",
+    "ar": "سُجّلوا متأخرين"
+  },
+  "Présent à l’école depuis (élève saisi en retard)": {
+    "fr": "Présent à l’école depuis (élève saisi en retard)",
+    "en": "At school since (pupil recorded late)",
+    "ar": "حاضر في المدرسة منذ (تلميذ سُجّل متأخرًا)"
+  },
+  "À remplir seulement si l’élève vient déjà depuis un mois passé : ses mensualités depuis cette date sont créées tout de suite.": {
+    "fr": "À remplir seulement si l’élève vient déjà depuis un mois passé : ses mensualités depuis cette date sont créées tout de suite.",
+    "en": "Fill in only if the pupil has been coming since a past month: their monthly fees since that date are created at once.",
+    "ar": "يُملأ فقط إذا كان التلميذ يحضر منذ شهر سابق: تُنشأ أقساطه منذ ذلك التاريخ فورًا."
   }
 }

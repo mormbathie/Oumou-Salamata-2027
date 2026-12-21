@@ -34,6 +34,16 @@ export class StudentsController {
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
   async quote(@Body() body: any) { return this.studentsService.quote(body); }
 
+  @Get('late-registrations')
+  @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE')
+  @ApiOperation({ summary: 'Élèves enregistrés après le début de l’année (candidats à une saisie en retard)' })
+  async lateRegistrations() { return this.studentsService.lateRegistrations(); }
+
+  @Post('late-registrations')
+  @Roles('ADMIN', 'DIRECTEUR')
+  @ApiOperation({ summary: 'Élèves saisis en retard : date d’entrée réelle et mensualités des mois écoulés (aperçu possible)' })
+  async fixLateRegistrations(@Body() body: any, @CurrentUser() actor: any) { return this.studentsService.fixLateRegistrations(body, actor); }
+
   @Get(':id/photo')
   @Roles('ADMIN', 'DIRECTEUR', 'COMPTABLE', 'ENSEIGNANT', 'PARENT', 'CONTROLEUR_PRESENCE')
   @ApiOperation({ summary: 'Afficher la photo d’identité de l’élève autorisé' })
