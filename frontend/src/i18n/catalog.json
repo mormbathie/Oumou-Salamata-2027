@@ -13213,5 +13213,25 @@
     "fr": "Classes de français",
     "en": "French classes",
     "ar": "أقسام الفرنسية"
+  },
+  "Reçu groupé (PDF)": {
+    "fr": "Reçu groupé (PDF)",
+    "en": "Grouped receipt (PDF)",
+    "ar": "إيصال مجمع (PDF)"
+  },
+  "Ce paiement fait partie d’un règlement groupé :": {
+    "fr": "Ce paiement fait partie d’un règlement groupé :",
+    "en": "This payment is part of a grouped settlement:",
+    "ar": "هذه الدفعة جزء من تسوية مجمعة:"
+  },
+  "Un seul reçu regroupe tous les mois réglés. Vous pourrez le retrouver plus tard depuis le reçu de chaque paiement.": {
+    "fr": "Un seul reçu regroupe tous les mois réglés. Vous pourrez le retrouver plus tard depuis le reçu de chaque paiement.",
+    "en": "One receipt groups every month paid. You can find it later from the receipt of each payment.",
+    "ar": "إيصال واحد يجمع كل الأشهر المدفوعة. يمكنك العثور عليه لاحقًا من إيصال كل دفعة."
+  },
+  "Règlement enregistré": {
+    "fr": "Règlement enregistré",
+    "en": "Settlement recorded",
+    "ar": "تم تسجيل التسوية"
   }
 }

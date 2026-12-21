@@ -41,7 +41,7 @@ export class FinancesService {
       skip: start, take: size + 1,
       orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
       select: {
-        id: true, paymentNumber: true, amount: true, paymentDate: true, paymentMethod: true, reference: true, receivedBy: true, notes: true,
+        id: true, paymentNumber: true, amount: true, paymentDate: true, paymentMethod: true, reference: true, receivedBy: true, notes: true, batchId: true,
         cancelledAt: true, cancellationReason: true, cancelledByName: true,
         refunds: { select: { amount: true } },
         invoice: { select: { invoiceNumber: true, title: true, type: true, student: { select: { id: true, firstName: true, lastName: true, matricule: true } } } },

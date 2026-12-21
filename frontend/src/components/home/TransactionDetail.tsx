@@ -4,6 +4,8 @@ import { ChevronLeft, ReceiptText, Share2, HandCoins, ArrowUpRight, FileCheck2 }
 import { t, locale } from '../../i18n/index';
 import { receiptsApi } from '../../services/api';
 import { registerBackCloser } from '../../live/backButton';
+import { GroupedReceiptButtons } from '../GroupedReceiptButtons';
+import { useAuth } from '../../auth/AuthContext';
 
 export const METHOD_LABELS: Record<string, string> = { CASH: 'Espèces', WAVE: 'Wave', ORANGE_MONEY: 'Orange Money', BANK_TRANSFER: 'Virement bancaire', BANK: 'Virement / banque', CHECK: 'Chèque', OTHER: 'Autre' };
 export const methodLabel = (method?: string) => t(METHOD_LABELS[method || ''] || method || '—');
@@ -19,6 +21,7 @@ export const pupilName = (payment: any) => payment?.invoice?.student ? `${paymen
 /** Full screen detail of one transaction, like a payment app: big amount, actions, then every detail. */
 export const TransactionDetail: React.FC<{ transaction: Transaction; onClose: () => void }> = ({ transaction, onClose }) => {
   const navigate = useNavigate();
+  const { hasRole } = useAuth();
   const [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
   useEffect(() => registerBackCloser('transaction-detail', onClose), [onClose]);
 
@@ -98,6 +101,10 @@ export const TransactionDetail: React.FC<{ transaction: Transaction; onClose: ()
             <span className="text-sm font-semibold text-slate-800">{t('Partager')}</span>
           </button>
         </section>
+        {payment?.batchId && !cancelled && hasRole(['ADMIN', 'DIRECTEUR', 'COMPTABLE']) && <section className="mt-3 rounded-2xl bg-white p-4">
+          <p className="mb-2 text-sm font-semibold text-slate-800">{t('Ce paiement fait partie d’un règlement groupé :')}</p>
+          <GroupedReceiptButtons batchId={payment.batchId} />
+        </section>}
         {message && <p role="status" className="mt-3 rounded-xl bg-white p-3 text-center text-sm text-slate-700">{message}</p>}
         <dl className="mt-4 divide-y divide-slate-100 rounded-2xl bg-white px-5">
           {rows.filter(([, value]) => value !== '' && value != null).map(([label, value]) => (

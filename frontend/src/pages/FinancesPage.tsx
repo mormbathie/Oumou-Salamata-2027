@@ -28,6 +28,7 @@ import { WhatsAppModal, type WhatsAppMessage } from '../components/WhatsAppLinks
 import { useFeatures } from '../auth/FeaturesContext';
 import { translateMessage } from '../i18n/index';
 import { downloadPaymentReceipt, printPaymentReceipt } from '../utils/receipt';
+import { GroupedReceiptButtons } from '../components/GroupedReceiptButtons';
 
 export const FinancesPage: React.FC = () => {
   const [urlParams, setUrlParams] = useSearchParams();
@@ -115,6 +116,8 @@ export const FinancesPage: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [settlementInvoices, setSettlementInvoices] = useState<any[]>([]);
   const [settling, setSettling] = useState(false);
+  // The last grouped settlement, to print or download its receipt straight away.
+  const [settledBatch, setSettledBatch] = useState<{ batchId: string; count: number; total: number } | null>(null);
   const settlementPending = useRef(false);
   const eligibleInvoices = invoices.filter(inv => !inv.cancelledAt && inv.balance > 0);
   const chosenInvoices = eligibleInvoices.filter(inv => selectedIds.includes(inv.id));
@@ -135,7 +138,7 @@ export const FinancesPage: React.FC = () => {
         paymentMethod, reference: paymentRef, notes: paymentNotes,
       });
       setSettlementInvoices([]); setSelectedIds([]);
-      alert(t('Règlement enregistré : {0} factures, {1} FCFA.', [result.count, result.total.toLocaleString(locale())]));
+      setSettledBatch({ batchId: result.batchId, count: result.count, total: result.total });
       await loadFinances();
     } catch (error: any) {
       alert(t('Payment error: {0}', [error.response?.data?.message || error.message]));
@@ -724,6 +727,15 @@ export const FinancesPage: React.FC = () => {
         </div>
       )}
 
+      {settledBatch && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label={t('Règlement enregistré')}>
+        <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-5 shadow-2xl">
+          <p className="font-semibold text-emerald-900">{t('Règlement enregistré : {0} factures, {1} FCFA.', [settledBatch.count, settledBatch.total.toLocaleString(locale())])}</p>
+          <p className="text-sm text-slate-600">{t('Un seul reçu regroupe tous les mois réglés. Vous pourrez le retrouver plus tard depuis le reçu de chaque paiement.')}</p>
+          <GroupedReceiptButtons batchId={settledBatch.batchId} />
+          <div className="flex justify-end"><button type="button" onClick={() => setSettledBatch(null)} className="rounded-lg border px-4 py-2 text-sm">{t('Fermer')}</button></div>
+        </div>
+      </div>}
+
       {/* Modal: Receipt de Paiement Imprimable */}
       {showReceiptModal && currentReceiptPayment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
@@ -801,7 +813,11 @@ export const FinancesPage: React.FC = () => {
             </div>
 
             {/* Actions */}
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-end space-x-3">
+            <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-wrap justify-end gap-2">
+              {currentReceiptPayment.payment?.batchId && !currentReceiptPayment.payment.cancelledAt && <div className="w-full rounded-lg border border-emerald-200 bg-emerald-50 p-2">
+                <p className="mb-1.5 text-[11px] font-semibold text-emerald-900">{t('Ce paiement fait partie d’un règlement groupé :')}</p>
+                <GroupedReceiptButtons batchId={currentReceiptPayment.payment.batchId} />
+              </div>}
               <button
                 type="button"
                 onClick={() => setShowReceiptModal(false)}

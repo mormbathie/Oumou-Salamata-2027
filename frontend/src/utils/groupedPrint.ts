@@ -84,8 +84,8 @@ export function groupedDocumentHtml(doc: GroupedDocument, autoPrint = true, mark
   </style></head><body><main class="sheet">${copy('Exemplaire parent')}<div class="cut">✂ ${escape(t('Découper suivant les pointillés'))}</div>${copy('Exemplaire comptabilité')}</main>${printScript(autoPrint)}</body></html>`;
 }
 
-export function printGroupedDocument(doc: GroupedDocument) {
-  const w = window.open('', '_blank', 'width=900,height=850');
+export function printGroupedDocument(doc: GroupedDocument, opened: Window | null = null) {
+  const w = opened || window.open('', '_blank', 'width=900,height=850');
   if (!w) { window.alert(t('Allow pop-ups to print the receipt.')); return; }
   w.opener = null;
   w.document.open(); w.document.write(groupedDocumentHtml(doc)); w.document.close();
