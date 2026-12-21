@@ -446,6 +446,8 @@ export const attendanceApi = {
   getSheet: (classroomId: string, date?: string) =>
     api.get(`/attendance/sheet/${classroomId}`, { params: { date } }).then((r) => r.data),
   saveSheet: (data: any) => api.post('/attendance/sheet', data).then((r) => r.data),
+  getArabicSheet: (arabicClassId: string, date?: string) => api.get(`/attendance/arabic-sheet/${arabicClassId}`, { params: { date } }).then((r) => r.data),
+  saveArabicSheet: (data: any) => api.post('/attendance/arabic-sheet', data).then((r) => r.data),
   getStats: (params?: any) => api.get('/attendance/stats', { params }).then((r) => r.data),
   getScanRoster: (classroomId: string, date?: string) =>
     api.get(`/attendance/scan/roster/${classroomId}`, { params: { date } }).then((r) => r.data),

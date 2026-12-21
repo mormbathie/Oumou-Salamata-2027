@@ -176,6 +176,10 @@ export class StudentsService {
       late: attendanceGroups.find((group) => group.status === 'LATE')?._count._all || 0,
       excused: attendanceGroups.find((group) => group.status === 'EXCUSED')?._count._all || 0,
     };
+    // The Arabic classes' roll calls appear in the same history, under the Arabic class's name.
+    const arabic = await this.prisma.arabicAttendance.findMany({ where: { studentId: id }, include: { arabicClass: { select: { name: true } } }, orderBy: { date: 'desc' }, take: 30 });
+    if (arabic.length) (student as any).attendances = [...student.attendances, ...arabic.map(({ arabicClass, ...record }) => ({ ...record, classroomId: null, checkInAt: null, classroom: { name: arabicClass.name } }))]
+      .sort((a: any, b: any) => +new Date(b.date) - +new Date(a.date)).slice(0, 30);
     const visible = isTeacher && !seesFamilies(roles) && !ownChild ? withoutFamily(student) : student;
     return { ...visible, attendanceSummary, calculatedFees: student.enrollments[0] ? schoolFees(student, await priceClass(this.prisma,student.enrollments[0].classroom)) : null };
   }

@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { pupilsTaughtBy, taughtBy } from '../auth/role-scope';
+import { arabicPupilsTaughtBy, pupilsTaughtBy, taughtBy } from '../auth/role-scope';
+import { ArabicClassesService } from '../classes/arabic-classes.service';
 import { announce } from '../inbox/inbox-events';
 import { createHash } from 'node:crypto';
 import { AttendanceStatus, Prisma } from '@prisma/client';
@@ -136,19 +137,60 @@ export class AttendanceService {
     return this.getClassAttendanceSheet(data.classroomId, data.date, requester);
   }
 
+  /** Pupils of an Arabic class on its roll call: all of them, or only their own group for the teacher of a group. */
+  private arabicPupils(arabicClassId: string, requester: any): Prisma.StudentWhereInput {
+    const restricted = ArabicClassesService.restricted(requester);
+    return { arabicClassId, status: 'ACTIVE', ...(restricted ? arabicPupilsTaughtBy(requester?.email) : {}) };
+  }
+
+  /** Daily roll call of an Arabic class, apart from the French class's (a pupil may miss one and not the other). */
+  async getArabicSheet(arabicClassId: string, dateStr?: string, requester?: any) {
+    const room = await new ArabicClassesService(this.prisma).assertCanTeach(arabicClassId, requester);
+    const day = this.schoolDay(dateStr);
+    const [students, existing] = await Promise.all([
+      this.prisma.student.findMany({ where: this.arabicPupils(arabicClassId, requester), orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }] }),
+      this.prisma.arabicAttendance.findMany({ where: { arabicClassId, date: day } }),
+    ]);
+    const records = new Map(existing.map(record => [record.studentId, record]));
+    return { arabicClassId, className: room.name, date: day, students: students.map(student => {
+      const record = records.get(student.id);
+      return { studentId: student.id, student, status: record?.status || AttendanceStatus.ABSENT, reason: record?.reason || '', justified: record?.justified || false, remarks: record?.remarks || '', checkInAt: null, recordId: record?.id };
+    }) };
+  }
+
+  async saveArabicSheet(data: { arabicClassId?: string; date?: string; records?: { studentId: string; status: AttendanceStatus; reason?: string; justified?: boolean; remarks?: string }[] }, requester?: any) {
+    if (!data?.arabicClassId || !Array.isArray(data.records)) throw new BadRequestException('La classe et la liste des présences sont obligatoires.');
+    const room = await new ArabicClassesService(this.prisma).assertCanTeach(data.arabicClassId, requester);
+    const allowed = new Set((await this.prisma.student.findMany({ where: this.arabicPupils(data.arabicClassId, requester), select: { id: true } })).map(student => student.id));
+    if (data.records.some(record => !allowed.has(record.studentId))) throw new NotFoundException('La feuille contient un élève qui n’est pas dans cette classe d’arabe.');
+    if (data.records.some(record => !Object.values(AttendanceStatus).includes(record.status))) throw new BadRequestException('Statut de présence invalide.');
+    const day = this.schoolDay(data.date);
+    let author: { id: string; name: string } | null = null;
+    try { author = requester ? actorStamp(requester) : null; } catch { author = null; } // the roll call is kept even without a known author
+    await this.prisma.$transaction(data.records.map(record => {
+      const values = { status: record.status, reason: record.reason || null, justified: record.justified ?? false, remarks: record.remarks || null, recordedById: author?.id || null, recordedByName: author?.name || null };
+      return this.prisma.arabicAttendance.upsert({
+        where: { studentId_arabicClassId_date: { studentId: record.studentId, arabicClassId: data.arabicClassId!, date: day } },
+        update: values, create: { studentId: record.studentId, arabicClassId: data.arabicClassId!, date: day, ...values },
+      });
+    }));
+    void this.announceAbsences(`arabic:${room.id}`, day, data.records.filter(record => record.status === AttendanceStatus.ABSENT || record.status === AttendanceStatus.LATE), requester?.userId, room.name);
+    return this.getArabicSheet(data.arabicClassId, data.date, requester);
+  }
+
   /** Parents learn of an absence or a lateness; the administration gets one summary per class sheet. */
-  private async announceAbsences(classroomId: string, day: Date, records: { studentId: string; status: AttendanceStatus }[], actorId?: string) {
+  private async announceAbsences(classroomId: string, day: Date, records: { studentId: string; status: AttendanceStatus }[], actorId?: string, className?: string) {
     try {
       if (!records.length) return;
       const [classroom, students] = await Promise.all([
-        this.prisma.classroom.findUnique({ where: { id: classroomId }, select: { name: true } }),
+        className ? Promise.resolve({ name: className }) : this.prisma.classroom.findUnique({ where: { id: classroomId }, select: { name: true } }),
         this.prisma.student.findMany({ where: { id: { in: records.map(record => record.studentId) } }, select: { id: true, firstName: true, lastName: true } }),
       ]);
       const names = new Map((students || []).map(student => [student.id, `${student.firstName} ${student.lastName}`.trim()]));
       const iso = day.toISOString().slice(0, 10), date = iso.split('-').reverse().join('/');
       for (const record of records) {
         const late = record.status === AttendanceStatus.LATE;
-        announce({ sourceKey: `attendance:${record.studentId}:${iso}:${record.status}`, category: 'presences', staff: false, actorId,
+        announce({ sourceKey: `attendance:${record.studentId}:${iso}:${record.status}${className ? `:${classroomId}` : ''}`, category: 'presences', staff: false, actorId,
           title: late ? 'Retard' : 'Absence', body: `${names.get(record.studentId) || 'Votre enfant'} ${late ? 'est arrivé(e) en retard' : 'est absent(e)'} le ${date}${classroom?.name ? ` (${classroom.name})` : ''}.`,
           parentLink: '/parent-portal', studentIds: [record.studentId] });
       }

@@ -366,6 +366,7 @@ model Student {
   // Group of the pupil inside their Arabic class (girls / boys…), when the Arabic class is shared by teachers.
   arabicGroupId    String?
   arabicGroup      ArabicClassGroup? @relation(fields: [arabicGroupId], references: [id], onDelete: SetNull)
+  arabicAttendances ArabicAttendance[]
   quranMemorization QuranMemorization[]
   // Boarding: set by the direction, with no effect on the tariffs.
   isBoarder         Boolean @default(false)
@@ -512,6 +513,7 @@ model ArabicClass {
   timetableSlots TimetableSlot[]
 
   @@unique([academicYearId, name])
+  attendances   ArabicAttendance[]
 }
 
 // Group of an Arabic class shared by several teachers (girls with one, boys with another).
@@ -616,6 +618,27 @@ model Attendance {
   createdAt   DateTime         @default(now())
 
   @@unique([studentId, classroomId, date])
+}
+
+/** Roll call of an Arabic class (taken by its teacher, or by the teacher of a group for that group), apart from the French class's. */
+model ArabicAttendance {
+  id             String           @id @default(uuid())
+  studentId      String
+  student        Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  arabicClassId  String
+  arabicClass    ArabicClass      @relation(fields: [arabicClassId], references: [id], onDelete: Cascade)
+  date           DateTime
+  status         AttendanceStatus @default(PRESENT)
+  reason         String?
+  justified      Boolean          @default(false)
+  remarks        String?
+  recordedById   String?
+  recordedByName String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([studentId, arabicClassId, date])
+  @@index([arabicClassId, date])
 }
 
 

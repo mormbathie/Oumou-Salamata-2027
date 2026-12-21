@@ -12,10 +12,13 @@ import {
   Filter,
   Users
 } from 'lucide-react';
-import { attendanceApi, classesApi } from '../services/api';
+import { arabicClassesApi, attendanceApi, classesApi } from '../services/api';
 
 export const AttendancePage: React.FC = () => {
   const [classes, setClasses] = useState<any[]>([]);
+  const [arabicClasses, setArabicClasses] = useState<any[]>([]);
+  // "ar:<id>" is an Arabic class: its own roll call (a teacher of a group calls their group only).
+  const arabicId = (value: string) => value.startsWith('ar:') ? value.slice(3) : '';
   const [selectedClass, setSelectedClass] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>(
     new Date().toISOString().split('T')[0],
@@ -27,9 +30,11 @@ export const AttendancePage: React.FC = () => {
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
-    classesApi.getAll().then((cls) => {
+    void Promise.all([classesApi.getAll().catch(() => []), arabicClassesApi.list().catch(() => [])]).then(([cls, arabic]) => {
       setClasses(cls);
+      setArabicClasses(arabic);
       if (cls.length > 0) setSelectedClass(cls[0].id);
+      else if (arabic.length > 0) setSelectedClass(`ar:${arabic[0].id}`);
     });
   }, []);
 
@@ -38,7 +43,7 @@ export const AttendancePage: React.FC = () => {
     try {
       setLoading(true);
       setSavedSuccess(false);
-      const res = await attendanceApi.getSheet(selectedClass, selectedDate);
+      const res = arabicId(selectedClass) ? await attendanceApi.getArabicSheet(arabicId(selectedClass), selectedDate) : await attendanceApi.getSheet(selectedClass, selectedDate);
       setSheetData(res);
       setRecords(res.students || []);
     } catch (err) {
@@ -77,8 +82,8 @@ export const AttendancePage: React.FC = () => {
   const handleSaveAttendance = async () => {
     try {
       setLoading(true);
-      await attendanceApi.saveSheet({
-        classroomId: selectedClass,
+      await (arabicId(selectedClass) ? attendanceApi.saveArabicSheet : attendanceApi.saveSheet)({
+        ...(arabicId(selectedClass) ? { arabicClassId: arabicId(selectedClass) } : { classroomId: selectedClass }),
         date: selectedDate,
         records: records.map((r) => ({
           studentId: r.studentId,
@@ -149,11 +154,13 @@ export const AttendancePage: React.FC = () => {
               onChange={(e) => setSelectedClass(e.target.value)}
               className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg p-2 font-medium focus:ring-2 focus:ring-emerald-500"
             >
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+              {classes.length > 0 && arabicClasses.length > 0 ? <>
+                <optgroup label={t('Classes de français')}>{classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>
+                <optgroup label={t('Classes d’arabe')}>{arabicClasses.map((c) => <option key={c.id} value={`ar:${c.id}`}>{c.name}{c.groups?.length ? ` — ${c.groups.map((g: any) => g.name).join(', ')}` : ''}</option>)}</optgroup>
+              </> : <>
+                {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {arabicClasses.map((c) => <option key={c.id} value={`ar:${c.id}`}>{c.name}{c.groups?.length ? ` — ${c.groups.map((g: any) => g.name).join(', ')}` : ''}</option>)}
+              </>}
             </select>
           </div>
 

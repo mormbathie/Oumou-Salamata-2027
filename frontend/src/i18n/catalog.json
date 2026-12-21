@@ -13208,5 +13208,10 @@
     "fr": "À remplir seulement si l’élève vient déjà depuis un mois passé : ses mensualités depuis cette date sont créées tout de suite.",
     "en": "Fill in only if the pupil has been coming since a past month: their monthly fees since that date are created at once.",
     "ar": "يُملأ فقط إذا كان التلميذ يحضر منذ شهر سابق: تُنشأ أقساطه منذ ذلك التاريخ فورًا."
+  },
+  "Classes de français": {
+    "fr": "Classes de français",
+    "en": "French classes",
+    "ar": "أقسام الفرنسية"
   }
 }

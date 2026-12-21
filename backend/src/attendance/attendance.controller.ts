@@ -58,6 +58,20 @@ export class AttendanceController {
     return this.attendanceService.finalizeAllScans(body?.date);
   }
 
+  @Roles('ADMIN', 'DIRECTEUR', 'ENSEIGNANT')
+  @Get('arabic-sheet/:arabicClassId')
+  @ApiOperation({ summary: 'Feuille d’appel journalière d’une classe d’arabe (ou du groupe de l’enseignant)' })
+  async getArabicSheet(@Param('arabicClassId') arabicClassId: string, @Query('date') date?: string, @CurrentUser() user?: any) {
+    return this.attendanceService.getArabicSheet(arabicClassId, date, user);
+  }
+
+  @Post('arabic-sheet')
+  @Roles('ADMIN', 'DIRECTEUR', 'ENSEIGNANT')
+  @ApiOperation({ summary: 'Enregistrer l’appel d’une classe d’arabe' })
+  async saveArabicSheet(@Body() body: any, @CurrentUser() user?: any) {
+    return this.attendanceService.saveArabicSheet(body, user);
+  }
+
   @Post('sheet')
   @Roles('ADMIN', 'DIRECTEUR', 'ENSEIGNANT')
   @ApiOperation({ summary: 'Enregistrer le pointage de présence de la classe' })
