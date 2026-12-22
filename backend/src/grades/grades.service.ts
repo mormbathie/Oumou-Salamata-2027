@@ -1,6 +1,7 @@
 import { arabicPupilsTaughtBy, onlySubjectIn, pupilsTaughtBy, sameSubject, seesFamilies, taughtBy, teacherEmails } from '../auth/role-scope';
 import { ArabicClassesService } from '../classes/arabic-classes.service';
 import { ForbiddenException, Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { ActingUser, actorStamp } from '../audit/actor';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, Term } from '@prisma/client';
 
@@ -130,6 +131,46 @@ export class GradesService {
     return group.track === 'AR' ? { track: 'AR', arabicClassId: group.arabicClassId } : { track: 'FR', classroomId: group.classroomId };
   }
 
+  private static lockKey(group: Group, academicYearId: string, term: Term) {
+    return `${group.track}:${group.track === 'AR' ? group.arabicClassId : group.classroomId}:${academicYearId}:${term}`;
+  }
+
+  private static readonly TERM_NAMES: Record<string, string> = { TRIMESTRE_1: '1er trimestre', TRIMESTRE_2: '2e trimestre', TRIMESTRE_3: '3e trimestre' };
+
+  /** Refuses any change to the marks of a class and term the direction has locked. */
+  private async assertUnlocked(db: Prisma.TransactionClient | PrismaService, group: Group, academicYearId: string, term: Term) {
+    const lock = await db.gradeLock.findUnique({ where: { key: GradesService.lockKey(group, academicYearId, term) } });
+    if (lock) throw new ForbiddenException(`Les notes du ${GradesService.TERM_NAMES[term] || term} de cette classe sont verrouillées (par ${lock.lockedByName}). Demandez à la direction de les déverrouiller.`);
+  }
+
+  /** Whether the marks of a class and term are locked, and by whom. */
+  async lockState(input: { classroomId?: string; arabicClassId?: string; term: Term; academicYearId?: string }, requester?: any) {
+    if (!(GradesService.TERM_NAMES[input.term])) throw new BadRequestException('Trimestre invalide.');
+    const group = await this.group(input, requester);
+    const academicYearId = await this.yearId(input.academicYearId, group);
+    const lock = await this.prisma.gradeLock.findUnique({ where: { key: GradesService.lockKey(group, academicYearId, input.term) } });
+    return lock ? { locked: true, lockedByName: lock.lockedByName, lockedAt: lock.lockedAt } : { locked: false };
+  }
+
+  /** Locks (or unlocks) the marks of a class for a term: direction only, recorded in the audit log. */
+  async setLock(input: { classroomId?: string; arabicClassId?: string; term: Term; academicYearId?: string; locked: boolean }, actor: ActingUser & any) {
+    if (!(GradesService.TERM_NAMES[input.term])) throw new BadRequestException('Trimestre invalide.');
+    if (typeof input.locked !== 'boolean') throw new BadRequestException('Indiquez s’il faut verrouiller ou déverrouiller.');
+    const author = actorStamp(actor);
+    const group = await this.group(input, actor);
+    const academicYearId = await this.yearId(input.academicYearId, group);
+    const key = GradesService.lockKey(group, academicYearId, input.term);
+    await this.prisma.$transaction(async (tx) => {
+      if (input.locked) {
+        await tx.gradeLock.upsert({ where: { key }, update: {}, create: { key, track: group.track, classroomId: group.track === 'FR' ? group.classroomId : null,
+          arabicClassId: group.track === 'AR' ? group.arabicClassId : null, academicYearId, term: input.term, lockedById: author.id, lockedByName: author.name } });
+      } else await tx.gradeLock.deleteMany({ where: { key } });
+      await tx.businessAudit.create({ data: { action: input.locked ? 'GRADES_LOCKED' : 'GRADES_UNLOCKED', entityId: key, actorId: author.id, actorName: author.name, actorRole: author.role,
+        details: JSON.stringify({ track: group.track, classroomId: group.track === 'FR' ? group.classroomId : null, arabicClassId: group.track === 'AR' ? group.arabicClassId : null, academicYearId, term: input.term }) } });
+    });
+    return this.lockState(input, actor);
+  }
+
   async getGrades(params: {
     classroomId?: string;
     arabicClassId?: string;
@@ -197,6 +238,7 @@ export class GradesService {
     });
     if (!enrolled) throw new BadRequestException('Cet élève n’est pas inscrit dans cette classe.');
     const academicYearId = await this.yearId(data.academicYearId);
+    await this.assertUnlocked(this.prisma, { track: 'FR', classroomId: data.classroomId }, academicYearId, data.term);
     const subject = await this.prisma.subject.findUnique({ where: { id: data.subjectId } });
     if (!subject) throw new BadRequestException('Matière introuvable.');
     if (subject.track === 'AR') throw new BadRequestException('Les matières d’arabe se notent dans la classe d’arabe de l’élève.');
@@ -271,6 +313,7 @@ export class GradesService {
 
     let saved = 0, removed = 0;
     await this.prisma.$transaction(async (tx) => {
+      await this.assertUnlocked(tx, group, academicYearId, data.term);
       for (const mark of marks) {
         const same = { studentId: mark.studentId, subjectId: subject.id, academicYearId, term: data.term, examType, ...GradesService.groupWhere(group) };
         const deleted = (await tx.grade.deleteMany({ where: same })).count;

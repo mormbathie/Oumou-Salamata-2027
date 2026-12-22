@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Body, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { ClassesService } from './classes.service';
 import type { SubjectInput } from './classes.service';
@@ -53,6 +53,13 @@ export class ClassesController {
   @ApiOperation({ summary: 'Modifier une matière' })
   async updateSubject(@Param('id') id: string, @Body() body: SubjectInput) {
     return this.classesService.updateSubject(id, body);
+  }
+
+  @Delete('subjects/:id')
+  @Roles('ADMIN', 'DIRECTEUR')
+  @ApiOperation({ summary: 'Supprimer une matière sans note' })
+  async deleteSubject(@Param('id') id: string, @CurrentUser() actor: any) {
+    return this.classesService.deleteSubject(id, actor);
   }
 
   @Get('teachers')

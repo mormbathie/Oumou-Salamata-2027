@@ -13258,5 +13258,55 @@
     "fr": "Bulletins de la classe",
     "en": "Class report cards",
     "ar": "كشوف القسم"
+  },
+  "Verrouiller les notes de cette classe pour ce trimestre ? Plus personne ne pourra les modifier tant qu’elles ne sont pas déverrouillées.": {
+    "fr": "Verrouiller les notes de cette classe pour ce trimestre ? Plus personne ne pourra les modifier tant qu’elles ne sont pas déverrouillées.",
+    "en": "Lock the marks of this class for this term? Nobody will be able to change them until they are unlocked.",
+    "ar": "قفل نقاط هذا القسم لهذا الفصل؟ لن يتمكن أحد من تعديلها حتى يتم فتحها."
+  },
+  "Déverrouiller les notes de cette classe pour ce trimestre ? Les professeurs pourront de nouveau les modifier.": {
+    "fr": "Déverrouiller les notes de cette classe pour ce trimestre ? Les professeurs pourront de nouveau les modifier.",
+    "en": "Unlock the marks of this class for this term? Teachers will be able to change them again.",
+    "ar": "فتح نقاط هذا القسم لهذا الفصل؟ سيتمكن المعلمون من تعديلها من جديد."
+  },
+  "Notes verrouillées pour ce trimestre par {0} le {1} : elles ne peuvent plus être modifiées.": {
+    "fr": "Notes verrouillées pour ce trimestre par {0} le {1} : elles ne peuvent plus être modifiées.",
+    "en": "Marks locked for this term by {0} on {1}: they can no longer be changed.",
+    "ar": "النقاط مقفلة لهذا الفصل من طرف {0} بتاريخ {1}: لا يمكن تعديلها."
+  },
+  "Notes ouvertes : les professeurs peuvent encore les saisir et les modifier.": {
+    "fr": "Notes ouvertes : les professeurs peuvent encore les saisir et les modifier.",
+    "en": "Marks open: teachers can still enter and change them.",
+    "ar": "النقاط مفتوحة: يمكن للمعلمين إدخالها وتعديلها."
+  },
+  "Déverrouiller les notes": {
+    "fr": "Déverrouiller les notes",
+    "en": "Unlock the marks",
+    "ar": "فتح النقاط"
+  },
+  "Verrouiller les notes du trimestre": {
+    "fr": "Verrouiller les notes du trimestre",
+    "en": "Lock the term’s marks",
+    "ar": "قفل نقاط الفصل"
+  },
+  "Notes verrouillées": {
+    "fr": "Notes verrouillées",
+    "en": "Marks locked",
+    "ar": "النقاط مقفلة"
+  },
+  "Supprimer la matière {0} ({1}) ? Elle ne sera plus proposée pour les notes ni sur les bulletins.": {
+    "fr": "Supprimer la matière {0} ({1}) ? Elle ne sera plus proposée pour les notes ni sur les bulletins.",
+    "en": "Delete the subject {0} ({1})? It will no longer be offered for marks or on report cards.",
+    "ar": "حذف المادة {0} ({1})؟ لن تظهر بعد الآن في النقاط ولا في الكشوف."
+  },
+  "Supprimer la matière {0}": {
+    "fr": "Supprimer la matière {0}",
+    "en": "Delete the subject {0}",
+    "ar": "حذف المادة {0}"
+  },
+  "Supprimer": {
+    "fr": "Supprimer",
+    "en": "Delete",
+    "ar": "حذف"
   }
 }

@@ -332,4 +332,21 @@ export class ClassesService {
     if (update.code && await this.prisma.subject.findFirst({ where: { code: update.code, NOT: { id } }, select: { id: true } })) throw new BadRequestException(`Le code ${update.code} est déjà utilisé par une autre matière.`);
     return this.prisma.subject.update({ where: { id }, data: update });
   }
+
+  /**
+   * Removes a subject added by mistake. Refused while marks exist in it: deleting would erase them with it
+   * (the marks are removed first, from the grades page, or the subject is kept).
+   */
+  async deleteSubject(id: string, actor: ActingUser) {
+    const author = actorStamp(actor);
+    return this.prisma.$transaction(async (tx) => {
+      const subject = await tx.subject.findUnique({ where: { id }, include: { _count: { select: { grades: true } } } });
+      if (!subject) throw new NotFoundException('Matière introuvable.');
+      if (subject._count.grades > 0) throw new BadRequestException(`${subject.name} a déjà ${subject._count.grades} note(s) saisie(s) : retirez d’abord ces notes, ou gardez la matière.`);
+      await tx.subject.delete({ where: { id } });
+      await tx.businessAudit.create({ data: { action: 'SUBJECT_DELETED', entityId: id, actorId: author.id, actorName: author.name, actorRole: author.role,
+        details: JSON.stringify({ name: subject.name, code: subject.code, level: subject.level, track: subject.track, maxScore: subject.maxScore, coefficient: subject.coefficient }) } });
+      return { deleted: true, name: subject.name, code: subject.code };
+    });
+  }
 }

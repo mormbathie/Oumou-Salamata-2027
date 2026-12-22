@@ -465,6 +465,20 @@ model Grade {
   createdAt       DateTime      @default(now())
 }
 
+// Marks of a class (French or Arabic) for a term closed by the direction: nobody changes them until unlocked.
+model GradeLock {
+  // "FR:<classroomId>:<academicYearId>:<term>" or "AR:<arabicClassId>:<academicYearId>:<term>"
+  key            String   @id
+  track          String
+  classroomId    String?
+  arabicClassId  String?
+  academicYearId String
+  term           Term
+  lockedById     String
+  lockedByName   String
+  lockedAt       DateTime @default(now())
+}
+
 model ReportCard {
   id              String        @id @default(uuid())
   studentId       String

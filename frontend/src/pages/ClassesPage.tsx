@@ -10,6 +10,7 @@ import {
   Users,
   CheckCircle2,
   Pencil,
+  Trash2,
   X
 } from 'lucide-react';
 import { classesApi } from '../services/api';
@@ -181,6 +182,14 @@ export const ClassesPage: React.FC = () => {
   };
 
   const editSubject = (subject: any) => openSubject(subject);
+  // Only a subject without marks can be removed (the server refuses otherwise, so no mark is ever lost).
+  const deleteSubject = async (subject: any) => {
+    if (!window.confirm(t('Supprimer la matière {0} ({1}) ? Elle ne sera plus proposée pour les notes ni sur les bulletins.', [subject.name, subject.code]))) return;
+    try {
+      await classesApi.deleteSubject(subject.id);
+      setSubjects((current) => current.filter((row) => row.id !== subject.id));
+    } catch (err: any) { alert(err.response?.data?.message || err.message); }
+  };
   const classLevels = [...new Set(classes.map((c: any) => c.level).filter(Boolean))].sort();
 
   return (
@@ -308,7 +317,7 @@ export const ClassesPage: React.FC = () => {
                 <td className="px-4 py-3 text-center font-bold text-slate-700">{t("sur {0}", [sub.maxScore ?? 20])}</td>
                 <td className="px-4 py-3 text-center font-bold text-slate-700">{sub.coefficient}</td>
                 <td className="px-5 py-3 text-right">
-                  {canManage ? <button type="button" onClick={() => editSubject(sub)} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-emerald-800 hover:bg-emerald-50"><Pencil className="h-3 w-3" />{t("Edit")}</button> : <span className="inline-flex items-center gap-1 text-emerald-800"><CheckCircle2 className="h-3 w-3" />{t("Active")}</span>}
+                  {canManage ? <span className="inline-flex gap-1.5"><button type="button" onClick={() => editSubject(sub)} className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-emerald-800 hover:bg-emerald-50"><Pencil className="h-3 w-3" />{t("Edit")}</button><button type="button" onClick={() => void deleteSubject(sub)} aria-label={t('Supprimer la matière {0}', [sub.code])} className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2 py-1 text-rose-700 hover:bg-rose-50"><Trash2 className="h-3 w-3" />{t("Supprimer")}</button></span> : <span className="inline-flex items-center gap-1 text-emerald-800"><CheckCircle2 className="h-3 w-3" />{t("Active")}</span>}
                 </td>
               </tr>
             ))}

@@ -121,6 +121,39 @@ const{ClassesService}=require('../dist/src/classes/classes.service');const{Arabi
   // Leaving the Arabic class: the pupil is no longer offered there.
   assert.deepEqual(await arabic.setStudents(ci.id,[fatou.id]),{count:1,left:1,joined:1});
   assert.equal((await db.student.findUnique({where:{id:awa.id}})).arabicClassId,null);
+  // The direction locks the marks of a class for a term: nobody changes them (teacher or direction) until unlocked.
+  const boss={userId:randomUUID(),username:'qa.directeur.'+tag,firstName:'Direction',lastName:tag,roles:['DIRECTEUR']};
+  assert.deepEqual(await grades.lockState({classroomId:room.id,term:'TRIMESTRE_1'},as),{locked:false});
+  const lockedState=await grades.setLock({classroomId:room.id,term:'TRIMESTRE_1',locked:true},boss);
+  assert.equal(lockedState.locked,true);assert.equal(lockedState.lockedByName,'Direction '+tag);
+  assert.equal((await grades.lockState({classroomId:room.id,term:'TRIMESTRE_1'},as)).locked,true,'the teacher sees the lock');
+  await assert.rejects(save(song,'COMPOSITION_1',[{studentId:awa.id,score:10}]),/verrouillées/);
+  await assert.rejects(grades.recordBatchGrades({classroomId:room.id,subjectId:song.id,term:'TRIMESTRE_1',examType:'COMPOSITION_1',grades:[{studentId:awa.id,score:10}]},boss),/verrouillées/);
+  await assert.rejects(grades.recordGrade({studentId:awa.id,subjectId:song.id,classroomId:room.id,term:'TRIMESTRE_1',score:1},as),/verrouillées/);
+  assert.equal((await db.grade.findFirst({where:{subjectId:song.id,studentId:awa.id,examType:'COMPOSITION_1'}})).score,8,'the locked mark is unchanged');
+  assert.equal((await save(song,'DEVOIR_1',[{studentId:awa.id,score:7}]).catch(e=>e)).status,403,'a lock is per term, refused for any assessment of the term');
+  assert.equal((await grades.generateReportCard(awa.id,room.id,'TRIMESTRE_1',year.id,as)).totalScore,53,'report cards are still made from locked marks');
+  assert.equal((await grades.recordBatchGrades({classroomId:room.id,subjectId:song.id,term:'TRIMESTRE_2',examType:'DEVOIR_1',grades:[{studentId:awa.id,score:4}]},as)).count,1,'another term stays open');
+  await assert.rejects(grades.setLock({classroomId:room.id,term:'TRIMESTRE_9',locked:true},boss),/Trimestre invalide/);
+  assert.equal((await grades.setLock({classroomId:room.id,term:'TRIMESTRE_1',locked:false},boss)).locked,false);
+  assert.equal((await save(song,'COMPOSITION_1',[{studentId:awa.id,score:8}])).count,1,'unlocked: the teacher can change the marks again');
+  assert.deepEqual((await db.businessAudit.findMany({where:{entityId:`FR:${room.id}:${year.id}:TRIMESTRE_1`},orderBy:{createdAt:'asc'}})).map(a=>a.action),['GRADES_LOCKED','GRADES_UNLOCKED']);
+  // An Arabic class is locked on its own.
+  await grades.setLock({arabicClassId:ci.id,term:'TRIMESTRE_1',locked:true},boss);
+  await assert.rejects(saveAr(quran,'COMPOSITION_1',[{studentId:fatou.id,score:10}]),/verrouillées/);
+  assert.equal((await save(song,'COMPOSITION_1',[{studentId:awa.id,score:8}])).count,1,'the French class is not locked by the Arabic one');
+  await grades.setLock({arabicClassId:ci.id,term:'TRIMESTRE_1',locked:false},boss);
+  await db.businessAudit.deleteMany({where:{actorId:boss.userId}});
+
+  // A subject is deleted only while it has no mark (so no mark is ever lost with it).
+  await assert.rejects(classes.deleteSubject(song.id,boss),/note\(s\) saisie\(s\)/);
+  const mistake=await classes.createSubject({name:'صرف',code:`AR-CP-SARF-${tag}`,maxScore:10,level:'CP',track:'AR'});
+  assert.deepEqual(await classes.deleteSubject(mistake.id,boss),{deleted:true,name:'صرف',code:`AR-CP-SARF-${tag}`});
+  assert.equal(await db.subject.count({where:{id:mistake.id}}),0);
+  await assert.rejects(classes.deleteSubject(mistake.id,boss),/introuvable/);
+  assert.equal((await db.businessAudit.findFirst({where:{entityId:mistake.id}})).action,'SUBJECT_DELETED');
+  await db.businessAudit.deleteMany({where:{actorId:boss.userId}});
+  console.log('PASS: the direction locks and unlocks the marks of a class for a term; a subject without marks can be deleted');
   console.log('PASS: Arabic classes independent of the French class, Arabic subjects and report cards ranked in the Arabic class');
   console.log('PASS: subjects have a barème, assessments are numbered and replaced not doubled, report cards come from compositions on 10');
  }finally{
